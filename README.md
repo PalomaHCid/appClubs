@@ -57,15 +57,8 @@ Para ejecutar en Android también se necesita Android Studio, Android SDK y un e
 
 ## 1. Clonar el repositorio
 
-Clonar el repositorio desde GitHub:
-
 ```bash
 git clone https://github.com/PalomaHCid/appClubs.git
-```
-
-Entrar a la carpeta del proyecto:
-
-```bash
 cd appClubs
 ```
 
@@ -118,25 +111,24 @@ La aplicación está conectada al proyecto Firebase:
 
 ### Configuración incluida en el repositorio
 
-El archivo de configuración ya se encuentra incluido en el proyecto:
+Los archivos de configuración ya se encuentran incluidos:
 
 ```text
 lib/firebase_options.dart
+android/app/google-services.json
 ```
 
-Este archivo contiene la configuración necesaria para conectar la aplicación con el proyecto Firebase compartido.
+Estos archivos permiten conectar las versiones web y Android con el proyecto Firebase compartido.
 
 **Importante:**
 
-- No eliminar ni modificar `firebase_options.dart`.
+- No eliminar ni modificar los archivos de configuración.
 - No ejecutar `flutterfire configure`.
 - No crear otro proyecto Firebase.
 - No reemplazar la configuración por credenciales de otro proyecto.
 - No subir claves privadas ni archivos de cuentas de servicio.
 
 ### Servicios de Firebase utilizados
-
-La aplicación utiliza los siguientes servicios:
 
 | Servicio | Función |
 |---|---|
@@ -173,7 +165,7 @@ El proyecto cuenta con reglas de seguridad en Cloud Firestore para proteger la i
 
 No modificar las reglas de seguridad para facilitar las pruebas sin autorización del equipo.
 
-## 5. Ejecutar en Chrome (recomendado para las primeras pruebas)
+## 5. Ejecutar en Chrome
 
 Verificar los dispositivos disponibles:
 
@@ -191,7 +183,9 @@ La aplicación se abrirá automáticamente en el navegador y utilizará el proye
 
 ## 6. Ejecutar en Android
 
-Para probar la aplicación en Android:
+La configuración de Android está incluida en el repositorio. No es necesario crear nuevamente la plataforma.
+
+Para probar la aplicación:
 
 1. Instalar Android Studio.
 2. Instalar Android SDK y Android Emulator.
@@ -209,7 +203,15 @@ Ejecutar la aplicación especificando el identificador del emulador:
 flutter run -d ID_DEL_EMULADOR
 ```
 
-La configuración de la plataforma Android debe estar incluida en el repositorio para que todos los integrantes puedan compilarla. Si no está disponible en la versión actual del repositorio, utilizar Chrome para las primeras pruebas.
+Por ejemplo:
+
+```bash
+flutter run -d emulator-5554
+```
+
+La primera compilación puede tardar algunos minutos porque Gradle descargará las dependencias necesarias.
+
+**Importante:** no compartir ni subir el archivo `android/local.properties`, ya que contiene rutas específicas de cada computadora. Cada integrante debe tener su propia configuración local de Android SDK.
 
 ## 7. Probar las funcionalidades
 
@@ -277,22 +279,33 @@ flutter run -d ID_DEL_EMULADOR
 ```text
 appClubs/
 │
+├── android/
+│   ├── app/
+│   │   ├── google-services.json
+│   │   └── src/
+│   ├── gradle/
+│   ├── gradlew
+│   ├── gradlew.bat
+│   └── build.gradle.kts
+│
 ├── lib/
 │   ├── data/
 │   │   ├── models/
 │   │   └── services/
-│   │
 │   ├── presentation/
 │   │   ├── auth/
 │   │   ├── applications/
 │   │   ├── clubs/
 │   │   └── profile/
-│   │
 │   ├── firebase_options.dart
 │   └── main.dart
 │
+├── test/
+├── web/
+├── firebase.json
 ├── pubspec.yaml
 ├── pubspec.lock
+├── analysis_options.yaml
 └── README.md
 ```
 
