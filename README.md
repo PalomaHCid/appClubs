@@ -52,16 +52,21 @@ Para ejecutar el proyecto se necesita:
 - Visual Studio Code.
 - Extensiones de Flutter y Dart para VS Code.
 - Conexión a Internet.
-- Acceso a la configuración del proyecto Firebase.
 
 Para ejecutar en Android también se necesita Android Studio, Android SDK y un emulador o dispositivo físico.
 
 ## 1. Clonar el repositorio
 
+Clonar el repositorio desde GitHub:
+
+```bash
+git clone https://github.com/PalomaHCid/appClubs.git
+```
+
 Entrar a la carpeta del proyecto:
 
 ```bash
-cd app_clubs
+cd appClubs
 ```
 
 Abrir el proyecto en Visual Studio Code:
@@ -100,33 +105,73 @@ Este comando descarga las dependencias declaradas en `pubspec.yaml`.
 
 No es necesario instalar manualmente los paquetes uno por uno.
 
-## 4. Configuración de Firebase
+## 4. Configuración de Firebase (proyecto compartido)
 
-El proyecto utiliza Firebase Authentication y Cloud Firestore.
+**Todos los integrantes utilizarán el mismo proyecto Firebase del equipo. No deben crear proyectos Firebase individuales ni registrar aplicaciones nuevas.**
 
-Para ejecutar correctamente la aplicación, se necesita una configuración Firebase correspondiente al proyecto.
+La aplicación está conectada al proyecto Firebase:
 
-### Configuración de Firebase
+- **Nombre del proyecto:** AppClubESCOM.
+- **ID del proyecto:** `appclubsescom`.
+- **Autenticación:** correo electrónico y contraseña.
+- **Base de datos:** Cloud Firestore.
 
-1. Crear o utilizar un proyecto en Firebase Console.
-2. Registrar una aplicación Flutter/Web según la plataforma que se utilizará.
-3. Configurar Firebase para Flutter.
-4. Generar el archivo `lib/firebase_options.dart` mediante FlutterFire CLI.
-5. Habilitar el método de autenticación **Correo electrónico/Contraseña** en Firebase Authentication.
-6. Crear la base de datos de Cloud Firestore.
-7. Configurar las reglas de seguridad correspondientes.
+### Configuración incluida en el repositorio
 
-La aplicación utiliza las siguientes colecciones de Firestore:
+El archivo de configuración ya se encuentra incluido en el proyecto:
+
+```text
+lib/firebase_options.dart
+```
+
+Este archivo contiene la configuración necesaria para conectar la aplicación con el proyecto Firebase compartido.
+
+**Importante:**
+
+- No eliminar ni modificar `firebase_options.dart`.
+- No ejecutar `flutterfire configure`.
+- No crear otro proyecto Firebase.
+- No reemplazar la configuración por credenciales de otro proyecto.
+- No subir claves privadas ni archivos de cuentas de servicio.
+
+### Servicios de Firebase utilizados
+
+La aplicación utiliza los siguientes servicios:
+
+| Servicio | Función |
+|---|---|
+| Firebase Authentication | Registro e inicio de sesión de estudiantes. |
+| Cloud Firestore | Almacenamiento de clubes, perfiles y postulaciones. |
+
+Las colecciones utilizadas son:
 
 | Colección | Descripción |
 |---|---|
 | `clubs` | Información de los clubes. |
-| `users` | Perfiles de los estudiantes. |
+| `users` | Perfiles de los estudiantes registrados. |
 | `applications` | Postulaciones de los estudiantes. |
 
-**Importante:** si se utiliza un proyecto Firebase distinto, será necesario configurar sus propias credenciales, reglas de seguridad y documentos de clubes. Los integrantes deben tener autorización para utilizar el proyecto Firebase compartido o configurar uno propio.
+### Acceso al proyecto Firebase
 
-No se deben subir archivos de cuentas de servicio, claves privadas ni credenciales administrativas al repositorio.
+Para ejecutar la aplicación no es necesario tener acceso a Firebase Console.
+
+Si algún integrante necesita consultar la configuración del proyecto desde Firebase Console, la responsable del proyecto podrá agregarlo desde:
+
+**Firebase Console → Configuración del proyecto → Usuarios y permisos → Agregar miembro.**
+
+Se recomienda asignar el rol **Visualizador** cuando únicamente necesite consultar el proyecto.
+
+### Reglas de seguridad
+
+El proyecto cuenta con reglas de seguridad en Cloud Firestore para proteger la información:
+
+- Los usuarios pueden consultar su propio perfil.
+- Los estudiantes pueden crear su propio perfil.
+- Cada estudiante puede consultar sus propias postulaciones.
+- Las postulaciones se registran asociadas al usuario autenticado.
+- Los estudiantes no pueden modificar ni eliminar postulaciones directamente.
+
+No modificar las reglas de seguridad para facilitar las pruebas sin autorización del equipo.
 
 ## 5. Ejecutar en Chrome (recomendado para las primeras pruebas)
 
@@ -142,7 +187,7 @@ Ejecutar la aplicación en Chrome:
 flutter run -d chrome
 ```
 
-La aplicación se abrirá automáticamente en el navegador.
+La aplicación se abrirá automáticamente en el navegador y utilizará el proyecto Firebase compartido.
 
 ## 6. Ejecutar en Android
 
@@ -158,33 +203,36 @@ Para probar la aplicación en Android:
 flutter devices
 ```
 
-Ejecutar la aplicación:
-
-```bash
-flutter run
-```
-
-Si hay varios dispositivos disponibles, especificar el identificador del emulador:
+Ejecutar la aplicación especificando el identificador del emulador:
 
 ```bash
 flutter run -d ID_DEL_EMULADOR
 ```
 
-La configuración Android debe estar incluida en el repositorio para que los demás integrantes puedan compilar esta plataforma. Si todavía no está disponible, utilizar Chrome para las primeras pruebas.
+La configuración de la plataforma Android debe estar incluida en el repositorio para que todos los integrantes puedan compilarla. Si no está disponible en la versión actual del repositorio, utilizar Chrome para las primeras pruebas.
 
 ## 7. Probar las funcionalidades
 
 Una vez iniciada la aplicación:
 
-1. Crear una cuenta de estudiante desde la pantalla de registro.
-2. Iniciar sesión con las credenciales registradas.
-3. Consultar el catálogo de clubes.
-4. Utilizar el buscador.
-5. Aplicar los filtros de categoría.
-6. Abrir los detalles de los clubes.
-7. Consultar el perfil del estudiante.
-8. Entrar a la sección "Mis postulaciones".
-9. Cerrar sesión.
+1. Seleccionar la opción de crear cuenta.
+2. Registrarse con un correo electrónico propio y una contraseña.
+3. Iniciar sesión con las credenciales registradas.
+4. Consultar el catálogo de clubes.
+5. Utilizar el buscador.
+6. Aplicar los filtros de categoría.
+7. Abrir los detalles de los clubes.
+8. Consultar el perfil del estudiante.
+9. Entrar a la sección "Mis postulaciones".
+10. Cerrar sesión.
+
+### Consideraciones sobre las cuentas
+
+Cada integrante debe crear su propia cuenta desde la aplicación.
+
+Las cuentas se registrarán en el mismo proyecto Firebase compartido, pero cada estudiante tendrá su propio perfil y sus propios datos.
+
+No compartir cuentas ni contraseñas entre integrantes.
 
 ### Consideraciones sobre las postulaciones
 
@@ -221,13 +269,13 @@ flutter run -d chrome
 Ejecutar en Android:
 
 ```bash
-flutter run
+flutter run -d ID_DEL_EMULADOR
 ```
 
 ## Estructura general del proyecto
 
 ```text
-app_clubs/
+appClubs/
 │
 ├── lib/
 │   ├── data/
@@ -261,10 +309,26 @@ La aplicación se ha ejecutado satisfactoriamente en Chrome y en un emulador And
 Para colaborar con el proyecto:
 
 1. Clonar el repositorio.
-2. Crear una rama para los cambios.
-3. Realizar las modificaciones.
-4. Verificar el funcionamiento con `flutter analyze`.
-5. Enviar los cambios mediante un Pull Request.
+2. Actualizar la rama principal antes de comenzar:
+
+```bash
+git pull origin main
+```
+
+3. Crear una rama para los cambios:
+
+```bash
+git checkout -b nombre-de-la-funcionalidad
+```
+
+4. Realizar las modificaciones.
+5. Verificar el funcionamiento con:
+
+```bash
+flutter analyze
+```
+
+6. Enviar los cambios mediante un Pull Request.
 
 ---
 
