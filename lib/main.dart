@@ -1,8 +1,10 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'firebase_options.dart';
+import 'presentation/auth/screens/login_screen.dart';
 import 'presentation/clubs/screens/club_catalog_screen.dart';
 
 Future<void> main() async {
@@ -24,12 +26,36 @@ class MyApp extends StatelessWidget {
       title: 'Hub de Clubes ESCOM',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF5B4BCE),
-        ),
         useMaterial3: true,
+        colorSchemeSeed: Colors.teal,
       ),
-      home: const ClubCatalogScreen(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+class AuthGate extends StatelessWidget {
+  const AuthGate({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(
+            body: Center(
+              child: CircularProgressIndicator(),
+            ),
+          );
+        }
+
+        if (snapshot.hasData) {
+          return const ClubCatalogScreen();
+        }
+
+        return const LoginScreen();
+      },
     );
   }
 }

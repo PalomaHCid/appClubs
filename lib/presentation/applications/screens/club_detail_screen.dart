@@ -1,8 +1,10 @@
 
 import 'package:flutter/material.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../../data/models/club_model.dart';
+import '../../../data/models/user_model.dart';
+import '../../../data/services/auth_service.dart';
 import '../../../data/services/firebase_service.dart';
 
 class ClubDetailScreen extends StatefulWidget {
@@ -23,14 +25,18 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _boletaController = TextEditingController();
 
-  PlatformFile? _selectedDocument;
-
   bool _isSubmitting = false;
-
-  static const int _maxFileSize = 5 * 1024 * 1024;
+  UserModel? _studentProfile;
+  bool _isLoadingProfile = true;
 
   bool get _canApply =>
       widget.club.statusConfirmed && widget.club.isOpen;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStudentProfile();
+  }
 
   @override
   void dispose() {
@@ -39,61 +45,32 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
     super.dispose();
   }
 
-  // Seleccionar documento desde el dispositivo.
-  Future<void> _pickDocument() async {
+  // Cargar información del estudiante.
+  Future<void> _loadStudentProfile() async {
     try {
-      final file = await FilePicker.pickFile(
-        type: FileType.custom,
-        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
-      );
+      final user = FirebaseAuth.instance.currentUser;
 
-      if (file == null) return;
-
-      final fileSize = await file.length();
-
-      if (fileSize == null) {
-        _showMessage(
-          'No se pudo determinar el tamaño del archivo.',
-        );
-        return;
+      if (user == null) {
+        throw Exception('No hay una sesión activa.');
       }
 
-      if (fileSize == 0) {
-        _showMessage('El archivo está vacío.');
-        return;
-      }
-
-      if (fileSize > _maxFileSize) {
-        _showMessage(
-          'El archivo no debe superar los 5 MB.',
-        );
-        return;
-      }
+      final profile = await AuthService().getUserProfile(user.uid);
 
       if (!mounted) return;
 
       setState(() {
-        _selectedDocument = file;
+        _studentProfile = profile;
+        _nameController.text = profile?.fullName ?? '';
+        _isLoadingProfile = false;
       });
     } catch (e) {
-      _showMessage('Error al seleccionar el documento: $e');
-    }
-  }
+      if (!mounted) return;
 
-  // Identificar el formato del documento.
-  String _getContentType(String fileName) {
-    final extension = fileName.split('.').last.toLowerCase();
+      setState(() {
+        _isLoadingProfile = false;
+      });
 
-    switch (extension) {
-      case 'pdf':
-        return 'application/pdf';
-      case 'jpg':
-      case 'jpeg':
-        return 'image/jpeg';
-      case 'png':
-        return 'image/png';
-      default:
-        return 'application/octet-stream';
+      _showMessage('No se pudo cargar tu información.');
     }
   }
 
@@ -109,7 +86,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
     );
   }
 
-  // Enviar postulación a Firebase.
+  // Enviar postulación sin documento adjunto.
   Future<void> _submitApplication() async {
     if (!_canApply) {
       _showMessage(
@@ -118,14 +95,12 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
       return;
     }
 
-    if (!_formKey.currentState!.validate()) {
+    if (_studentProfile == null) {
+      _showMessage('No se pudo cargar tu perfil.');
       return;
     }
 
-    if (_selectedDocument == null) {
-      _showMessage(
-        'Debes seleccionar un documento para continuar.',
-      );
+    if (!_formKey.currentState!.validate()) {
       return;
     }
 
@@ -134,30 +109,10 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
     });
 
     try {
-      final fileSize = await _selectedDocument!.length();
-
-      if (fileSize == null || fileSize == 0) {
-        throw Exception('No se pudo leer el documento.');
-      }
-
-      if (fileSize > _maxFileSize) {
-        throw Exception(
-          'El documento supera el límite de 5 MB.',
-        );
-      }
-
-      final documentBytes =
-          await _selectedDocument!.readAsBytes();
-
       await FirebaseService().submitApplication(
         clubId: widget.club.id,
         fullName: _nameController.text.trim(),
         boleta: _boletaController.text.trim(),
-        documentBytes: documentBytes,
-        fileName: _selectedDocument!.name,
-        contentType: _getContentType(
-          _selectedDocument!.name,
-        ),
       );
 
       if (!mounted) return;
@@ -398,8 +353,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                         'pendientes de confirmación.',
                       )
                     : Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: club.requirements.map((requirement) {
                           return Padding(
                             padding: const EdgeInsets.symmetric(
@@ -425,6 +379,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
               ),
             ),
 
+            // Convocatoria.
             _buildSectionTitle('Convocatoria'),
 
             Card(
@@ -465,6 +420,23 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                   ),
                 ),
               )
+            else if (_isLoadingProfile)
+              const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: CircularProgressIndicator(),
+                ),
+              )
+            else if (_studentProfile == null)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'No se pudo cargar tu perfil. '
+                    'Vuelve a iniciar sesión para continuar.',
+                  ),
+                ),
+              )
             else
               Form(
                 key: _formKey,
@@ -472,21 +444,12 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                   children: [
                     TextFormField(
                       controller: _nameController,
+                      readOnly: true,
                       decoration: const InputDecoration(
                         labelText: 'Nombre completo',
                         prefixIcon: Icon(Icons.person),
                         border: OutlineInputBorder(),
                       ),
-                      textCapitalization:
-                          TextCapitalization.words,
-                      validator: (value) {
-                        if (value == null ||
-                            value.trim().isEmpty) {
-                          return 'Ingresa tu nombre completo.';
-                        }
-
-                        return null;
-                      },
                     ),
                     const SizedBox(height: 15),
                     TextFormField(
@@ -506,64 +469,7 @@ class _ClubDetailScreenState extends State<ClubDetailScreen> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 18),
-
-                    // Selector de documento.
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        onPressed:
-                            _isSubmitting ? null : _pickDocument,
-                        icon: const Icon(Icons.upload_file),
-                        label: Text(
-                          _selectedDocument == null
-                              ? 'Seleccionar documento'
-                              : 'Cambiar documento',
-                        ),
-                      ),
-                    ),
-
-                    if (_selectedDocument != null)
-                      Card(
-                        child: ListTile(
-                          leading: const Icon(
-                            Icons.insert_drive_file,
-                          ),
-                          title: Text(
-                            _selectedDocument!.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          subtitle: const Text(
-                            'Documento seleccionado',
-                          ),
-                          trailing: IconButton(
-                            tooltip: 'Quitar documento',
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: _isSubmitting
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _selectedDocument = null;
-                                    });
-                                  },
-                          ),
-                        ),
-                      ),
-
-                    const SizedBox(height: 8),
-                    Text(
-                      'Formatos permitidos: PDF, JPG, JPEG y PNG. '
-                      'Tamaño máximo: 5 MB.',
-                      style: TextStyle(
-                        color: Colors.grey.shade600,
-                        fontSize: 12,
-                      ),
-                    ),
-
                     const SizedBox(height: 22),
-
-                    // Enviar postulación.
                     SizedBox(
                       width: double.infinity,
                       height: 50,

@@ -1,63 +1,52 @@
 
-import 'dart:typed_data';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class FirebaseService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final FirebaseStorage _storage = FirebaseStorage.instance;
 
   // Obtener los clubes registrados en Firestore.
   Stream<QuerySnapshot<Map<String, dynamic>>> getClubsStream() {
     return _firestore.collection('clubs').snapshots();
   }
 
-  // Subir un documento y registrar la postulación.
-  // Uint8List permite trabajar tanto en Chrome como en Android.
+  // Obtener las postulaciones del estudiante autenticado.
+  Stream<QuerySnapshot<Map<String, dynamic>>> getMyApplicationsStream() {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      throw StateError('No hay una sesión activa.');
+    }
+
+    return _firestore
+        .collection('applications')
+        .where('studentUid', isEqualTo: user.uid)
+        .snapshots();
+  }
+
+  // Registrar una postulación sin documento adjunto.
   Future<void> submitApplication({
     required String clubId,
     required String fullName,
     required String boleta,
-    required Uint8List documentBytes,
-    required String fileName,
-    required String contentType,
   }) async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      throw Exception('Debes iniciar sesión para postularte.');
+    }
+
+    final applicationRef = _firestore.collection('applications').doc();
+
     try {
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-
-      final safeFileName = fileName.replaceAll(
-        RegExp(r'[^a-zA-Z0-9._-]'),
-        '_',
-      );
-
-      final storagePath =
-        'documents/$clubId/${boleta}_${timestamp}_$safeFileName';
-
-      final Reference ref = _storage.ref().child(storagePath);
-
-      // Subir los bytes del archivo a Firebase Storage.
-      final metadata = SettableMetadata(
-        contentType: contentType,
-      );
-
-      final UploadTask uploadTask = ref.putData(
-        documentBytes,
-        metadata,
-      );
-
-      final TaskSnapshot snapshot = await uploadTask;
-
-      final downloadUrl = await snapshot.ref.getDownloadURL();
-
-      // Registrar la postulación en Firestore.
-      await _firestore.collection('applications').add({
+      await applicationRef.set({
+        'studentUid': user.uid,
         'clubId': clubId,
         'fullName': fullName,
         'boleta': boleta,
-        'documentUrl': downloadUrl,
-        'documentName': safeFileName,
-        'status': 'pending',
+        'storagePath': '',
+        'documentName': '',
+        'status': 'pendiente',
         'createdAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {

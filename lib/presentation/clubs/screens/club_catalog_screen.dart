@@ -5,6 +5,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../data/models/club_model.dart';
 import '../../../data/services/firebase_service.dart';
 import '../../applications/screens/club_detail_screen.dart';
+import '../../../data/services/auth_service.dart';
+import '../../profile/screens/profile_screen.dart';
+import '../../applications/screens/my_applications_screen.dart';
 
 class ClubCatalogScreen extends StatefulWidget {
   const ClubCatalogScreen({super.key});
@@ -63,6 +66,109 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
         backgroundColor: const Color(0xFF3949AB),
         foregroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.account_circle_outlined),
+            tooltip: 'Mi cuenta',
+            onSelected: (value) async {
+            if (value == 'profile') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProfileScreen(),
+                ),
+              );
+            } else if (value == 'applications') {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const MyApplicationsScreen(),
+                ),
+              );
+            } else if (value == 'logout') {
+                final confirm = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) {
+                    return AlertDialog(
+                      title: const Text('Cerrar sesión'),
+                      content: const Text(
+                        '¿Estás seguro de que deseas cerrar sesión?',
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.pop(dialogContext, false);
+                          },
+                          child: const Text('Cancelar'),
+                        ),
+                        ElevatedButton(
+                          onPressed: () {
+                            Navigator.pop(dialogContext, true);
+                          },
+                          child: const Text('Cerrar sesión'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+
+                if (confirm == true) {
+                  try {
+                    await AuthService().logout();
+                  } catch (e) {
+                   if (!context.mounted) return;
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('No se pudo cerrar la sesión.'),
+                      ),
+                    );
+                  }
+                }
+              }
+            },
+            itemBuilder: (context) => [
+              const PopupMenuItem<String>(
+                value: 'profile',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.person_outline,
+                      color: Color(0xFF3949AB),
+                    ),
+                    SizedBox(width: 10),
+                    Text('Mi perfil'),
+                  ],
+                ),
+              ),
+              const PopupMenuItem<String>(
+                value: 'applications',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.assignment_outlined,
+                      color: Color(0xFF3949AB),
+                    ),
+                    SizedBox(width: 10),
+                    Text('Mis postulaciones'),
+                  ],
+                ),
+              ),
+              const PopupMenuDivider(),
+              const PopupMenuItem<String>(
+                value: 'logout',
+                child: Row(
+                  children: [
+                    Icon(Icons.logout, color: Colors.red),
+                    SizedBox(width: 10),
+                    Text('Cerrar sesión'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SafeArea(
         child: Center(
