@@ -1,10 +1,9 @@
-
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../../../data/services/auth_service.dart';
-import '../../clubs/screens/club_catalog_screen.dart';
-import 'register_screen.dart';
-import 'recovery_screen.dart';
+import '../../../core/router/app_router.dart';
+import '../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -17,8 +16,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-
-  final AuthService _authService = AuthService();
 
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -35,51 +32,28 @@ class _LoginScreenState extends State<LoginScreen> {
 
     setState(() => _isLoading = true);
 
-    try {
-      await _authService.login(
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
+    // Se obtiene antes del await: si el login funciona, el router
+    // cambia de pantalla y este widget deja de estar montado.
+    final messenger = ScaffoldMessenger.of(context);
 
-      if (!mounted) return;
+    final error = await context.read<AuthProvider>().login(
+          email: _emailController.text,
+          password: _passwordController.text,
+        );
 
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const ClubCatalogScreen(),
-        ),
-        (route) => false,
-      );
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
+    // Si no hubo error, el router redirige al catálogo automáticamente.
+    if (error != null) {
+      messenger.showSnackBar(
         SnackBar(
-          content: Text(_getErrorMessage(e)),
+          content: Text(error),
           backgroundColor: Colors.red,
         ),
       );
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
-    }
-  }
-
-  String _getErrorMessage(Object error) {
-    final message = error.toString();
-
-    if (message.contains('invalid-credential') ||
-        message.contains('wrong-password') ||
-        message.contains('user-not-found')) {
-      return 'Correo o contraseña incorrectos.';
     }
 
-    if (message.contains('network-request-failed')) {
-      return 'No se pudo conectar. Revisa tu conexión.';
+    if (mounted) {
+      setState(() => _isLoading = false);
     }
-
-    return 'No fue posible iniciar sesión. Intenta nuevamente.';
   }
 
   @override
@@ -192,14 +166,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => const RecoveryScreen(),
-                              ),
-                            );
-                          },
+                          onPressed: () => context.push(AppRoutes.recovery),
                           child: const Text(
                             '¿Olvidaste tu contraseña?',
                           ),
@@ -240,14 +207,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         children: [
                           const Text('¿Aún no tienes cuenta?'),
                           TextButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const RegisterScreen(),
-                                ),
-                              );
-                            },
+                            onPressed: () => context.push(AppRoutes.register),
                             child: const Text('Regístrate'),
                           ),
                         ],

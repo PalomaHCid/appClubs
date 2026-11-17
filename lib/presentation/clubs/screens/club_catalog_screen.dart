@@ -1,13 +1,11 @@
-
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../data/models/club_model.dart';
-import '../../../data/services/firebase_service.dart';
-import '../../applications/screens/club_detail_screen.dart';
-import '../../../data/services/auth_service.dart';
-import '../../profile/screens/profile_screen.dart';
-import '../../applications/screens/my_applications_screen.dart';
+import '../../auth/providers/auth_provider.dart';
+import '../providers/clubs_provider.dart';
 
 class ClubCatalogScreen extends StatefulWidget {
   const ClubCatalogScreen({super.key});
@@ -18,34 +16,48 @@ class ClubCatalogScreen extends StatefulWidget {
 }
 
 class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  late final TextEditingController _searchController =
+      TextEditingController(
+    text: context.read<ClubsProvider>().searchQuery,
+  );
 
-  final FirebaseService _firebaseService = FirebaseService();
+  void _onSearchChanged(String query) {
+    context.read<ClubsProvider>().setSearchQuery(query);
+  }
 
-  String selectedCategory = 'Todos';
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Cerrar sesión'),
+          content: const Text(
+            '¿Estás seguro de que deseas cerrar sesión?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Cerrar sesión'),
+            ),
+          ],
+        );
+      },
+    );
 
-  final List<String> categories = [
-    'Todos',
-    'Académico',
-    'Tecnológico',
-  ];
+    if (confirm != true || !mounted) return;
 
-  List<ClubModel> _filterClubs(List<ClubModel> clubs) {
-    final query = _searchController.text.toLowerCase().trim();
+    // Si se cierra correctamente, el router redirige al login.
+    final error = await context.read<AuthProvider>().logout();
 
-    return clubs.where((club) {
-      final matchesCategory =
-          selectedCategory == 'Todos' ||
-          club.category == selectedCategory;
-
-      final matchesSearch =
-          club.name.toLowerCase().contains(query) ||
-          club.description.toLowerCase().contains(query) ||
-          club.coordinator.toLowerCase().contains(query);
-
-      return matchesCategory && matchesSearch;
-    }).toList();
+    if (error != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(error)),
+      );
+    }
   }
 
   @override
@@ -70,61 +82,14 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
           PopupMenuButton<String>(
             icon: const Icon(Icons.account_circle_outlined),
             tooltip: 'Mi cuenta',
-            onSelected: (value) async {
-            if (value == 'profile') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const ProfileScreen(),
-                ),
-              );
-            } else if (value == 'applications') {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const MyApplicationsScreen(),
-                ),
-              );
-            } else if (value == 'logout') {
-                final confirm = await showDialog<bool>(
-                  context: context,
-                  builder: (dialogContext) {
-                    return AlertDialog(
-                      title: const Text('Cerrar sesión'),
-                      content: const Text(
-                        '¿Estás seguro de que deseas cerrar sesión?',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.pop(dialogContext, false);
-                          },
-                          child: const Text('Cancelar'),
-                        ),
-                        ElevatedButton(
-                          onPressed: () {
-                            Navigator.pop(dialogContext, true);
-                          },
-                          child: const Text('Cerrar sesión'),
-                        ),
-                      ],
-                    );
-                  },
-                );
-
-                if (confirm == true) {
-                  try {
-                    await AuthService().logout();
-                  } catch (e) {
-                   if (!context.mounted) return;
-
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('No se pudo cerrar la sesión.'),
-                      ),
-                    );
-                  }
-                }
+            onSelected: (value) {
+              switch (value) {
+                case 'profile':
+                  context.push(AppRoutes.profile);
+                case 'applications':
+                  context.push(AppRoutes.myApplications);
+                case 'logout':
+                  _logout();
               }
             },
             itemBuilder: (context) => [
@@ -174,40 +139,28 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 950),
-            child: StreamBuilder<
-                QuerySnapshot<Map<String, dynamic>>>(
-              stream: _firebaseService.getClubsStream(),
-              builder: (context, snapshot) {
+            child: Consumer<ClubsProvider>(
+              builder: (context, clubsProvider, _) {
                 // Cargando datos.
-                if (snapshot.connectionState ==
-                    ConnectionState.waiting) {
+                if (clubsProvider.isLoading) {
                   return const Center(
                     child: CircularProgressIndicator(),
                   );
                 }
 
                 // Error de conexión.
-                if (snapshot.hasError) {
-                  return _buildErrorState(
-                    'No se pudieron cargar los clubes.',
-                  );
+                if (clubsProvider.error != null) {
+                  return _buildErrorState(clubsProvider.error!);
                 }
 
                 // Colección vacía.
-                if (!snapshot.hasData ||
-                    snapshot.data!.docs.isEmpty) {
+                if (clubsProvider.clubs.isEmpty) {
                   return _buildEmptyDatabase();
                 }
 
-                // Convertir documentos de Firestore a ClubModel.
-                final clubs = snapshot.data!.docs.map((doc) {
-                  return ClubModel.fromMap(
-                    doc.id,
-                    doc.data(),
-                  );
-                }).toList();
-
-                final visibleClubs = _filterClubs(clubs);
+                final visibleClubs = clubsProvider.visibleClubs;
+                final selectedCategory =
+                    clubsProvider.selectedCategory;
 
                 return ListView(
                   padding: const EdgeInsets.all(20),
@@ -269,7 +222,7 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
                     // Buscador.
                     TextField(
                       controller: _searchController,
-                      onChanged: (_) => setState(() {}),
+                      onChanged: _onSearchChanged,
                       decoration: InputDecoration(
                         hintText:
                             'Buscar clubes o coordinadores...',
@@ -280,7 +233,7 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
                                     icon: const Icon(Icons.close),
                                     onPressed: () {
                                       _searchController.clear();
-                                      setState(() {});
+                                      _onSearchChanged('');
                                     },
                                   )
                                 : null,
@@ -322,7 +275,8 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: Row(
-                        children: categories.map((category) {
+                        children:
+                            ClubsProvider.categories.map((category) {
                           final isSelected =
                               selectedCategory == category;
 
@@ -332,11 +286,8 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
                             child: ChoiceChip(
                               label: Text(category),
                               selected: isSelected,
-                              onSelected: (_) {
-                                setState(() {
-                                  selectedCategory = category;
-                                });
-                              },
+                              onSelected: (_) =>
+                                  clubsProvider.selectCategory(category),
                               selectedColor:
                                   const Color(0xFFDDE2FF),
                               backgroundColor: Colors.white,
@@ -492,15 +443,8 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          ClubDetailScreen(club: club),
-                    ),
-                  );
-                },
+                onPressed: () =>
+                    context.push(AppRoutes.clubDetail(club.id)),
                 icon: const Icon(
                   Icons.arrow_forward,
                   size: 18,

@@ -1,20 +1,27 @@
-
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../core/constants/firestore_collections.dart';
 import '../models/user_model.dart';
 
-class AuthService {
-  final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+/// Acceso a Firebase Authentication y a los perfiles de usuario.
+class AuthRepository {
+  AuthRepository({
+    FirebaseAuth? auth,
+    FirebaseFirestore? firestore,
+  })  : _auth = auth ?? FirebaseAuth.instance,
+        _firestore = firestore ?? FirebaseFirestore.instance;
 
-  // Usuario actualmente autenticado.
+  final FirebaseAuth _auth;
+  final FirebaseFirestore _firestore;
+
+  CollectionReference<Map<String, dynamic>> get _users =>
+      _firestore.collection(FirestoreCollections.users);
+
   User? get currentUser => _auth.currentUser;
 
-  // Escuchar cambios en la sesión.
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // Registrar estudiante.
   Future<UserModel> registerStudent({
     required String fullName,
     required String email,
@@ -36,13 +43,10 @@ class AuthService {
         uid: user.uid,
         fullName: fullName.trim(),
         email: email.trim(),
-        role: 'estudiante',
+        role: UserRole.estudiante,
       );
 
-      await _firestore
-          .collection('users')
-          .doc(user.uid)
-          .set(userModel.toMap());
+      await _users.doc(user.uid).set(userModel.toMap());
 
       return userModel;
     } catch (e) {
@@ -60,7 +64,6 @@ class AuthService {
     }
   }
 
-  // Iniciar sesión.
   Future<UserModel> login({
     required String email,
     required String password,
@@ -70,50 +73,30 @@ class AuthService {
       password: password,
     );
 
-    final user = credential.user!;
+    final profile = await getUserProfile(credential.user!.uid);
 
-    final document = await _firestore
-        .collection('users')
-        .doc(user.uid)
-        .get();
-
-    if (!document.exists || document.data() == null) {
+    if (profile == null) {
       await _auth.signOut();
       throw Exception('No se encontró el perfil del usuario.');
     }
 
-    return UserModel.fromMap(
-      user.uid,
-      document.data()!,
-    );
+    return profile;
   }
 
-  // Cerrar sesión.
-  Future<void> logout() async {
-    await _auth.signOut();
+  Future<void> logout() => _auth.signOut();
+
+  Future<void> sendPasswordResetEmail(String email) {
+    return _auth.sendPasswordResetEmail(email: email.trim());
   }
 
-  // Recuperar contraseña.
-  Future<void> sendPasswordResetEmail(String email) async {
-    await _auth.sendPasswordResetEmail(
-      email: email.trim(),
-    );
-  }
-
-  // Obtener el perfil del usuario.
   Future<UserModel?> getUserProfile(String uid) async {
-    final document = await _firestore
-        .collection('users')
-        .doc(uid)
-        .get();
+    final document = await _users.doc(uid).get();
+    final data = document.data();
 
-    if (!document.exists || document.data() == null) {
+    if (!document.exists || data == null) {
       return null;
     }
 
-    return UserModel.fromMap(
-      document.id,
-      document.data()!,
-    );
+    return UserModel.fromMap(document.id, data);
   }
 }
