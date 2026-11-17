@@ -58,12 +58,6 @@ Para ejecutar en Android también se necesita Android Studio, Android SDK y un e
 
 ## 1. Clonar el repositorio
 
-Abrir una terminal y ejecutar:
-
-```bash
-git clone URL_DEL_REPOSITORIO
-```
-
 Entrar a la carpeta del proyecto:
 
 ```bash
