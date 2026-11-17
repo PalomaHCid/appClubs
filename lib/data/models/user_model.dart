@@ -1,9 +1,29 @@
+/// Roles disponibles para un usuario.
+///
+/// [value] es el texto que se guarda en Firestore; no debe cambiarse
+/// porque las reglas de seguridad dependen de él.
+enum UserRole {
+  estudiante('estudiante', 'Estudiante'),
+  responsable('responsable', 'Responsable de club');
+
+  const UserRole(this.value, this.label);
+
+  final String value;
+  final String label;
+
+  static UserRole fromValue(String? value) {
+    return UserRole.values.firstWhere(
+      (role) => role.value == value,
+      orElse: () => UserRole.estudiante,
+    );
+  }
+}
 
 class UserModel {
   final String uid;
   final String fullName;
   final String email;
-  final String role;
+  final UserRole role;
   final String? clubId;
 
   const UserModel({
@@ -22,7 +42,7 @@ class UserModel {
       uid: uid,
       fullName: data['fullName'] ?? '',
       email: data['email'] ?? '',
-      role: data['role'] ?? 'estudiante',
+      role: UserRole.fromValue(data['role'] as String?),
       clubId: data['clubId'],
     );
   }
@@ -31,12 +51,12 @@ class UserModel {
     return {
       'fullName': fullName,
       'email': email,
-      'role': role,
+      'role': role.value,
       if (clubId != null) 'clubId': clubId,
     };
   }
 
-  bool get isStudent => role == 'estudiante';
+  bool get isStudent => role == UserRole.estudiante;
 
-  bool get isClubManager => role == 'responsable';
+  bool get isClubManager => role == UserRole.responsable;
 }

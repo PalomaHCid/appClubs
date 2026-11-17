@@ -1,8 +1,7 @@
-
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../../data/services/auth_service.dart';
-import '../../clubs/screens/club_catalog_screen.dart';
+import '../providers/auth_provider.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -18,8 +17,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-
-  final AuthService _authService = AuthService();
 
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -39,65 +36,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => _isLoading = true);
 
-    try {
-      await _authService.registerStudent(
-        fullName: _nameController.text,
-        email: _emailController.text,
-        password: _passwordController.text,
-      );
+    // Se obtiene antes del await: al crear la cuenta, el router
+    // cambia de pantalla y este widget deja de estar montado.
+    final messenger = ScaffoldMessenger.of(context);
 
-      if (!mounted) return;
+    final error = await context.read<AuthProvider>().registerStudent(
+          fullName: _nameController.text,
+          email: _emailController.text,
+          password: _passwordController.text,
+        );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('¡Cuenta creada correctamente!'),
-          backgroundColor: Colors.green,
-        ),
-      );
+    // Si no hubo error, el router redirige al catálogo automáticamente.
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(error ?? '¡Cuenta creada correctamente!'),
+        backgroundColor: error == null ? Colors.green : Colors.red,
+      ),
+    );
 
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          builder: (_) => const ClubCatalogScreen(),
-        ),
-        (route) => false,
-      );
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_getErrorMessage(e)),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+    if (mounted) {
+      setState(() => _isLoading = false);
     }
-  }
-
-  String _getErrorMessage(Object error) {
-    final message = error.toString();
-
-    if (message.contains('email-already-in-use')) {
-      return 'Este correo ya tiene una cuenta registrada.';
-    }
-
-    if (message.contains('weak-password')) {
-      return 'La contraseña debe tener al menos 6 caracteres.';
-    }
-
-    if (message.contains('invalid-email')) {
-      return 'El correo electrónico no es válido.';
-    }
-
-    if (message.contains('network-request-failed')) {
-      return 'No se pudo conectar. Revisa tu conexión.';
-    }
-
-    return 'No fue posible crear la cuenta. Intenta nuevamente.';
   }
 
   @override
