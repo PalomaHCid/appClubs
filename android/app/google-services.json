@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "293283738500",
+    "project_id": "appclubsescom",
+    "storage_bucket": "appclubsescom.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:293283738500:android:8e9c89d9dfb112162763d1",
+        "android_client_info": {
+          "package_name": "com.escom.appclubs"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDR69f7CYyIhaZpwh02o7RnReu1N0EwkD4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:293283738500:android:871cf3b295cfa1f12763d1",
+        "android_client_info": {
+          "package_name": "com.escom.appclubs.app_clubs"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDR69f7CYyIhaZpwh02o7RnReu1N0EwkD4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
