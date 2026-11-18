@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/models/application_model.dart';
-import '../../../data/repositories/application_repository.dart';
+import '../../data/models/application_model.dart';
+import '../../data/repositories/application_repository.dart';
 
 /// Postulaciones del estudiante autenticado.
 class ApplicationsProvider extends ChangeNotifier {

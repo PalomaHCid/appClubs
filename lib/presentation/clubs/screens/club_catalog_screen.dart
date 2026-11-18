@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../data/models/club_model.dart';
-import '../../auth/providers/auth_provider.dart';
-import '../providers/clubs_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/clubs_provider.dart';
 
 class ClubCatalogScreen extends StatefulWidget {
   const ClubCatalogScreen({super.key});

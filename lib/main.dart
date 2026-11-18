@@ -8,9 +8,9 @@ import 'data/repositories/application_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/club_repository.dart';
 import 'firebase_options.dart';
-import 'presentation/applications/providers/applications_provider.dart';
-import 'presentation/auth/providers/auth_provider.dart';
-import 'presentation/clubs/providers/clubs_provider.dart';
+import 'presentation/providers/applications_provider.dart';
+import 'presentation/providers/auth_provider.dart';
+import 'presentation/providers/clubs_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

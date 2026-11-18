@@ -3,9 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/models/club_model.dart';
-import '../../auth/providers/auth_provider.dart';
-import '../../clubs/providers/clubs_provider.dart';
-import '../providers/applications_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/clubs_provider.dart';
+import '../../providers/applications_provider.dart';
 
 class ClubDetailScreen extends StatefulWidget {
   final String clubId;
