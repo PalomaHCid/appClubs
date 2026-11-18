@@ -1,7 +1,8 @@
-
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../../../data/services/auth_service.dart';
+import '../providers/auth_provider.dart';
 
 class RecoveryScreen extends StatefulWidget {
   const RecoveryScreen({super.key});
@@ -13,8 +14,6 @@ class RecoveryScreen extends StatefulWidget {
 class _RecoveryScreenState extends State<RecoveryScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-
-  final AuthService _authService = AuthService();
 
   bool _isLoading = false;
 
@@ -29,38 +28,27 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
     setState(() => _isLoading = true);
 
-    try {
-      await _authService.sendPasswordResetEmail(
-        _emailController.text,
-      );
+    final error = await context
+        .read<AuthProvider>()
+        .sendPasswordResetEmail(_emailController.text);
 
-      if (!mounted) return;
+    if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Si la cuenta existe, recibirás instrucciones para recuperar tu contraseña.',
-          ),
-          backgroundColor: Colors.green,
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error ??
+              'Si la cuenta existe, recibirás instrucciones para '
+                  'recuperar tu contraseña.',
         ),
-      );
+        backgroundColor: error == null ? Colors.green : Colors.red,
+      ),
+    );
 
-      Navigator.pop(context);
-    } catch (e) {
-      if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'No fue posible procesar la solicitud. Intenta nuevamente.',
-          ),
-          backgroundColor: Colors.red,
-        ),
-      );
-    } finally {
-      if (mounted) {
-        setState(() => _isLoading = false);
-      }
+    if (error == null) {
+      context.pop();
+    } else {
+      setState(() => _isLoading = false);
     }
   }
 

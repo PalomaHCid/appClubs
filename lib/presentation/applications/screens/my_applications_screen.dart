@@ -1,65 +1,42 @@
-
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../../data/services/firebase_service.dart';
+import '../../../data/models/application_model.dart';
+import '../../clubs/providers/clubs_provider.dart';
+import '../providers/applications_provider.dart';
 
 class MyApplicationsScreen extends StatelessWidget {
   const MyApplicationsScreen({super.key});
 
-  String _getStatusLabel(String status) {
-    switch (status) {
-      case 'pendiente':
-        return 'Pendiente';
-      case 'aceptada':
-        return 'Aceptada';
-      case 'rechazada':
-        return 'Rechazada';
-      default:
-        return 'Estado por confirmar';
-    }
+  Color _getStatusColor(ApplicationStatus status) {
+    return switch (status) {
+      ApplicationStatus.pendiente => Colors.orange,
+      ApplicationStatus.aceptada => Colors.green,
+      ApplicationStatus.rechazada => Colors.red,
+      ApplicationStatus.desconocido => Colors.grey,
+    };
   }
 
-  Color _getStatusColor(String status) {
-    switch (status) {
-      case 'pendiente':
-        return Colors.orange;
-      case 'aceptada':
-        return Colors.green;
-      case 'rechazada':
-        return Colors.red;
-      default:
-        return Colors.grey;
-    }
+  String _formatDate(DateTime? date) {
+    if (date == null) return 'Fecha pendiente';
+
+    final day = date.day.toString().padLeft(2, '0');
+    final month = date.month.toString().padLeft(2, '0');
+    final year = date.year.toString();
+
+    return '$day/$month/$year';
   }
 
-  String _formatDate(dynamic value) {
-    if (value is Timestamp) {
-      final date = value.toDate();
+  /// El nombre se toma de los clubes ya cargados en [ClubsProvider],
+  /// sin hacer una consulta a Firestore por cada postulación.
+  String _getClubName(ClubsProvider clubsProvider, String clubId) {
+    if (clubsProvider.isLoading) return 'Cargando club...';
 
-      final day = date.day.toString().padLeft(2, '0');
-      final month = date.month.toString().padLeft(2, '0');
-      final year = date.year.toString();
+    final club = clubsProvider.clubById(clubId);
 
-      return '$day/$month/$year';
-    }
+    if (club == null) return 'Club no disponible';
 
-    return 'Fecha pendiente';
-  }
-
-  Future<String> _getClubName(String clubId) async {
-    final document = await FirebaseFirestore.instance
-        .collection('clubs')
-        .doc(clubId)
-        .get();
-
-    if (!document.exists) {
-      return 'Club no disponible';
-    }
-
-    final data = document.data();
-
-    return data?['name'] as String? ?? 'Club sin nombre';
+    return club.name.isEmpty ? 'Club sin nombre' : club.name;
   }
 
   @override
@@ -72,28 +49,29 @@ class MyApplicationsScreen extends StatelessWidget {
         backgroundColor: const Color(0xFF3949AB),
         foregroundColor: Colors.white,
       ),
-      body: StreamBuilder(
-        stream: FirebaseService().getMyApplicationsStream(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: Consumer2<ApplicationsProvider, ClubsProvider>(
+        builder: (context, applicationsProvider, clubsProvider, _) {
+          if (applicationsProvider.isLoading) {
             return const Center(
               child: CircularProgressIndicator(),
             );
           }
 
-          if (snapshot.hasError) {
-            return const Center(
+          if (applicationsProvider.error != null) {
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(24),
+                padding: const EdgeInsets.all(24),
                 child: Text(
-                  'No se pudieron cargar tus postulaciones.',
+                  applicationsProvider.error!,
                   textAlign: TextAlign.center,
                 ),
               ),
             );
           }
 
-          if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          final applications = applicationsProvider.applications;
+
+          if (applications.isEmpty) {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(30),
@@ -128,34 +106,14 @@ class MyApplicationsScreen extends StatelessWidget {
             );
           }
 
-          final applications = snapshot.data!.docs.toList();
-
-          applications.sort((a, b) {
-            final dateA = a.data()['createdAt'];
-            final dateB = b.data()['createdAt'];
-
-            final timeA = dateA is Timestamp
-                ? dateA.millisecondsSinceEpoch
-                : 0;
-
-            final timeB = dateB is Timestamp
-                ? dateB.millisecondsSinceEpoch
-                : 0;
-
-            return timeB.compareTo(timeA);
-          });
-
           return ListView.builder(
             padding: const EdgeInsets.all(18),
             itemCount: applications.length,
             itemBuilder: (context, index) {
-              final application = applications[index].data();
+              final application = applications[index];
 
-              final clubId = application['clubId'] as String? ?? '';
-              final status = application['status'] as String? ?? '';
-              final fullName =
-                  application['fullName'] as String? ?? '';
-              final date = _formatDate(application['createdAt']);
+              final status = application.status;
+              final date = _formatDate(application.createdAt);
 
               return Card(
                 margin: const EdgeInsets.only(bottom: 16),
@@ -169,24 +127,13 @@ class MyApplicationsScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      FutureBuilder<String>(
-                        future: _getClubName(clubId),
-                        builder: (context, clubSnapshot) {
-                          final clubName = clubSnapshot.data ??
-                              (clubSnapshot.connectionState ==
-                                      ConnectionState.waiting
-                                  ? 'Cargando club...'
-                                  : 'No se pudo cargar el club');
-
-                          return Text(
-                            clubName,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF252542),
-                            ),
-                          );
-                        },
+                      Text(
+                        _getClubName(clubsProvider, application.clubId),
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF252542),
+                        ),
                       ),
                       const SizedBox(height: 14),
                       Row(
@@ -197,7 +144,7 @@ class MyApplicationsScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: Text(fullName),
+                            child: Text(application.fullName),
                           ),
                         ],
                       ),
@@ -232,7 +179,7 @@ class MyApplicationsScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Text(
-                              _getStatusLabel(status),
+                              status.label,
                               style: TextStyle(
                                 color: _getStatusColor(status),
                                 fontWeight: FontWeight.bold,

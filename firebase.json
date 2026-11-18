@@ -1,1 +1,25 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"appclubsescom","appId":"1:293283738500:android:871cf3b295cfa1f12763d1","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"appclubsescom","configurations":{"android":"1:293283738500:android:871cf3b295cfa1f12763d1","ios":"1:293283738500:ios:e71e0c0db3b369262763d1","macos":"1:293283738500:ios:e71e0c0db3b369262763d1","web":"1:293283738500:web:32278103b7ba3be62763d1","windows":"1:293283738500:web:3ee5a18e0a376ff52763d1"}}}}}}
+{
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "appclubsescom",
+                    "appId": "1:293283738500:android:871cf3b295cfa1f12763d1",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "appclubsescom",
+                    "configurations": {
+                        "android": "1:293283738500:android:871cf3b295cfa1f12763d1",
+                        "ios": "1:293283738500:ios:e71e0c0db3b369262763d1",
+                        "macos": "1:293283738500:ios:e71e0c0db3b369262763d1",
+                        "web": "1:293283738500:web:32278103b7ba3be62763d1",
+                        "windows": "1:293283738500:web:3ee5a18e0a376ff52763d1"
+                    }
+                }
+            }
+        }
+    }
+}

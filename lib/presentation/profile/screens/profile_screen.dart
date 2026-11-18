@@ -1,24 +1,15 @@
-
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 
-import '../../../data/services/auth_service.dart';
 import '../../../data/models/user_model.dart';
+import '../../auth/providers/auth_provider.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser;
-
-    if (user == null) {
-      return const Scaffold(
-        body: Center(
-          child: Text('No hay una sesión activa.'),
-        ),
-      );
-    }
+    final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
       backgroundColor: const Color(0xFFF7F7FC),
@@ -31,22 +22,23 @@ class ProfileScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 0,
       ),
-      body: FutureBuilder<UserModel?>(
-        future: AuthService().getUserProfile(user.uid),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+      body: Builder(
+        builder: (context) {
+          // El perfil ya está cargado en AuthProvider; no se vuelve a
+          // consultar Firestore cada vez que se dibuja la pantalla.
+          final UserModel? profile = authProvider.profile;
+
+          if (profile == null && authProvider.isLoadingProfile) {
             return const Center(
               child: CircularProgressIndicator(),
             );
           }
 
-          if (snapshot.hasError || !snapshot.hasData) {
+          if (profile == null) {
             return const Center(
               child: Text('No se pudo cargar tu perfil.'),
             );
           }
-
-          final profile = snapshot.data!;
 
           return Center(
             child: SingleChildScrollView(
@@ -106,9 +98,7 @@ class ProfileScreen extends StatelessWidget {
                         _buildInfo(
                           Icons.school_outlined,
                           'Tipo de usuario',
-                          profile.isStudent
-                              ? 'Estudiante'
-                              : 'Responsable de club',
+                          profile.role.label,
                         ),
 
                         const SizedBox(height: 24),
