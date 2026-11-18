@@ -8,8 +8,9 @@ El sistema permite a los estudiantes explorar los clubes disponibles, consultar 
 
 - **Flutter:** framework para el desarrollo multiplataforma.
 - **Dart:** lenguaje de programación.
-- **Firebase Authentication:** autenticación de usuarios.
-- **Cloud Firestore:** almacenamiento y consulta de información.
+- **Provider:** manejo de estado.
+- **go_router:** navegación entre pantallas.
+- **Supabase (próximamente):** base de datos, autenticación y almacenamiento de archivos (imágenes de perfil).
 - **Visual Studio Code:** entorno de desarrollo.
 - **Git y GitHub:** control de versiones y colaboración.
 
@@ -98,72 +99,26 @@ Este comando descarga las dependencias declaradas en `pubspec.yaml`.
 
 No es necesario instalar manualmente los paquetes uno por uno.
 
-## 4. Configuración de Firebase (proyecto compartido)
+## 4. Datos de prueba (sin backend)
 
-**Todos los integrantes utilizarán el mismo proyecto Firebase del equipo. No deben crear proyectos Firebase individuales ni registrar aplicaciones nuevas.**
+Por ahora el proyecto es **solo frontend**: no está conectado a ninguna base de datos. Los datos se simulan en memoria para poder trabajar las pantallas.
 
-La aplicación está conectada al proyecto Firebase:
+- Los clubes de ejemplo y la cuenta de prueba están en `lib/data/mock/mock_data.dart`.
+- Puedes iniciar sesión con la cuenta de prueba de ese archivo o crear una cuenta nueva desde la app.
+- **Todo se pierde al reiniciar la app** (cuentas creadas y postulaciones enviadas).
+- La recuperación de contraseña no envía correos; solo muestra el mensaje de confirmación.
 
-- **Nombre del proyecto:** AppClubESCOM.
-- **ID del proyecto:** `appclubsescom`.
-- **Autenticación:** correo electrónico y contraseña.
-- **Base de datos:** Cloud Firestore.
+### Cómo se conectará el backend
 
-### Configuración incluida en el repositorio
+La app depende de tres contratos (clases abstractas) en `lib/data/repositories/`:
 
-Los archivos de configuración ya se encuentran incluidos:
-
-```text
-lib/firebase_options.dart
-android/app/google-services.json
-```
-
-Estos archivos permiten conectar las versiones web y Android con el proyecto Firebase compartido.
-
-**Importante:**
-
-- No eliminar ni modificar los archivos de configuración.
-- No ejecutar `flutterfire configure`.
-- No crear otro proyecto Firebase.
-- No reemplazar la configuración por credenciales de otro proyecto.
-- No subir claves privadas ni archivos de cuentas de servicio.
-
-### Servicios de Firebase utilizados
-
-| Servicio | Función |
+| Contrato | Implementación actual |
 |---|---|
-| Firebase Authentication | Registro e inicio de sesión de estudiantes. |
-| Cloud Firestore | Almacenamiento de clubes, perfiles y postulaciones. |
+| `AuthRepository` | `InMemoryAuthRepository` |
+| `ClubRepository` | `InMemoryClubRepository` |
+| `ApplicationRepository` | `InMemoryApplicationRepository` |
 
-Las colecciones utilizadas son:
-
-| Colección | Descripción |
-|---|---|
-| `clubs` | Información de los clubes. |
-| `users` | Perfiles de los estudiantes registrados. |
-| `applications` | Postulaciones de los estudiantes. |
-
-### Acceso al proyecto Firebase
-
-Para ejecutar la aplicación no es necesario tener acceso a Firebase Console.
-
-Si algún integrante necesita consultar la configuración del proyecto desde Firebase Console, la responsable del proyecto podrá agregarlo desde:
-
-**Firebase Console → Configuración del proyecto → Usuarios y permisos → Agregar miembro.**
-
-Se recomienda asignar el rol **Visualizador** cuando únicamente necesite consultar el proyecto.
-
-### Reglas de seguridad
-
-El proyecto cuenta con reglas de seguridad en Cloud Firestore para proteger la información:
-
-- Los usuarios pueden consultar su propio perfil.
-- Los estudiantes pueden crear su propio perfil.
-- Cada estudiante puede consultar sus propias postulaciones.
-- Las postulaciones se registran asociadas al usuario autenticado.
-- Los estudiantes no pueden modificar ni eliminar postulaciones directamente.
-
-No modificar las reglas de seguridad para facilitar las pruebas sin autorización del equipo.
+Para conectar Supabase se crearán nuevas implementaciones de esos contratos y se registrarán en `lib/main.dart`. Los providers y las pantallas no necesitan cambios.
 
 ## 5. Ejecutar en Chrome
 
@@ -179,7 +134,7 @@ Ejecutar la aplicación en Chrome:
 flutter run -d chrome
 ```
 
-La aplicación se abrirá automáticamente en el navegador y utilizará el proyecto Firebase compartido.
+La aplicación se abrirá automáticamente en el navegador con los datos de prueba.
 
 ## 6. Ejecutar en Android
 
@@ -217,30 +172,21 @@ La primera compilación puede tardar algunos minutos porque Gradle descargará l
 
 Una vez iniciada la aplicación:
 
-1. Seleccionar la opción de crear cuenta.
-2. Registrarse con un correo electrónico propio y una contraseña.
-3. Iniciar sesión con las credenciales registradas.
-4. Consultar el catálogo de clubes.
-5. Utilizar el buscador.
-6. Aplicar los filtros de categoría.
-7. Abrir los detalles de los clubes.
-8. Consultar el perfil del estudiante.
-9. Entrar a la sección "Mis postulaciones".
-10. Cerrar sesión.
-
-### Consideraciones sobre las cuentas
-
-Cada integrante debe crear su propia cuenta desde la aplicación.
-
-Las cuentas se registrarán en el mismo proyecto Firebase compartido, pero cada estudiante tendrá su propio perfil y sus propios datos.
-
-No compartir cuentas ni contraseñas entre integrantes.
+1. Iniciar sesión con la cuenta de prueba de `lib/data/mock/mock_data.dart`, o crear una cuenta nueva.
+2. Consultar el catálogo de clubes.
+3. Enviar una postulación a un club con convocatoria abierta.
+4. Utilizar el buscador.
+5. Aplicar los filtros de categoría.
+6. Abrir los detalles de los clubes.
+7. Consultar el perfil del estudiante.
+8. Entrar a la sección "Mis postulaciones".
+9. Cerrar sesión.
 
 ### Consideraciones sobre las postulaciones
 
 Las convocatorias de los clubes deben estar confirmadas y abiertas para permitir el envío de postulaciones.
 
-Actualmente, la funcionalidad de documentos adjuntos se encuentra pendiente de integración con Firebase Storage.
+Los documentos adjuntos y las imágenes de perfil se guardarán en el almacenamiento de archivos de Supabase cuando se integre el backend.
 
 ## 8. Comandos útiles de Flutter
 
@@ -281,7 +227,6 @@ appClubs/
 │
 ├── android/
 │   ├── app/
-│   │   ├── google-services.json
 │   │   └── src/
 │   ├── gradle/
 │   ├── gradlew
@@ -289,20 +234,22 @@ appClubs/
 │   └── build.gradle.kts
 │
 ├── lib/
+│   ├── core/
+│   │   └── router/              ← rutas (go_router)
 │   ├── data/
+│   │   ├── mock/                ← datos de prueba
 │   │   ├── models/
-│   │   └── services/
+│   │   └── repositories/        ← contratos + implementaciones en memoria
 │   ├── presentation/
+│   │   ├── providers/           ← estado de la app (Provider)
 │   │   ├── auth/
 │   │   ├── applications/
 │   │   ├── clubs/
 │   │   └── profile/
-│   ├── firebase_options.dart
 │   └── main.dart
 │
 ├── test/
 ├── web/
-├── firebase.json
 ├── pubspec.yaml
 ├── pubspec.lock
 ├── analysis_options.yaml
@@ -313,7 +260,7 @@ appClubs/
 
 El proyecto se encuentra en desarrollo.
 
-Actualmente se han implementado y probado las funciones principales de autenticación, consulta de clubes, búsqueda, filtros, perfil y consulta de postulaciones.
+Actualmente el proyecto funciona solo como frontend con datos de prueba. El siguiente paso es conectar Supabase como base de datos, autenticación y almacenamiento de imágenes.
 
 La aplicación se ha ejecutado satisfactoriamente en Chrome y en un emulador Android durante las pruebas de desarrollo.
 
@@ -346,4 +293,4 @@ flutter analyze
 ---
 
 **Hub de Clubes ESCOM-IPN**  
-Proyecto de desarrollo de software con Flutter y Firebase.
+Proyecto de desarrollo de software con Flutter.

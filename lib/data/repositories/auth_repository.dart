@@ -1,102 +1,42 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-
-import '../../core/constants/firestore_collections.dart';
 import '../models/user_model.dart';
 
-/// Acceso a Firebase Authentication y a los perfiles de usuario.
-class AuthRepository {
-  AuthRepository({
-    FirebaseAuth? auth,
-    FirebaseFirestore? firestore,
-  })  : _auth = auth ?? FirebaseAuth.instance,
-        _firestore = firestore ?? FirebaseFirestore.instance;
+/// Error de autenticación con un mensaje listo para mostrar al usuario.
+class AuthException implements Exception {
+  const AuthException(this.message);
 
-  final FirebaseAuth _auth;
-  final FirebaseFirestore _firestore;
+  final String message;
 
-  CollectionReference<Map<String, dynamic>> get _users =>
-      _firestore.collection(FirestoreCollections.users);
+  @override
+  String toString() => message;
+}
 
-  User? get currentUser => _auth.currentUser;
+/// Contrato de autenticación y perfiles de usuario.
+///
+/// La app solo depende de esta interfaz. Hoy se usa
+/// `InMemoryAuthRepository`; más adelante se agregará la implementación
+/// con el backend (Supabase) sin cambiar providers ni pantallas.
+abstract class AuthRepository {
+  /// Id del usuario con sesión activa, o `null` si no hay sesión.
+  String? get currentUserId;
 
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
+  /// Emite el id del usuario cada vez que inicia o cierra sesión.
+  /// El primer valor es el estado actual.
+  Stream<String?> get authStateChanges;
 
   Future<UserModel> registerStudent({
     required String fullName,
     required String email,
     required String password,
-  }) async {
-    UserCredential? credential;
-
-    try {
-      credential = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
-
-      final user = credential.user!;
-
-      await user.updateDisplayName(fullName.trim());
-
-      final userModel = UserModel(
-        uid: user.uid,
-        fullName: fullName.trim(),
-        email: email.trim(),
-        role: UserRole.estudiante,
-      );
-
-      await _users.doc(user.uid).set(userModel.toMap());
-
-      return userModel;
-    } catch (e) {
-      // Si falla la creación del perfil, eliminamos la cuenta
-      // recién creada para evitar usuarios incompletos.
-      if (credential?.user != null) {
-        try {
-          await credential!.user!.delete();
-        } catch (_) {
-          // Si no es posible eliminarla, se conserva el error original.
-        }
-      }
-
-      rethrow;
-    }
-  }
+  });
 
   Future<UserModel> login({
     required String email,
     required String password,
-  }) async {
-    final credential = await _auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
-    );
+  });
 
-    final profile = await getUserProfile(credential.user!.uid);
+  Future<void> logout();
 
-    if (profile == null) {
-      await _auth.signOut();
-      throw Exception('No se encontró el perfil del usuario.');
-    }
+  Future<void> sendPasswordResetEmail(String email);
 
-    return profile;
-  }
-
-  Future<void> logout() => _auth.signOut();
-
-  Future<void> sendPasswordResetEmail(String email) {
-    return _auth.sendPasswordResetEmail(email: email.trim());
-  }
-
-  Future<UserModel?> getUserProfile(String uid) async {
-    final document = await _users.doc(uid).get();
-    final data = document.data();
-
-    if (!document.exists || data == null) {
-      return null;
-    }
-
-    return UserModel.fromMap(document.id, data);
-  }
+  Future<UserModel?> getUserProfile(String uid);
 }

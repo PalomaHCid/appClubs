@@ -545,7 +545,7 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
     return _buildMessageState(
       Icons.storage_outlined,
       'Todavía no hay clubes registrados',
-      'Agrega documentos a la colección clubs de Firestore.',
+      'Aún no se han cargado clubes en el sistema.',
     );
   }
 

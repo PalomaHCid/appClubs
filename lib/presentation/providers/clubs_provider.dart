@@ -7,7 +7,7 @@ import '../../data/repositories/club_repository.dart';
 
 /// Catálogo de clubes con búsqueda y filtro por categoría.
 ///
-/// Se suscribe a Firestore una sola vez por sesión, no en cada `build`.
+/// Se suscribe a los datos una sola vez por sesión, no en cada `build`.
 class ClubsProvider extends ChangeNotifier {
   ClubsProvider(this._repository);
 

@@ -1,7 +1,6 @@
 /// Roles disponibles para un usuario.
 ///
-/// [value] es el texto que se guarda en Firestore; no debe cambiarse
-/// porque las reglas de seguridad dependen de él.
+/// [value] es el texto que se guarda en la base de datos.
 enum UserRole {
   estudiante('estudiante', 'Estudiante'),
   responsable('responsable', 'Responsable de club');

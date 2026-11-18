@@ -1,8 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 /// Estados posibles de una postulación.
 ///
-/// [value] es el texto que se guarda en Firestore.
+/// [value] es el texto que se guarda en la base de datos.
 enum ApplicationStatus {
   pendiente('pendiente', 'Pendiente'),
   aceptada('aceptada', 'Aceptada'),
@@ -57,12 +55,16 @@ class ApplicationModel {
       storagePath: map['storagePath'] as String? ?? '',
       documentName: map['documentName'] as String? ?? '',
       status: ApplicationStatus.fromValue(map['status'] as String?),
-      createdAt: createdAt is Timestamp ? createdAt.toDate() : null,
+      createdAt: switch (createdAt) {
+        DateTime date => date,
+        String text => DateTime.tryParse(text),
+        _ => null,
+      },
     );
   }
 
-  /// Datos para crear la postulación. La fecha la asigna el servidor.
-  Map<String, dynamic> toCreateMap() {
+  /// Datos para guardar la postulación.
+  Map<String, dynamic> toMap() {
     return {
       'studentUid': studentUid,
       'clubId': clubId,
@@ -71,7 +73,7 @@ class ApplicationModel {
       'storagePath': storagePath,
       'documentName': documentName,
       'status': status.value,
-      'createdAt': FieldValue.serverTimestamp(),
+      'createdAt': createdAt?.toIso8601String(),
     };
   }
 }

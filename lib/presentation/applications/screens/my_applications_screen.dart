@@ -28,7 +28,7 @@ class MyApplicationsScreen extends StatelessWidget {
   }
 
   /// El nombre se toma de los clubes ya cargados en [ClubsProvider],
-  /// sin hacer una consulta a Firestore por cada postulación.
+  /// sin hacer una consulta extra por cada postulación.
   String _getClubName(ClubsProvider clubsProvider, String clubId) {
     if (clubsProvider.isLoading) return 'Cargando club...';
 

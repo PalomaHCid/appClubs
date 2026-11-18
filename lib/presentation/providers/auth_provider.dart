@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../data/models/user_model.dart';
@@ -17,23 +16,23 @@ class AuthProvider extends ChangeNotifier {
   }
 
   final AuthRepository _repository;
-  late final StreamSubscription<User?> _subscription;
+  late final StreamSubscription<String?> _subscription;
 
   AuthStatus _status = AuthStatus.unknown;
-  User? _user;
+  String? _uid;
   UserModel? _profile;
   bool _isLoadingProfile = false;
 
   AuthStatus get status => _status;
   bool get isAuthenticated => _status == AuthStatus.authenticated;
-  String? get uid => _user?.uid;
+  String? get uid => _uid;
   UserModel? get profile => _profile;
   bool get isLoadingProfile => _isLoadingProfile;
 
-  Future<void> _onAuthChanged(User? user) async {
-    _user = user;
+  Future<void> _onAuthChanged(String? userId) async {
+    _uid = userId;
 
-    if (user == null) {
+    if (userId == null) {
       _status = AuthStatus.unauthenticated;
       _profile = null;
       _isLoadingProfile = false;
@@ -44,7 +43,7 @@ class AuthProvider extends ChangeNotifier {
     _status = AuthStatus.authenticated;
     notifyListeners();
 
-    if (_profile?.uid != user.uid) {
+    if (_profile?.uid != userId) {
       await loadProfile();
     }
   }
@@ -61,7 +60,7 @@ class AuthProvider extends ChangeNotifier {
       final profile = await _repository.getUserProfile(currentUid);
 
       // Durante el registro el perfil puede crearse después de que
-      // Firebase notifica la sesión; no sobrescribimos uno ya cargado.
+      // se notifica la sesión; no sobrescribimos uno ya cargado.
       if (uid == currentUid && (profile != null || _profile == null)) {
         _profile = profile;
       }
@@ -84,7 +83,10 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return null;
     } catch (e) {
-      return _loginErrorMessage(e);
+      return _errorMessage(
+        e,
+        'No fue posible iniciar sesión. Intenta nuevamente.',
+      );
     }
   }
 
@@ -102,7 +104,10 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return null;
     } catch (e) {
-      return _registerErrorMessage(e);
+      return _errorMessage(
+        e,
+        'No fue posible crear la cuenta. Intenta nuevamente.',
+      );
     }
   }
 
@@ -124,42 +129,10 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  String _loginErrorMessage(Object error) {
-    final message = error.toString();
-
-    if (message.contains('invalid-credential') ||
-        message.contains('wrong-password') ||
-        message.contains('user-not-found')) {
-      return 'Correo o contraseña incorrectos.';
-    }
-
-    if (message.contains('network-request-failed')) {
-      return 'No se pudo conectar. Revisa tu conexión.';
-    }
-
-    return 'No fue posible iniciar sesión. Intenta nuevamente.';
-  }
-
-  String _registerErrorMessage(Object error) {
-    final message = error.toString();
-
-    if (message.contains('email-already-in-use')) {
-      return 'Este correo ya tiene una cuenta registrada.';
-    }
-
-    if (message.contains('weak-password')) {
-      return 'La contraseña debe tener al menos 6 caracteres.';
-    }
-
-    if (message.contains('invalid-email')) {
-      return 'El correo electrónico no es válido.';
-    }
-
-    if (message.contains('network-request-failed')) {
-      return 'No se pudo conectar. Revisa tu conexión.';
-    }
-
-    return 'No fue posible crear la cuenta. Intenta nuevamente.';
+  /// Usa el mensaje del repositorio si es un error conocido; si no,
+  /// muestra uno genérico.
+  String _errorMessage(Object error, String fallback) {
+    return error is AuthException ? error.message : fallback;
   }
 
   @override

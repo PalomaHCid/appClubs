@@ -1,4 +1,3 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -7,18 +6,14 @@ import 'core/router/app_router.dart';
 import 'data/repositories/application_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/club_repository.dart';
-import 'firebase_options.dart';
+import 'data/repositories/in_memory/in_memory_application_repository.dart';
+import 'data/repositories/in_memory/in_memory_auth_repository.dart';
+import 'data/repositories/in_memory/in_memory_club_repository.dart';
 import 'presentation/providers/applications_provider.dart';
 import 'presentation/providers/auth_provider.dart';
 import 'presentation/providers/clubs_provider.dart';
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
+void main() {
   runApp(const MyApp());
 }
 
@@ -30,10 +25,13 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // Repositorios (capa de datos).
-        Provider(create: (_) => AuthRepository()),
-        Provider(create: (_) => ClubRepository()),
-        Provider(create: (_) => ApplicationRepository()),
+        // Repositorios (capa de datos). Por ahora son implementaciones en
+        // memoria; al conectar Supabase solo se cambian estas tres líneas.
+        Provider<AuthRepository>(create: (_) => InMemoryAuthRepository()),
+        Provider<ClubRepository>(create: (_) => InMemoryClubRepository()),
+        Provider<ApplicationRepository>(
+          create: (_) => InMemoryApplicationRepository(),
+        ),
 
         // Estado de la app.
         ChangeNotifierProvider(
