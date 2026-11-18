@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../data/models/club_model.dart';
-import '../../../data/repositories/club_repository.dart';
+import '../../data/models/club_model.dart';
+import '../../data/repositories/club_repository.dart';
 
 /// Catálogo de clubes con búsqueda y filtro por categoría.
 ///

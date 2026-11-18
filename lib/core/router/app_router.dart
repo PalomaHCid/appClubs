@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../presentation/applications/screens/club_detail_screen.dart';
 import '../../presentation/applications/screens/my_applications_screen.dart';
-import '../../presentation/auth/providers/auth_provider.dart';
+import '../../presentation/providers/auth_provider.dart';
 import '../../presentation/auth/screens/login_screen.dart';
 import '../../presentation/auth/screens/recovery_screen.dart';
 import '../../presentation/auth/screens/register_screen.dart';

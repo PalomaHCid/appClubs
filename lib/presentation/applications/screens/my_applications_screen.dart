@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/models/application_model.dart';
-import '../../clubs/providers/clubs_provider.dart';
-import '../providers/applications_provider.dart';
+import '../../providers/clubs_provider.dart';
+import '../../providers/applications_provider.dart';
 
 class MyApplicationsScreen extends StatelessWidget {
   const MyApplicationsScreen({super.key});
