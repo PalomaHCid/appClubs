@@ -50,14 +50,8 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
 
     if (confirm != true || !mounted) return;
 
-    // Si se cierra correctamente, el router redirige al login.
-    final error = await context.read<AuthProvider>().logout();
-
-    if (error != null && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
-      );
-    }
+    // Al cerrar la sesión, el router redirige al login.
+    await context.read<AuthProvider>().logout();
   }
 
   @override
