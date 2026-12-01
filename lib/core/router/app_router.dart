@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../presentation/providers/auth_provider.dart';
+import '../../presentation/auth/password_reset_args.dart';
 import '../../presentation/auth/screens/login_screen.dart';
+import '../../presentation/auth/screens/new_password_screen.dart';
 import '../../presentation/auth/screens/recovery_screen.dart';
 import '../../presentation/auth/screens/register_screen.dart';
+import '../../presentation/auth/screens/verify_code_screen.dart';
 import '../../presentation/clubs/screens/club_catalog_screen.dart';
 import '../../presentation/clubs/screens/club_detail_screen.dart';
 import '../../presentation/profile/screens/profile_screen.dart';
@@ -15,13 +18,21 @@ abstract final class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String recovery = '/recovery';
+  static const String recoveryCode = '/recovery/code';
+  static const String recoveryNewPassword = '/recovery/new-password';
   static const String catalog = '/';
   static const String profile = '/profile';
 
   static String clubDetail(String clubId) => '/clubs/$clubId';
 
   /// Rutas a las que se puede entrar sin sesión.
-  static const Set<String> publicRoutes = {login, register, recovery};
+  static const Set<String> publicRoutes = {
+    login,
+    register,
+    recovery,
+    recoveryCode,
+    recoveryNewPassword,
+  };
 }
 
 /// Crea el router. Se vuelve a evaluar el `redirect` cada vez que
@@ -63,6 +74,29 @@ GoRouter createAppRouter(AuthProvider auth) {
       GoRoute(
         path: AppRoutes.recovery,
         builder: (context, state) => const RecoveryScreen(),
+      ),
+      // Los pasos 2 y 3 reciben el correo (y el código) por `extra`; si no
+      // llega (p. ej. al recargar en web), se regresa al inicio del flujo.
+      GoRoute(
+        path: AppRoutes.recoveryCode,
+        redirect: (context, state) =>
+            state.extra is PasswordResetArgs ? null : AppRoutes.recovery,
+        builder: (context, state) => VerifyCodeScreen(
+          email: (state.extra! as PasswordResetArgs).email,
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.recoveryNewPassword,
+        redirect: (context, state) {
+          final args = state.extra;
+          return args is PasswordResetArgs && args.code != null
+              ? null
+              : AppRoutes.recovery;
+        },
+        builder: (context, state) {
+          final args = state.extra! as PasswordResetArgs;
+          return NewPasswordScreen(email: args.email, code: args.code!);
+        },
       ),
       GoRoute(
         path: AppRoutes.catalog,

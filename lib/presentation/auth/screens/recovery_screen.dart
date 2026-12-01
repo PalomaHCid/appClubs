@@ -3,8 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/router/app_router.dart';
 import '../../common/widgets/api_error_view.dart';
 import '../../providers/auth_provider.dart';
+import '../password_reset_args.dart';
 
 class RecoveryScreen extends StatefulWidget {
   const RecoveryScreen({super.key});
@@ -50,16 +52,21 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       return;
     }
 
+    setState(() => _isLoading = false);
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text(
-          'Si el correo está registrado, te enviamos un código para '
-          'restablecer tu contraseña.',
-        ),
+        content: Text('Código enviado. Revisa tu correo.'),
         backgroundColor: Colors.green,
       ),
     );
-    context.pop();
+
+    // Paso 2: ingresar el código. El back responde igual exista o no el
+    // correo, así que siempre se avanza.
+    context.push(
+      AppRoutes.recoveryCode,
+      extra: PasswordResetArgs(email: _emailController.text.trim()),
+    );
   }
 
   @override

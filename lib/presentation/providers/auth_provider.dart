@@ -114,6 +114,39 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  /// Verifica el código de recuperación. Devuelve `null` si es válido o el
+  /// error del back (p. ej. "El código es incorrecto o ya expiró" con
+  /// "Te quedan N intentos" en `details`).
+  Future<ApiException?> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    try {
+      await _repository.verifyResetCode(email: email, code: code);
+      return null;
+    } catch (e) {
+      return ApiException.from(e);
+    }
+  }
+
+  /// Cambia la contraseña con el código. Devuelve `null` si se cambió.
+  Future<ApiException?> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    try {
+      await _repository.resetPassword(
+        email: email,
+        code: code,
+        newPassword: newPassword,
+      );
+      return null;
+    } catch (e) {
+      return ApiException.from(e);
+    }
+  }
+
   /// Cierra la sesión en el back y en el dispositivo.
   ///
   /// Si la API falla (sin red o token ya vencido) la sesión local se cierra

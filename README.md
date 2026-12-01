@@ -25,7 +25,7 @@ Flutter (app)  ──HTTP/JSON──▶  mobile-api (Node.js + Express + Prisma)
 - Registro de cuentas (`POST /api/auth/registro`).
 - Inicio y cierre de sesión (`POST /api/auth/login`, `POST /api/auth/logout`).
 - Sesión persistente al abrir la app (`GET /api/auth/me`).
-- Solicitud del código de recuperación de contraseña (`POST /api/auth/recuperar`).
+- Recuperación de contraseña con código de 6 dígitos (`/api/auth/recuperar`, `/recuperar/verificar` y `/restablecer`).
 - Consulta del catálogo de clubes (`GET /api/clubs`).
 - Búsqueda de clubes y responsables.
 - Filtrado por categoría.
@@ -247,7 +247,7 @@ appClubs/
 
 El proyecto se encuentra en desarrollo.
 
-Pendiente: las pantallas para ingresar el código de recuperación y la nueva contraseña (`POST /api/auth/recuperar/verificar` y `POST /api/auth/restablecer`).
+La recuperación de contraseña tiene tres pasos: pedir el código (`POST /api/auth/recuperar`), verificarlo (`POST /api/auth/recuperar/verificar`) y elegir la nueva contraseña (`POST /api/auth/restablecer`).
 
 ## Colaboración
 
