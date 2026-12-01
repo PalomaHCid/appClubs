@@ -1,102 +1,94 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-
-import '../../core/constants/firestore_collections.dart';
+import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
+import '../../core/storage/token_storage.dart';
+import '../models/auth_session.dart';
+import '../models/register_data.dart';
 import '../models/user_model.dart';
 
-/// Acceso a Firebase Authentication y a los perfiles de usuario.
+/// Sesión del usuario contra la API: login, registro, recuperación y logout.
+///
+/// Todos los métodos lanzan [ApiException] con el error que envía el back.
 class AuthRepository {
   AuthRepository({
-    FirebaseAuth? auth,
-    FirebaseFirestore? firestore,
-  })  : _auth = auth ?? FirebaseAuth.instance,
-        _firestore = firestore ?? FirebaseFirestore.instance;
+    required this._api,
+    required this._tokenStorage,
+  });
 
-  final FirebaseAuth _auth;
-  final FirebaseFirestore _firestore;
+  final ApiClient _api;
+  final TokenStorage _tokenStorage;
 
-  CollectionReference<Map<String, dynamic>> get _users =>
-      _firestore.collection(FirestoreCollections.users);
-
-  User? get currentUser => _auth.currentUser;
-
-  Stream<User?> get authStateChanges => _auth.authStateChanges();
-
-  Future<UserModel> registerStudent({
-    required String fullName,
-    required String email,
-    required String password,
-  }) async {
-    UserCredential? credential;
-
-    try {
-      credential = await _auth.createUserWithEmailAndPassword(
-        email: email.trim(),
-        password: password,
-      );
-
-      final user = credential.user!;
-
-      await user.updateDisplayName(fullName.trim());
-
-      final userModel = UserModel(
-        uid: user.uid,
-        fullName: fullName.trim(),
-        email: email.trim(),
-        role: UserRole.estudiante,
-      );
-
-      await _users.doc(user.uid).set(userModel.toMap());
-
-      return userModel;
-    } catch (e) {
-      // Si falla la creación del perfil, eliminamos la cuenta
-      // recién creada para evitar usuarios incompletos.
-      if (credential?.user != null) {
-        try {
-          await credential!.user!.delete();
-        } catch (_) {
-          // Si no es posible eliminarla, se conserva el error original.
-        }
-      }
-
-      rethrow;
-    }
-  }
-
+  /// `POST /auth/login`. Guarda el token si el inicio de sesión es correcto.
   Future<UserModel> login({
     required String email,
     required String password,
   }) async {
-    final credential = await _auth.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
+    final data = await _api.post<Map<String, dynamic>>(
+      '/auth/login',
+      body: {
+        'correoPersonal': email.trim(),
+        'password': password,
+      },
+      auth: false,
     );
 
-    final profile = await getUserProfile(credential.user!.uid);
+    final session = AuthSession.fromApi(data);
+    await _tokenStorage.write(session.token);
+    return session.user;
+  }
 
-    if (profile == null) {
-      await _auth.signOut();
-      throw Exception('No se encontró el perfil del usuario.');
+  /// `POST /auth/registro`. Crea la cuenta (siempre rol ESTUDIANTE);
+  /// no inicia sesión.
+  Future<void> registerStudent(RegisterData data) async {
+    await _api.post<Object?>(
+      '/auth/registro',
+      body: data.toApi(),
+      auth: false,
+    );
+  }
+
+  /// `POST /auth/recuperar`. Envía un código al correo; el back responde
+  /// igual exista o no el correo.
+  Future<void> requestPasswordReset(String email) async {
+    await _api.post<Object?>(
+      '/auth/recuperar',
+      body: {'correoPersonal': email.trim()},
+      auth: false,
+    );
+  }
+
+  /// Restaura la sesión al abrir la app con `GET /auth/me`.
+  ///
+  /// Devuelve `null` si no hay token guardado o si el back lo rechaza (401).
+  /// Si la API no responde (sin red), lanza [ApiException] y el token se
+  /// conserva para intentarlo de nuevo.
+  Future<UserModel?> restoreSession() async {
+    final token = await _tokenStorage.read();
+    if (token == null || token.isEmpty) return null;
+
+    try {
+      final data = await _api.get<Map<String, dynamic>>('/auth/me');
+      final session = AuthSession.fromApi(data);
+      // El back entrega un token nuevo y el anterior deja de servir.
+      await _tokenStorage.write(session.token);
+      return session.user;
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) {
+        await _tokenStorage.delete();
+        return null;
+      }
+      rethrow;
     }
-
-    return profile;
   }
 
-  Future<void> logout() => _auth.signOut();
-
-  Future<void> sendPasswordResetEmail(String email) {
-    return _auth.sendPasswordResetEmail(email: email.trim());
-  }
-
-  Future<UserModel?> getUserProfile(String uid) async {
-    final document = await _users.doc(uid).get();
-    final data = document.data();
-
-    if (!document.exists || data == null) {
-      return null;
+  /// `POST /auth/logout`. El token local se borra aunque la petición falle.
+  Future<void> logout() async {
+    try {
+      await _api.post<Object?>('/auth/logout');
+    } finally {
+      await _tokenStorage.delete();
     }
-
-    return UserModel.fromMap(document.id, data);
   }
+
+  /// Borra el token local sin llamar a la API (p. ej. después de un 401).
+  Future<void> clearLocalSession() => _tokenStorage.delete();
 }

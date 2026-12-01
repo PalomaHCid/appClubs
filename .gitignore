@@ -59,10 +59,8 @@ build/
 # Node.js
 node_modules/
 
-# Firebase: credenciales privadas
-serviceAccountKey.json
-scripts/serviceAccountKey.json
-
 # Archivos locales
 .env
 .env.*
+# Plantilla de configuración del front (sí se sube; el .env.dart real no)
+!.env.example.dart

@@ -1,24 +1,18 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
-import '../../core/constants/firestore_collections.dart';
+import '../../core/network/api_client.dart';
 import '../models/club_model.dart';
 
-/// Acceso a la colección de clubes.
+/// Acceso a los clubes de la API.
 class ClubRepository {
-  ClubRepository({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+  ClubRepository(this._api);
 
-  final FirebaseFirestore _firestore;
+  final ApiClient _api;
 
-  /// Clubes registrados, convertidos a [ClubModel] y actualizados en vivo.
-  Stream<List<ClubModel>> watchClubs() {
-    return _firestore
-        .collection(FirestoreCollections.clubs)
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map((doc) => ClubModel.fromMap(doc.id, doc.data()))
-              .toList(),
-        );
+  /// `GET /clubs`, ordenados por nombre. Lanza `ApiException` si falla.
+  Future<List<ClubModel>> fetchClubs() async {
+    final data = await _api.get<List<dynamic>>('/clubs');
+    return data
+        .whereType<Map<String, dynamic>>()
+        .map(ClubModel.fromApi)
+        .toList(growable: false);
   }
 }

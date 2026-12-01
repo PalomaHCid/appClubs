@@ -1,75 +1,59 @@
-
+/// Club tal como lo devuelve `GET /api/clubs`.
 class ClubModel {
   final String id;
+  final String code;
   final String name;
-  final String category;
   final String description;
-  final List<String> requirements;
+  final String categoryId;
+  final String category;
 
-  // Estado de convocatoria.
-  final bool isOpen;
-  final bool statusConfirmed;
-  final String deadline;
+  /// Nombre completo del responsable, o `null` si el club no tiene uno.
+  final String? manager;
 
-  // Información del club.
-  final String coordinator;
-  final String email;
-  final String location;
-  final String schedule;
-  final String socialMedia;
-  final String website;
+  /// Alumnos inscritos.
+  final int totalStudents;
 
-  ClubModel({
+  const ClubModel({
     required this.id,
+    required this.code,
     required this.name,
-    required this.category,
     required this.description,
-    this.requirements = const [],
-    this.isOpen = false,
-    this.statusConfirmed = false,
-    this.deadline = 'Por confirmar',
-    this.coordinator = 'Por confirmar',
-    this.email = 'Por confirmar',
-    this.location = 'Por confirmar',
-    this.schedule = 'Por confirmar',
-    this.socialMedia = 'Por confirmar',
-    this.website = 'Por confirmar',
+    required this.categoryId,
+    required this.category,
+    this.manager,
+    this.totalStudents = 0,
   });
 
-  factory ClubModel.fromMap(String id, Map<String, dynamic> map) {
-    return ClubModel(
-      id: id,
-      name: map['name'] ?? '',
-      category: map['category'] ?? '',
-      description: map['description'] ?? '',
-      requirements: List<String>.from(map['requirements'] ?? []),
-      isOpen: map['isOpen'] ?? false,
-      statusConfirmed: map['statusConfirmed'] ?? false,
-      deadline: map['deadline'] ?? 'Por confirmar',
-      coordinator: map['coordinator'] ?? 'Por confirmar',
-      email: map['email'] ?? 'Por confirmar',
-      location: map['location'] ?? 'Por confirmar',
-      schedule: map['schedule'] ?? 'Por confirmar',
-      socialMedia: map['socialMedia'] ?? 'Por confirmar',
-      website: map['website'] ?? 'Por confirmar',
-    );
-  }
+  factory ClubModel.fromApi(Map<String, dynamic> json) {
+    final categoria = json['categoria'];
+    final responsable = json['responsable'];
 
-  Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'category': category,
-      'description': description,
-      'requirements': requirements,
-      'isOpen': isOpen,
-      'statusConfirmed': statusConfirmed,
-      'deadline': deadline,
-      'coordinator': coordinator,
-      'email': email,
-      'location': location,
-      'schedule': schedule,
-      'socialMedia': socialMedia,
-      'website': website,
-    };
+    String? manager;
+    if (responsable is Map<String, dynamic>) {
+      manager = [
+        responsable['nombre'],
+        responsable['apellidoPaterno'],
+        responsable['apellidoMaterno'],
+      ]
+          .whereType<String>()
+          .map((part) => part.trim())
+          .where((part) => part.isNotEmpty)
+          .join(' ');
+    }
+
+    return ClubModel(
+      id: json['id'] as String? ?? '',
+      code: json['codigo'] as String? ?? '',
+      name: json['nombre'] as String? ?? '',
+      description: json['descripcion'] as String? ?? '',
+      categoryId: categoria is Map<String, dynamic>
+          ? categoria['id'] as String? ?? ''
+          : '',
+      category: categoria is Map<String, dynamic>
+          ? categoria['nombre'] as String? ?? ''
+          : '',
+      manager: manager == null || manager.isEmpty ? null : manager,
+      totalStudents: (json['totalAlumnos'] as num?)?.toInt() ?? 0,
+    );
   }
 }

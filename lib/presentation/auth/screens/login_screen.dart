@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/router/app_router.dart';
+import '../../common/widgets/api_error_view.dart';
 import '../../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -20,6 +22,9 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
 
+  /// Último error que devolvió la API al intentar iniciar sesión.
+  ApiException? _error;
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -30,29 +35,23 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
-
-    // Se obtiene antes del await: si el login funciona, el router
-    // cambia de pantalla y este widget deja de estar montado.
-    final messenger = ScaffoldMessenger.of(context);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
 
     final error = await context.read<AuthProvider>().login(
           email: _emailController.text,
           password: _passwordController.text,
         );
 
-    // Si no hubo error, el router redirige al catálogo automáticamente.
-    if (error != null) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(error),
-          backgroundColor: Colors.red,
-        ),
-      );
-    }
-
+    // Si no hubo error, el router redirige al catálogo automáticamente
+    // y este widget deja de estar montado.
     if (mounted) {
-      setState(() => _isLoading = false);
+      setState(() {
+        _isLoading = false;
+        _error = error;
+      });
     }
   }
 
@@ -174,6 +173,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
 
                       const SizedBox(height: 16),
+
+                      if (_error != null) ...[
+                        ApiErrorView(error: _error!),
+                        const SizedBox(height: 16),
+                      ],
 
                       SizedBox(
                         height: 50,

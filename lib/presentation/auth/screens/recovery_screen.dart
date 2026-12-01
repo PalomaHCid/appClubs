@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/network/api_exception.dart';
+import '../../common/widgets/api_error_view.dart';
 import '../../providers/auth_provider.dart';
 
 class RecoveryScreen extends StatefulWidget {
@@ -17,6 +19,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
   bool _isLoading = false;
 
+  /// Último error que devolvió la API.
+  ApiException? _error;
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -26,30 +31,35 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   Future<void> _sendRecoveryEmail() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
 
     final error = await context
         .read<AuthProvider>()
-        .sendPasswordResetEmail(_emailController.text);
+        .requestPasswordReset(_emailController.text);
 
     if (!mounted) return;
 
+    if (error != null) {
+      setState(() {
+        _isLoading = false;
+        _error = error;
+      });
+      return;
+    }
+
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      const SnackBar(
         content: Text(
-          error ??
-              'Si la cuenta existe, recibirás instrucciones para '
-                  'recuperar tu contraseña.',
+          'Si el correo está registrado, te enviamos un código para '
+          'restablecer tu contraseña.',
         ),
-        backgroundColor: error == null ? Colors.green : Colors.red,
+        backgroundColor: Colors.green,
       ),
     );
-
-    if (error == null) {
-      context.pop();
-    } else {
-      setState(() => _isLoading = false);
-    }
+    context.pop();
   }
 
   @override
@@ -100,7 +110,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                       const SizedBox(height: 12),
 
                       const Text(
-                        'Escribe el correo asociado a tu cuenta. Te enviaremos instrucciones para restablecerla.',
+                        'Escribe el correo asociado a tu cuenta. Te enviaremos un código para restablecerla.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.grey),
                       ),
@@ -132,6 +142,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
                       const SizedBox(height: 24),
 
+                      if (_error != null) ...[
+                        ApiErrorView(error: _error!),
+                        const SizedBox(height: 16),
+                      ],
+
                       SizedBox(
                         height: 50,
                         child: ElevatedButton(
@@ -145,7 +160,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                               ? const CircularProgressIndicator(
                                   color: Colors.white,
                                 )
-                              : const Text('Enviar instrucciones'),
+                              : const Text('Enviar código'),
                         ),
                       ),
                     ],

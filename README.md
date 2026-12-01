@@ -2,14 +2,19 @@
 
 Aplicación móvil y web desarrollada con Flutter para consultar los clubes extracurriculares de la Escuela Superior de Cómputo (ESCOM) del Instituto Politécnico Nacional (IPN).
 
-El sistema permite a los estudiantes explorar los clubes disponibles, consultar su información, registrarse, iniciar sesión y gestionar sus postulaciones.
+El sistema permite a los estudiantes explorar los clubes disponibles, consultar su información, registrarse e iniciar sesión.
+
+```
+Flutter (app)  ──HTTP/JSON──▶  mobile-api (Node.js + Express + Prisma)  ──▶  PostgreSQL
+```
 
 ## Tecnologías utilizadas
 
 - **Flutter:** framework para el desarrollo multiplataforma.
 - **Dart:** lenguaje de programación.
-- **Firebase Authentication:** autenticación de usuarios.
-- **Cloud Firestore:** almacenamiento y consulta de información.
+- **mobile-api:** API REST propia del equipo (repositorio aparte) para autenticación, usuarios y clubes.
+- **http:** peticiones a la API.
+- **flutter_secure_storage:** guarda el token de sesión en el dispositivo.
 - **Visual Studio Code:** entorno de desarrollo.
 - **Git y GitHub:** control de versiones y colaboración.
 
@@ -17,29 +22,15 @@ El sistema permite a los estudiantes explorar los clubes disponibles, consultar 
 
 ### Estudiantes
 
-- Registro de cuentas.
-- Inicio y cierre de sesión.
-- Recuperación de contraseña.
-- Consulta del catálogo de clubes.
-- Búsqueda de clubes y coordinadores.
+- Registro de cuentas (`POST /api/auth/registro`).
+- Inicio y cierre de sesión (`POST /api/auth/login`, `POST /api/auth/logout`).
+- Sesión persistente al abrir la app (`GET /api/auth/me`).
+- Solicitud del código de recuperación de contraseña (`POST /api/auth/recuperar`).
+- Consulta del catálogo de clubes (`GET /api/clubs`).
+- Búsqueda de clubes y responsables.
 - Filtrado por categoría.
 - Consulta de detalles de cada club.
-- Consulta del perfil del estudiante.
-- Registro y consulta de postulaciones.
-- Consulta del estado de las postulaciones.
-
-### Información de los clubes
-
-El catálogo contempla seis clubes:
-
-1. Club de Mini-Robótica.
-2. Club de Algoritmia (ACM Student Chapter).
-3. Club de Bio-Robótica.
-4. Developer Student Club ESCOM-IPN.
-5. Club de Seguridad y Hacking Ético.
-6. Club de Ciencia de Datos (We Are Tukey).
-
-La información de convocatorias, requisitos y horarios está sujeta a confirmación.
+- Consulta del perfil del usuario.
 
 ## Requisitos previos
 
@@ -51,7 +42,7 @@ Para ejecutar el proyecto se necesita:
 - Dart SDK (incluido con Flutter).
 - Visual Studio Code.
 - Extensiones de Flutter y Dart para VS Code.
-- Conexión a Internet.
+- La API `mobile-api` corriendo en local con Docker (ver su README).
 
 Para ejecutar en Android también se necesita Android Studio, Android SDK y un emulador o dispositivo físico.
 
@@ -84,8 +75,6 @@ Para consultar la versión instalada:
 flutter --version
 ```
 
-La versión utilizada durante el desarrollo es Flutter 3.47.3.
-
 ## 3. Instalar las dependencias
 
 Desde la carpeta raíz del proyecto, ejecutar:
@@ -96,74 +85,46 @@ flutter pub get
 
 Este comando descarga las dependencias declaradas en `pubspec.yaml`.
 
-No es necesario instalar manualmente los paquetes uno por uno.
+## 4. Conexión con la API
 
-## 4. Configuración de Firebase (proyecto compartido)
+### Levantar la API
 
-**Todos los integrantes utilizarán el mismo proyecto Firebase del equipo. No deben crear proyectos Firebase individuales ni registrar aplicaciones nuevas.**
+En el repositorio `mobile-api`:
 
-La aplicación está conectada al proyecto Firebase:
-
-- **Nombre del proyecto:** AppClubESCOM.
-- **ID del proyecto:** `appclubsescom`.
-- **Autenticación:** correo electrónico y contraseña.
-- **Base de datos:** Cloud Firestore.
-
-### Configuración incluida en el repositorio
-
-Los archivos de configuración ya se encuentran incluidos:
-
-```text
-lib/firebase_options.dart
-android/app/google-services.json
+```bash
+docker compose up --build --watch
 ```
 
-Estos archivos permiten conectar las versiones web y Android con el proyecto Firebase compartido.
+La API queda en `http://localhost:3001`. Comprueba que responde abriendo esa URL en el navegador.
 
-**Importante:**
+### Configurar el front (`.env.dart`)
 
-- No eliminar ni modificar los archivos de configuración.
-- No ejecutar `flutterfire configure`.
-- No crear otro proyecto Firebase.
-- No reemplazar la configuración por credenciales de otro proyecto.
-- No subir claves privadas ni archivos de cuentas de servicio.
+La configuración local vive en `lib/core/config/.env.dart`, que **no se sube a Git**. La primera vez, copia la plantilla:
 
-### Servicios de Firebase utilizados
+```bash
+cp lib/core/config/.env.example.dart lib/core/config/.env.dart
+```
 
-| Servicio | Función |
+| Campo | Para qué sirve |
 |---|---|
-| Firebase Authentication | Registro e inicio de sesión de estudiantes. |
-| Cloud Firestore | Almacenamiento de clubes, perfiles y postulaciones. |
+| `apiBaseUrl` | URL de la API con `/api`. En `null` se elige sola (ver `lib/core/config/api_config.dart`). Escríbela para un celular físico: `http://<IP-de-tu-PC>:3001/api` |
+| `apiPort` | Puerto de la API local (`3001`) |
+| `apiTimeout` | Tiempo máximo de espera por petición |
 
-Las colecciones utilizadas son:
+Notas:
 
-| Colección | Descripción |
-|---|---|
-| `clubs` | Información de los clubes. |
-| `users` | Perfiles de los estudiantes registrados. |
-| `applications` | Postulaciones de los estudiantes. |
+- El emulador de Android ve tu PC en `10.0.2.2`, no en `localhost`.
+- En Android, el HTTP sin TLS está permitido solo en debug (`android/app/src/debug/AndroidManifest.xml`).
 
-### Acceso al proyecto Firebase
+### Módulo de red
 
-Para ejecutar la aplicación no es necesario tener acceso a Firebase Console.
+Todas las peticiones pasan por `lib/core/network/`:
 
-Si algún integrante necesita consultar la configuración del proyecto desde Firebase Console, la responsable del proyecto podrá agregarlo desde:
+- `ApiClient`: arma la URL, envía JSON, agrega `Authorization: Bearer <token>` y devuelve solo `data` de `{ ok: true, data }`.
+- `ApiException`: error listo para mostrar, con `message` y `details` tal como los envía el back (`{ ok: false, error: { message, details } }`), además de los casos sin conexión y tiempo agotado.
+- Cualquier `401` en una petición con token cierra la sesión y manda al login.
 
-**Firebase Console → Configuración del proyecto → Usuarios y permisos → Agregar miembro.**
-
-Se recomienda asignar el rol **Visualizador** cuando únicamente necesite consultar el proyecto.
-
-### Reglas de seguridad
-
-El proyecto cuenta con reglas de seguridad en Cloud Firestore para proteger la información:
-
-- Los usuarios pueden consultar su propio perfil.
-- Los estudiantes pueden crear su propio perfil.
-- Cada estudiante puede consultar sus propias postulaciones.
-- Las postulaciones se registran asociadas al usuario autenticado.
-- Los estudiantes no pueden modificar ni eliminar postulaciones directamente.
-
-No modificar las reglas de seguridad para facilitar las pruebas sin autorización del equipo.
+Para mostrar errores en pantalla usa `ApiErrorView` (recuadro dentro de un formulario) o `showApiErrorSnackBar` (`lib/presentation/common/widgets/api_error_view.dart`).
 
 ## 5. Ejecutar en Chrome
 
@@ -178,8 +139,6 @@ Ejecutar la aplicación en Chrome:
 ```bash
 flutter run -d chrome
 ```
-
-La aplicación se abrirá automáticamente en el navegador y utilizará el proyecto Firebase compartido.
 
 ## 6. Ejecutar en Android
 
@@ -215,32 +174,17 @@ La primera compilación puede tardar algunos minutos porque Gradle descargará l
 
 ## 7. Probar las funcionalidades
 
-Una vez iniciada la aplicación:
+Con la API corriendo e iniciada la aplicación:
 
-1. Seleccionar la opción de crear cuenta.
-2. Registrarse con un correo electrónico propio y una contraseña.
-3. Iniciar sesión con las credenciales registradas.
-4. Consultar el catálogo de clubes.
-5. Utilizar el buscador.
-6. Aplicar los filtros de categoría.
-7. Abrir los detalles de los clubes.
-8. Consultar el perfil del estudiante.
-9. Entrar a la sección "Mis postulaciones".
-10. Cerrar sesión.
+1. Seleccionar la opción de crear cuenta y llenar el formulario (nombre, apellidos, fecha de nacimiento, boleta de 10 dígitos, correo y contraseña de 8 a 72 caracteres).
+2. Al crear la cuenta, la app inicia sesión automáticamente.
+3. Consultar el catálogo de clubes.
+4. Utilizar el buscador y los filtros de categoría.
+5. Abrir los detalles de los clubes.
+6. Consultar el perfil.
+7. Cerrar sesión y volver a iniciarla.
 
-### Consideraciones sobre las cuentas
-
-Cada integrante debe crear su propia cuenta desde la aplicación.
-
-Las cuentas se registrarán en el mismo proyecto Firebase compartido, pero cada estudiante tendrá su propio perfil y sus propios datos.
-
-No compartir cuentas ni contraseñas entre integrantes.
-
-### Consideraciones sobre las postulaciones
-
-Las convocatorias de los clubes deben estar confirmadas y abiertas para permitir el envío de postulaciones.
-
-Actualmente, la funcionalidad de documentos adjuntos se encuentra pendiente de integración con Firebase Storage.
+Los errores que envía la API (por ejemplo, boleta ya registrada o contraseña incorrecta) se muestran dentro de cada formulario.
 
 ## 8. Comandos útiles de Flutter
 
@@ -248,6 +192,12 @@ Analizar el proyecto:
 
 ```bash
 flutter analyze
+```
+
+Ejecutar las pruebas:
+
+```bash
+flutter test
 ```
 
 Obtener dependencias:
@@ -262,47 +212,31 @@ Limpiar archivos generados:
 flutter clean
 ```
 
-Ejecutar en Chrome:
-
-```bash
-flutter run -d chrome
-```
-
-Ejecutar en Android:
-
-```bash
-flutter run -d ID_DEL_EMULADOR
-```
-
 ## Estructura general del proyecto
 
 ```text
 appClubs/
 │
 ├── android/
-│   ├── app/
-│   │   ├── google-services.json
-│   │   └── src/
-│   ├── gradle/
-│   ├── gradlew
-│   ├── gradlew.bat
-│   └── build.gradle.kts
-│
 ├── lib/
+│   ├── core/
+│   │   ├── config/        # .env.dart (local), .env.example.dart, api_config.dart
+│   │   ├── network/       # ApiClient y ApiException
+│   │   ├── router/        # rutas (go_router)
+│   │   └── storage/       # token de sesión
 │   ├── data/
 │   │   ├── models/
-│   │   └── services/
+│   │   └── repositories/  # llamadas a la API por recurso
 │   ├── presentation/
 │   │   ├── auth/
-│   │   ├── applications/
 │   │   ├── clubs/
-│   │   └── profile/
-│   ├── firebase_options.dart
+│   │   ├── common/        # widgets reutilizables (errores de la API)
+│   │   ├── profile/
+│   │   └── providers/
 │   └── main.dart
 │
 ├── test/
 ├── web/
-├── firebase.json
 ├── pubspec.yaml
 ├── pubspec.lock
 ├── analysis_options.yaml
@@ -313,9 +247,7 @@ appClubs/
 
 El proyecto se encuentra en desarrollo.
 
-Actualmente se han implementado y probado las funciones principales de autenticación, consulta de clubes, búsqueda, filtros, perfil y consulta de postulaciones.
-
-La aplicación se ha ejecutado satisfactoriamente en Chrome y en un emulador Android durante las pruebas de desarrollo.
+Pendiente: las pantallas para ingresar el código de recuperación y la nueva contraseña (`POST /api/auth/recuperar/verificar` y `POST /api/auth/restablecer`).
 
 ## Colaboración
 
@@ -346,4 +278,4 @@ flutter analyze
 ---
 
 **Hub de Clubes ESCOM-IPN**  
-Proyecto de desarrollo de software con Flutter y Firebase.
+Proyecto de desarrollo de software con Flutter y una API REST propia.
