@@ -56,6 +56,42 @@ class AuthRepository {
     );
   }
 
+  /// `POST /auth/recuperar/verificar`. Comprueba el código sin consumirlo;
+  /// un código incorrecto cuenta como intento (al quinto responde 429).
+  Future<void> verifyResetCode({
+    required String email,
+    required String code,
+  }) async {
+    final data = await _api.post<Map<String, dynamic>>(
+      '/auth/recuperar/verificar',
+      body: {'correoPersonal': email.trim(), 'codigo': code.trim()},
+      auth: false,
+    );
+
+    if (data['valido'] != true) {
+      throw const ApiException.invalidResponse();
+    }
+  }
+
+  /// `POST /auth/restablecer`. Cambia la contraseña con el código; el back
+  /// cierra la sesión abierta, así que también se borra el token local.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _api.post<Object?>(
+      '/auth/restablecer',
+      body: {
+        'correoPersonal': email.trim(),
+        'codigo': code.trim(),
+        'passwordNueva': newPassword,
+      },
+      auth: false,
+    );
+    await _tokenStorage.delete();
+  }
+
   /// Restaura la sesión al abrir la app con `GET /auth/me`.
   ///
   /// Devuelve `null` si no hay token guardado o si el back lo rechaza (401).
