@@ -24,8 +24,8 @@ class ProfileScreen extends StatelessWidget {
       ),
       body: Builder(
         builder: (context) {
-          // El perfil ya está cargado en AuthProvider; no se vuelve a
-          // consultar Firestore cada vez que se dibuja la pantalla.
+          // El perfil llega con el login o con /auth/me y se guarda en
+          // AuthProvider; no se consulta la API cada vez que se dibuja.
           final UserModel? profile = authProvider.profile;
 
           if (profile == null && authProvider.isLoadingProfile) {

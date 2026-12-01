@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/network/api_exception.dart';
 import '../../../core/router/app_router.dart';
 import '../../../data/models/club_model.dart';
 import '../../providers/auth_provider.dart';
@@ -11,13 +12,11 @@ class ClubCatalogScreen extends StatefulWidget {
   const ClubCatalogScreen({super.key});
 
   @override
-  State<ClubCatalogScreen> createState() =>
-      _ClubCatalogScreenState();
+  State<ClubCatalogScreen> createState() => _ClubCatalogScreenState();
 }
 
 class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
-  late final TextEditingController _searchController =
-      TextEditingController(
+  late final TextEditingController _searchController = TextEditingController(
     text: context.read<ClubsProvider>().searchQuery,
   );
 
@@ -31,9 +30,7 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Cerrar sesión'),
-          content: const Text(
-            '¿Estás seguro de que deseas cerrar sesión?',
-          ),
+          content: const Text('¿Estás seguro de que deseas cerrar sesión?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
@@ -80,8 +77,6 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
               switch (value) {
                 case 'profile':
                   context.push(AppRoutes.profile);
-                case 'applications':
-                  context.push(AppRoutes.myApplications);
                 case 'logout':
                   _logout();
               }
@@ -91,25 +86,9 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
                 value: 'profile',
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.person_outline,
-                      color: Color(0xFF3949AB),
-                    ),
+                    Icon(Icons.person_outline, color: Color(0xFF3949AB)),
                     SizedBox(width: 10),
                     Text('Mi perfil'),
-                  ],
-                ),
-              ),
-              const PopupMenuItem<String>(
-                value: 'applications',
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.assignment_outlined,
-                      color: Color(0xFF3949AB),
-                    ),
-                    SizedBox(width: 10),
-                    Text('Mis postulaciones'),
                   ],
                 ),
               ),
@@ -137,14 +116,15 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
               builder: (context, clubsProvider, _) {
                 // Cargando datos.
                 if (clubsProvider.isLoading) {
-                  return const Center(
-                    child: CircularProgressIndicator(),
-                  );
+                  return const Center(child: CircularProgressIndicator());
                 }
 
-                // Error de conexión.
+                // Error de la API o de conexión.
                 if (clubsProvider.error != null) {
-                  return _buildErrorState(clubsProvider.error!);
+                  return _buildErrorState(
+                    clubsProvider.error!,
+                    onRetry: clubsProvider.refresh,
+                  );
                 }
 
                 // Colección vacía.
@@ -153,188 +133,146 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
                 }
 
                 final visibleClubs = clubsProvider.visibleClubs;
-                final selectedCategory =
-                    clubsProvider.selectedCategory;
+                final selectedCategory = clubsProvider.selectedCategory;
 
-                return ListView(
-                  padding: const EdgeInsets.all(20),
-                  children: [
-                    const Text(
-                      'Explora los clubes',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF252542),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Encuentra actividades y comunidades en ESCOM.',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    // Aviso informativo.
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.shade50,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.amber.shade200,
+                return RefreshIndicator(
+                  onRefresh: clubsProvider.refresh,
+                  child: ListView(
+                    padding: const EdgeInsets.all(20),
+                    children: [
+                      const Text(
+                        'Explora los clubes',
+                        style: TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF252542),
                         ),
                       ),
-                      child: Row(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
-                        children: [
-                          Icon(
-                            Icons.info_outline,
-                            color: Colors.amber.shade900,
+                      const SizedBox(height: 6),
+                      Text(
+                        'Encuentra actividades y comunidades en ESCOM.',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      // Buscador.
+                      TextField(
+                        controller: _searchController,
+                        onChanged: _onSearchChanged,
+                        decoration: InputDecoration(
+                          hintText: 'Buscar clubes o responsables...',
+                          prefixIcon: const Icon(Icons.search),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.close),
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    _onSearchChanged('');
+                                  },
+                                )
+                              : null,
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide.none,
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Los requisitos, horarios y convocatorias '
-                              'están sujetos a confirmación.',
-                              style: TextStyle(
-                                color: Colors.brown.shade800,
-                                fontSize: 13,
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF3949AB),
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      const Text(
+                        'Categorías',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      // Filtros.
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: clubsProvider.categories.map((category) {
+                            final isSelected = selectedCategory == category;
+
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(category),
+                                selected: isSelected,
+                                onSelected: (_) =>
+                                    clubsProvider.selectCategory(category),
+                                selectedColor: const Color(0xFFDDE2FF),
+                                backgroundColor: Colors.white,
+                                labelStyle: TextStyle(
+                                  color: isSelected
+                                      ? const Color(0xFF3949AB)
+                                      : Colors.grey.shade800,
+                                  fontWeight: isSelected
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                ),
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? const Color(0xFF3949AB)
+                                      : Colors.grey.shade300,
+                                ),
+                                showCheckmark: false,
                               ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+
+                      const SizedBox(height: 22),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Clubes registrados',
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            '${visibleClubs.length} clubes',
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 13,
                             ),
                           ),
                         ],
                       ),
-                    ),
 
-                    const SizedBox(height: 22),
+                      const SizedBox(height: 12),
 
-                    // Buscador.
-                    TextField(
-                      controller: _searchController,
-                      onChanged: _onSearchChanged,
-                      decoration: InputDecoration(
-                        hintText:
-                            'Buscar clubes o coordinadores...',
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon:
-                            _searchController.text.isNotEmpty
-                                ? IconButton(
-                                    icon: const Icon(Icons.close),
-                                    onPressed: () {
-                                      _searchController.clear();
-                                      _onSearchChanged('');
-                                    },
-                                  )
-                                : null,
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(
-                            color: Colors.grey.shade300,
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(
-                            color: Color(0xFF3949AB),
-                            width: 1.5,
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    const Text(
-                      'Categorías',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 10),
-
-                    // Filtros.
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children:
-                            ClubsProvider.categories.map((category) {
-                          final isSelected =
-                              selectedCategory == category;
-
-                          return Padding(
-                            padding:
-                                const EdgeInsets.only(right: 8),
-                            child: ChoiceChip(
-                              label: Text(category),
-                              selected: isSelected,
-                              onSelected: (_) =>
-                                  clubsProvider.selectCategory(category),
-                              selectedColor:
-                                  const Color(0xFFDDE2FF),
-                              backgroundColor: Colors.white,
-                              labelStyle: TextStyle(
-                                color: isSelected
-                                    ? const Color(0xFF3949AB)
-                                    : Colors.grey.shade800,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                              side: BorderSide(
-                                color: isSelected
-                                    ? const Color(0xFF3949AB)
-                                    : Colors.grey.shade300,
-                              ),
-                              showCheckmark: false,
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    ),
-
-                    const SizedBox(height: 22),
-
-                    Row(
-                      mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text(
-                          'Clubes registrados',
-                          style: TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          '${visibleClubs.length} clubes',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    if (visibleClubs.isEmpty)
-                      _buildEmptyState()
-                    else
-                      ...visibleClubs.map(_buildClubCard),
-                  ],
+                      if (visibleClubs.isEmpty)
+                        _buildEmptyState()
+                      else
+                        ...visibleClubs.map(_buildClubCard),
+                    ],
+                  ),
                 );
               },
             ),
@@ -351,9 +289,7 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
       color: Colors.white,
       elevation: 2,
       shadowColor: Colors.black.withValues(alpha: 0.08),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(18),
         child: Column(
@@ -375,7 +311,7 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
                   side: BorderSide.none,
                   visualDensity: VisualDensity.compact,
                 ),
-                _buildStatusLabel(club),
+                _buildCodeLabel(club),
               ],
             ),
 
@@ -405,31 +341,15 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
 
             _buildInfoRow(
               Icons.person_outline,
-              club.coordinator,
+              club.manager ?? 'Sin responsable asignado',
             ),
 
             const SizedBox(height: 8),
 
             _buildInfoRow(
-              Icons.email_outlined,
-              club.email,
+              Icons.groups_outlined,
+              _studentsLabel(club.totalStudents),
             ),
-
-            if (club.location != 'Por confirmar') ...[
-              const SizedBox(height: 8),
-              _buildInfoRow(
-                Icons.location_on_outlined,
-                club.location,
-              ),
-            ],
-
-            if (club.schedule != 'Por confirmar') ...[
-              const SizedBox(height: 8),
-              _buildInfoRow(
-                Icons.schedule,
-                club.schedule,
-              ),
-            ],
 
             const SizedBox(height: 12),
             const Divider(),
@@ -437,18 +357,12 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
-                onPressed: () =>
-                    context.push(AppRoutes.clubDetail(club.id)),
-                icon: const Icon(
-                  Icons.arrow_forward,
-                  size: 18,
-                ),
+                onPressed: () => context.push(AppRoutes.clubDetail(club.id)),
+                icon: const Icon(Icons.arrow_forward, size: 18),
                 label: const Text('Ver detalles'),
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFF3949AB),
-                  textStyle: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                  ),
+                  textStyle: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
             ),
@@ -458,50 +372,18 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
     );
   }
 
-  // Estado de convocatoria.
-  Widget _buildStatusLabel(ClubModel club) {
-    if (!club.statusConfirmed) {
-      return Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 11,
-          vertical: 7,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade200,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          'Estado por confirmar',
-          style: TextStyle(
-            color: Colors.grey.shade800,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      );
-    }
-
-    final color = club.isOpen
-        ? const Color(0xFF218838)
-        : const Color(0xFFC62828);
-
+  // Código del club.
+  Widget _buildCodeLabel(ClubModel club) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 11,
-        vertical: 7,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
       decoration: BoxDecoration(
-        color: club.isOpen
-            ? const Color(0xFFE1F3E5)
-            : const Color(0xFFFFE5E5),
+        color: Colors.grey.shade200,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        club.isOpen
-            ? 'Convocatoria abierta'
-            : 'Convocatoria cerrada',
+        club.code,
         style: TextStyle(
-          color: color,
+          color: Colors.grey.shade800,
           fontSize: 12,
           fontWeight: FontWeight.bold,
         ),
@@ -509,16 +391,15 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
     );
   }
 
+  String _studentsLabel(int total) =>
+      total == 1 ? '1 alumno inscrito' : '$total alumnos inscritos';
+
   // Información complementaria.
   Widget _buildInfoRow(IconData icon, String value) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          size: 17,
-          color: const Color(0xFF626B9A),
-        ),
+        Icon(icon, size: 17, color: const Color(0xFF626B9A)),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -539,7 +420,7 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
     return _buildMessageState(
       Icons.storage_outlined,
       'Todavía no hay clubes registrados',
-      'Agrega documentos a la colección clubs de Firestore.',
+      'Cuando se registren clubes aparecerán aquí.',
     );
   }
 
@@ -552,46 +433,46 @@ class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
     );
   }
 
-  // Error de conexión.
-  Widget _buildErrorState(String message) {
+  // Error de la API o de conexión.
+  Widget _buildErrorState(ApiException error, {required VoidCallback onRetry}) {
     return _buildMessageState(
-      Icons.cloud_off,
-      'Error de conexión',
-      message,
+      error.isConnectionError ? Icons.cloud_off : Icons.error_outline,
+      error.isConnectionError
+          ? 'Error de conexión'
+          : 'No se pudieron cargar los clubes',
+      error.fullMessage,
+      action: TextButton.icon(
+        onPressed: onRetry,
+        icon: const Icon(Icons.refresh),
+        label: const Text('Reintentar'),
+      ),
     );
   }
 
   Widget _buildMessageState(
     IconData icon,
     String title,
-    String description,
-  ) {
+    String description, {
+    Widget? action,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 45),
       child: Column(
         children: [
-          Icon(
-            icon,
-            size: 55,
-            color: Colors.grey.shade400,
-          ),
+          Icon(icon, size: 55, color: Colors.grey.shade400),
           const SizedBox(height: 12),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 5),
           Text(
             description,
-            style: TextStyle(
-              color: Colors.grey.shade600,
-            ),
+            style: TextStyle(color: Colors.grey.shade600),
             textAlign: TextAlign.center,
           ),
+          if (action != null) ...[const SizedBox(height: 12), action],
         ],
       ),
     );

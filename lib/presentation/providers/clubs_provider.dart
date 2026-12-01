@@ -1,38 +1,44 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
+import '../../core/network/api_exception.dart';
 import '../../data/models/club_model.dart';
 import '../../data/repositories/club_repository.dart';
 
 /// Catálogo de clubes con búsqueda y filtro por categoría.
 ///
-/// Se suscribe a Firestore una sola vez por sesión, no en cada `build`.
+/// Se carga una vez por sesión desde la API; [refresh] vuelve a pedirlo.
 class ClubsProvider extends ChangeNotifier {
   ClubsProvider(this._repository);
 
   final ClubRepository _repository;
-  StreamSubscription<List<ClubModel>>? _subscription;
   String? _uid;
 
+  /// Evita que una respuesta vieja pise la de otra sesión.
+  int _requestId = 0;
+
   static const String allCategories = 'Todos';
-  static const List<String> categories = [
-    allCategories,
-    'Académico',
-    'Tecnológico',
-  ];
 
   List<ClubModel> _clubs = [];
   bool _isLoading = true;
-  String? _error;
+  ApiException? _error;
   String _searchQuery = '';
   String _selectedCategory = allCategories;
 
   List<ClubModel> get clubs => _clubs;
   bool get isLoading => _isLoading;
-  String? get error => _error;
+  ApiException? get error => _error;
   String get searchQuery => _searchQuery;
   String get selectedCategory => _selectedCategory;
+
+  /// "Todos" seguido de las categorías de los clubes cargados.
+  List<String> get categories {
+    final names = {
+      for (final club in _clubs)
+        if (club.category.isNotEmpty) club.category,
+    }.toList()
+      ..sort();
+    return [allCategories, ...names];
+  }
 
   List<ClubModel> get visibleClubs {
     final query = _searchQuery.toLowerCase().trim();
@@ -42,8 +48,9 @@ class ClubsProvider extends ChangeNotifier {
           club.category == _selectedCategory;
 
       final matchesSearch = club.name.toLowerCase().contains(query) ||
+          club.code.toLowerCase().contains(query) ||
           club.description.toLowerCase().contains(query) ||
-          club.coordinator.toLowerCase().contains(query);
+          (club.manager?.toLowerCase().contains(query) ?? false);
 
       return matchesCategory && matchesSearch;
     }).toList();
@@ -62,29 +69,43 @@ class ClubsProvider extends ChangeNotifier {
     if (uid == _uid) return;
     _uid = uid;
 
-    _subscription?.cancel();
-    _subscription = null;
+    _requestId++;
     _clubs = [];
     _error = null;
     _searchQuery = '';
     _selectedCategory = allCategories;
     _isLoading = uid != null;
 
-    if (uid == null) return;
+    if (uid != null) _load();
+  }
 
-    _subscription = _repository.watchClubs().listen(
-      (clubs) {
-        _clubs = clubs;
-        _isLoading = false;
-        _error = null;
-        notifyListeners();
-      },
-      onError: (Object _) {
-        _isLoading = false;
-        _error = 'No se pudieron cargar los clubes.';
-        notifyListeners();
-      },
-    );
+  /// Vuelve a pedir los clubes a la API.
+  Future<void> refresh() async {
+    if (_uid == null) return;
+    _isLoading = _clubs.isEmpty;
+    _error = null;
+    notifyListeners();
+    await _load();
+  }
+
+  Future<void> _load() async {
+    final requestId = ++_requestId;
+
+    try {
+      final clubs = await _repository.fetchClubs();
+      if (requestId != _requestId) return;
+      _clubs = clubs;
+      _error = null;
+      if (!categories.contains(_selectedCategory)) {
+        _selectedCategory = allCategories;
+      }
+    } catch (e) {
+      if (requestId != _requestId) return;
+      _error = ApiException.from(e);
+    }
+
+    _isLoading = false;
+    notifyListeners();
   }
 
   void setSearchQuery(String query) {
@@ -95,11 +116,5 @@ class ClubsProvider extends ChangeNotifier {
   void selectCategory(String category) {
     _selectedCategory = category;
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _subscription?.cancel();
-    super.dispose();
   }
 }

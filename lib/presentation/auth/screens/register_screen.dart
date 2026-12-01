@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/network/api_exception.dart';
+import '../../../data/models/register_data.dart';
+import '../../common/widgets/api_error_view.dart';
 import '../../providers/auth_provider.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -11,57 +15,139 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
+  static final _emailRegExp = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _boletaRegExp = RegExp(r'^\d{10}$');
+
   final _formKey = GlobalKey<FormState>();
 
-  final _nameController = TextEditingController();
+  final _firstNameController = TextEditingController();
+  final _lastNameController = TextEditingController();
+  final _secondLastNameController = TextEditingController();
+  final _birthDateController = TextEditingController();
+  final _boletaController = TextEditingController();
   final _emailController = TextEditingController();
+  final _institutionalEmailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
+  DateTime? _birthDate;
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
 
+  /// Último error que devolvió la API al registrar.
+  ApiException? _error;
+
   @override
   void dispose() {
-    _nameController.dispose();
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _secondLastNameController.dispose();
+    _birthDateController.dispose();
+    _boletaController.dispose();
     _emailController.dispose();
+    _institutionalEmailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
   }
 
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _birthDate ?? DateTime(now.year - 20),
+      firstDate: DateTime(1900),
+      lastDate: now,
+      helpText: 'Fecha de nacimiento',
+    );
+
+    if (picked == null) return;
+
+    setState(() {
+      _birthDate = picked;
+      _birthDateController.text = '${picked.day.toString().padLeft(2, '0')}/'
+          '${picked.month.toString().padLeft(2, '0')}/${picked.year}';
+    });
+  }
+
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
 
-    // Se obtiene antes del await: al crear la cuenta, el router
-    // cambia de pantalla y este widget deja de estar montado.
+    // Se obtienen antes del await: si el registro y el login funcionan,
+    // el router cambia de pantalla y este widget deja de estar montado.
     final messenger = ScaffoldMessenger.of(context);
+    final router = GoRouter.of(context);
 
-    final error = await context.read<AuthProvider>().registerStudent(
-          fullName: _nameController.text,
-          email: _emailController.text,
-          password: _passwordController.text,
+    final result = await context.read<AuthProvider>().registerStudent(
+          RegisterData(
+            firstName: _firstNameController.text,
+            lastName: _lastNameController.text,
+            secondLastName: _secondLastNameController.text,
+            birthDate: _birthDate!,
+            personalEmail: _emailController.text,
+            institutionalEmail: _institutionalEmailController.text,
+            boleta: _boletaController.text,
+            password: _passwordController.text,
+          ),
         );
 
-    // Si no hubo error, el router redirige al catálogo automáticamente.
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(error ?? '¡Cuenta creada correctamente!'),
-        backgroundColor: error == null ? Colors.green : Colors.red,
-      ),
-    );
-
-    if (mounted) {
-      setState(() => _isLoading = false);
+    if (result.accountCreated) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('¡Cuenta creada correctamente!'),
+          backgroundColor: Colors.green,
+        ),
+      );
     }
+
+    // Cuenta creada pero sin sesión: se manda al login para reintentar.
+    if (result.accountCreated && !result.isSuccess) {
+      router.pop();
+      return;
+    }
+
+    // Si todo salió bien, el router redirige al catálogo automáticamente.
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+        _error = result.error;
+      });
+    }
+  }
+
+  String? _required(String? value, String message) {
+    if (value == null || value.trim().isEmpty) return message;
+    return null;
+  }
+
+  String? _optionalEmail(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return null;
+    if (!_emailRegExp.hasMatch(text)) return 'Ingresa un correo válido';
+    if (text.toLowerCase() == _emailController.text.trim().toLowerCase()) {
+      return 'Debe ser distinto del correo personal';
+    }
+    return null;
+  }
+
+  InputDecoration _decoration(String label, IconData icon) {
+    return InputDecoration(
+      labelText: label,
+      prefixIcon: Icon(icon),
+      border: const OutlineInputBorder(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     const primaryColor = Color(0xFF3949AB);
+    const gap = SizedBox(height: 18);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F6FC),
@@ -94,7 +180,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         color: primaryColor,
                       ),
                       const SizedBox(height: 16),
-
                       const Text(
                         'Únete a nuestra comunidad',
                         textAlign: TextAlign.center,
@@ -103,128 +188,159 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
                       const SizedBox(height: 28),
-
                       TextFormField(
-                        controller: _nameController,
+                        controller: _firstNameController,
                         textCapitalization: TextCapitalization.words,
-                        decoration: const InputDecoration(
-                          labelText: 'Nombre completo',
-                          prefixIcon: Icon(Icons.person_outline),
-                          border: OutlineInputBorder(),
+                        decoration:
+                            _decoration('Nombre(s)', Icons.person_outline),
+                        validator: (value) =>
+                            _required(value, 'Ingresa tu nombre'),
+                      ),
+                      gap,
+                      TextFormField(
+                        controller: _lastNameController,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: _decoration(
+                          'Apellido paterno',
+                          Icons.person_outline,
                         ),
+                        validator: (value) =>
+                            _required(value, 'Ingresa tu apellido paterno'),
+                      ),
+                      gap,
+                      TextFormField(
+                        controller: _secondLastNameController,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: _decoration(
+                          'Apellido materno (opcional)',
+                          Icons.person_outline,
+                        ),
+                      ),
+                      gap,
+                      TextFormField(
+                        controller: _birthDateController,
+                        readOnly: true,
+                        onTap: _pickBirthDate,
+                        decoration: _decoration(
+                          'Fecha de nacimiento',
+                          Icons.cake_outlined,
+                        ),
+                        validator: (_) => _birthDate == null
+                            ? 'Selecciona tu fecha de nacimiento'
+                            : null,
+                      ),
+                      gap,
+                      TextFormField(
+                        controller: _boletaController,
+                        keyboardType: TextInputType.number,
+                        maxLength: 10,
+                        decoration: _decoration(
+                          'Número de boleta',
+                          Icons.badge_outlined,
+                        ).copyWith(counterText: ''),
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Ingresa tu nombre completo';
+                          final text = value?.trim() ?? '';
+                          if (text.isEmpty) return 'Ingresa tu boleta';
+                          if (!_boletaRegExp.hasMatch(text)) {
+                            return 'La boleta debe tener 10 dígitos';
                           }
-
-                          if (value.trim().length < 3) {
-                            return 'El nombre es demasiado corto';
-                          }
-
                           return null;
                         },
                       ),
-
-                      const SizedBox(height: 18),
-
+                      gap,
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Correo electrónico',
-                          prefixIcon: Icon(Icons.email_outlined),
-                          border: OutlineInputBorder(),
+                        decoration: _decoration(
+                          'Correo personal',
+                          Icons.email_outlined,
                         ),
                         validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Ingresa tu correo electrónico';
+                          final text = value?.trim() ?? '';
+                          if (text.isEmpty) {
+                            return 'Ingresa tu correo personal';
                           }
-
-                          if (!RegExp(
-                            r'^[^@]+@[^@]+\.[^@]+$',
-                          ).hasMatch(value.trim())) {
+                          if (!_emailRegExp.hasMatch(text)) {
                             return 'Ingresa un correo válido';
                           }
-
                           return null;
                         },
                       ),
-
-                      const SizedBox(height: 18),
-
+                      gap,
+                      TextFormField(
+                        controller: _institutionalEmailController,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: _decoration(
+                          'Correo institucional (opcional)',
+                          Icons.school_outlined,
+                        ),
+                        validator: _optionalEmail,
+                      ),
+                      gap,
                       TextFormField(
                         controller: _passwordController,
                         obscureText: _obscurePassword,
-                        decoration: InputDecoration(
-                          labelText: 'Contraseña',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          border: const OutlineInputBorder(),
+                        decoration: _decoration(
+                          'Contraseña',
+                          Icons.lock_outline,
+                        ).copyWith(
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscurePassword
                                   ? Icons.visibility_off
                                   : Icons.visibility,
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _obscurePassword = !_obscurePassword;
-                              });
-                            },
+                            onPressed: () => setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            ),
                           ),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Ingresa una contraseña';
                           }
-
-                          if (value.length < 6) {
-                            return 'Utiliza al menos 6 caracteres';
+                          if (value.length < 8 || value.length > 72) {
+                            return 'Debe tener entre 8 y 72 caracteres';
                           }
-
                           return null;
                         },
                       ),
-
-                      const SizedBox(height: 18),
-
+                      gap,
                       TextFormField(
                         controller: _confirmPasswordController,
                         obscureText: _obscureConfirmPassword,
-                        decoration: InputDecoration(
-                          labelText: 'Confirmar contraseña',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          border: const OutlineInputBorder(),
+                        decoration: _decoration(
+                          'Confirmar contraseña',
+                          Icons.lock_outline,
+                        ).copyWith(
                           suffixIcon: IconButton(
                             icon: Icon(
                               _obscureConfirmPassword
                                   ? Icons.visibility_off
                                   : Icons.visibility,
                             ),
-                            onPressed: () {
-                              setState(() {
-                                _obscureConfirmPassword =
-                                    !_obscureConfirmPassword;
-                              });
-                            },
+                            onPressed: () => setState(
+                              () => _obscureConfirmPassword =
+                                  !_obscureConfirmPassword,
+                            ),
                           ),
                         ),
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Confirma tu contraseña';
                           }
-
                           if (value != _passwordController.text) {
                             return 'Las contraseñas no coinciden';
                           }
-
                           return null;
                         },
                       ),
-
                       const SizedBox(height: 26),
-
+                      if (_error != null) ...[
+                        ApiErrorView(error: _error!),
+                        const SizedBox(height: 16),
+                      ],
                       SizedBox(
                         height: 50,
                         child: ElevatedButton(
@@ -249,9 +365,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                         ),
                       ),
-
                       const SizedBox(height: 16),
-
                       const Text(
                         'Al registrarte, tu cuenta tendrá el rol de estudiante.',
                         textAlign: TextAlign.center,

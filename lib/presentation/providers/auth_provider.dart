@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../core/network/api_exception.dart';
+import '../../data/models/register_data.dart';
 import '../../data/models/user_model.dart';
 import '../../data/repositories/auth_repository.dart';
 
@@ -85,32 +86,31 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  // TODO: migrar a POST /auth/registro (pide nombre, apellidos, boleta y
-  // fecha de nacimiento, que el formulario actual aún no tiene).
-  Future<String?> registerStudent({
-    required String fullName,
-    required String email,
-    required String password,
-  }) async {
+  /// Crea la cuenta y, si todo sale bien, inicia sesión con ella.
+  ///
+  /// Si la cuenta se creó pero el login falla, [RegisterResult.accountCreated]
+  /// es `true` para que la pantalla mande al usuario al login.
+  Future<RegisterResult> registerStudent(RegisterData data) async {
     try {
-      await _repository.registerStudent(
-        fullName: fullName,
-        email: email,
-        password: password,
-      );
-      return null;
+      await _repository.registerStudent(data);
     } catch (e) {
-      return _registerErrorMessage(e);
+      return RegisterResult(error: ApiException.from(e));
     }
+
+    final loginError = await login(
+      email: data.personalEmail,
+      password: data.password,
+    );
+    return RegisterResult(error: loginError, accountCreated: true);
   }
 
-  // TODO: migrar a POST /auth/recuperar.
-  Future<String?> sendPasswordResetEmail(String email) async {
+  /// Pide el código de recuperación. Devuelve `null` si se envió o el error.
+  Future<ApiException?> requestPasswordReset(String email) async {
     try {
-      await _repository.sendPasswordResetEmail(email);
+      await _repository.requestPasswordReset(email);
       return null;
-    } catch (_) {
-      return 'No fue posible procesar la solicitud. Intenta nuevamente.';
+    } catch (e) {
+      return ApiException.from(e);
     }
   }
 
@@ -127,31 +127,21 @@ class AuthProvider extends ChangeNotifier {
     _setSession(null);
   }
 
-  String _registerErrorMessage(Object error) {
-    final message = error.toString();
-
-    if (message.contains('email-already-in-use')) {
-      return 'Este correo ya tiene una cuenta registrada.';
-    }
-
-    if (message.contains('weak-password')) {
-      return 'La contraseña debe tener al menos 6 caracteres.';
-    }
-
-    if (message.contains('invalid-email')) {
-      return 'El correo electrónico no es válido.';
-    }
-
-    if (message.contains('network-request-failed')) {
-      return 'No se pudo conectar. Revisa tu conexión.';
-    }
-
-    return 'No fue posible crear la cuenta. Intenta nuevamente.';
-  }
-
   @override
   void dispose() {
     _unauthorizedSubscription?.cancel();
     super.dispose();
   }
+}
+
+/// Resultado de [AuthProvider.registerStudent].
+class RegisterResult {
+  const RegisterResult({this.error, this.accountCreated = false});
+
+  final ApiException? error;
+
+  /// `true` si el back creó la cuenta (aunque el login posterior fallara).
+  final bool accountCreated;
+
+  bool get isSuccess => error == null;
 }

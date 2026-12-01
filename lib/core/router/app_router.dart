@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../presentation/applications/screens/club_detail_screen.dart';
-import '../../presentation/applications/screens/my_applications_screen.dart';
 import '../../presentation/providers/auth_provider.dart';
 import '../../presentation/auth/screens/login_screen.dart';
 import '../../presentation/auth/screens/recovery_screen.dart';
 import '../../presentation/auth/screens/register_screen.dart';
 import '../../presentation/clubs/screens/club_catalog_screen.dart';
+import '../../presentation/clubs/screens/club_detail_screen.dart';
 import '../../presentation/profile/screens/profile_screen.dart';
 
 /// Rutas de la aplicación.
@@ -18,7 +17,6 @@ abstract final class AppRoutes {
   static const String recovery = '/recovery';
   static const String catalog = '/';
   static const String profile = '/profile';
-  static const String myApplications = '/applications';
 
   static String clubDetail(String clubId) => '/clubs/$clubId';
 
@@ -79,10 +77,6 @@ GoRouter createAppRouter(AuthProvider auth) {
       GoRoute(
         path: AppRoutes.profile,
         builder: (context, state) => const ProfileScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.myApplications,
-        builder: (context, state) => const MyApplicationsScreen(),
       ),
     ],
   );
