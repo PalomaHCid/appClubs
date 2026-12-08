@@ -25,6 +25,8 @@ class UserModel {
   final String email;
   final UserRole role;
   final String? clubId;
+  final String firstName, lastName, secondLastName, institutionalEmail;
+  final DateTime? birthDate;
 
   const UserModel({
     required this.uid,
@@ -32,6 +34,7 @@ class UserModel {
     required this.email,
     required this.role,
     this.clubId,
+    this.firstName = "", this.lastName = "", this.secondLastName = "", this.institutionalEmail = "", this.birthDate,
   });
 
   /// Construye el usuario a partir del objeto `usuario` de la API
@@ -50,6 +53,11 @@ class UserModel {
     final club = json['club'];
 
     return UserModel(
+      firstName: json['nombre'] as String? ?? '',
+      lastName: json['apellidoPaterno'] as String? ?? '',
+      secondLastName: json['apellidoMaterno'] as String? ?? '',
+      institutionalEmail: json['correoInstitucional'] as String? ?? '',
+      birthDate: DateTime.tryParse(json['fechaNacimiento']?.toString() ?? ''),
       uid: json['id'] as String? ?? '',
       fullName: fullName,
       email: json['correoPersonal'] as String? ?? '',

@@ -71,6 +71,13 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> editProfile(Map<String,dynamic> data) async {
+    final currentUid = uid;
+    final user = await _repository.editProfile(data);
+    if (uid == currentUid && isAuthenticated && user.uid == currentUid) _setSession(user);
+  }
+  Future<void> changePassword(String current, String next) => _repository.changePassword(current,next);
+
   /// Devuelve `null` si el inicio de sesión fue exitoso o el error del back
   /// (mensaje y detalles) para mostrarlo en pantalla.
   Future<ApiException?> login({
