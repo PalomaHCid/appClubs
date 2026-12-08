@@ -20,6 +20,7 @@ import '../widgets/campus_club_card.dart';
 // ============================================================
 // CLUBHUB — CAMPUS EDITION
 // Pantalla principal y catálogo de clubes.
+// Navegación adaptable según el rol del usuario.
 // ============================================================
 
 class ClubCatalogScreen extends StatefulWidget {
@@ -43,7 +44,7 @@ class _ClubCatalogScreenState
 
   late final TextEditingController _searchController;
 
-  int _selectedIndex = 0;
+  int _selectedIndex = CampusBottomNav.homeIndex;
 
   bool _isLoggingOut = false;
 
@@ -83,20 +84,23 @@ class _ClubCatalogScreenState
     _searchController.clear();
 
     provider.setSearchQuery('');
-    provider.selectCategory(ClubsProvider.allCategories);
+
+    provider.selectCategory(
+      ClubsProvider.allCategories,
+    );
 
     FocusScope.of(context).unfocus();
   }
 
   // ==========================================================
-  // NAVEGACIÓN
+  // NAVEGACIÓN — INICIO
   // ==========================================================
 
   void _goHome() {
     FocusScope.of(context).unfocus();
 
     setState(() {
-      _selectedIndex = 0;
+      _selectedIndex = CampusBottomNav.homeIndex;
     });
 
     if (_scrollController.hasClients) {
@@ -108,11 +112,15 @@ class _ClubCatalogScreenState
     }
   }
 
+  // ==========================================================
+  // NAVEGACIÓN — EXPLORAR
+  // ==========================================================
+
   void _exploreClubs() {
     FocusScope.of(context).unfocus();
 
     setState(() {
-      _selectedIndex = 1;
+      _selectedIndex = CampusBottomNav.exploreIndex;
     });
 
     final catalogContext = _catalogKey.currentContext;
@@ -127,27 +135,74 @@ class _ClubCatalogScreenState
     }
   }
 
+  // ==========================================================
+  // NAVEGACIÓN — PERFIL
+  // ==========================================================
+
   Future<void> _openProfile() async {
     FocusScope.of(context).unfocus();
 
     await context.push(AppRoutes.profile);
   }
 
+  // ==========================================================
+  // NAVEGACIÓN — MIS CLUBES
+  // Disponible únicamente para estudiantes.
+  // ==========================================================
+
+  Future<void> _openMyClubs() async {
+    final auth = context.read<AuthProvider>();
+
+    // Verificar el rol antes de navegar.
+    if (!(auth.profile?.isStudent ?? false)) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    // Abrir la pantalla de Mis clubes.
+    final destination = await context.push<String>(
+      AppRoutes.myClubs,
+    );
+
+    if (!mounted) return;
+
+    // Si el usuario selecciona Explorar desde Mis clubes,
+    // regresar directamente a la sección del catálogo.
+    if (destination == 'explore') {
+      _exploreClubs();
+    } else if (destination == 'home') {
+      _goHome();
+    }
+  }
+
+  // ==========================================================
+  // CONTROL DEL MENÚ INFERIOR
+  // ==========================================================
+
   void _onNavigationSelected(int index) {
     switch (index) {
-      case 0:
+      case CampusBottomNav.homeIndex:
         _goHome();
         break;
 
-      case 1:
+      case CampusBottomNav.exploreIndex:
         _exploreClubs();
         break;
 
-      case 2:
+      case CampusBottomNav.profileIndex:
         _openProfile();
+        break;
+
+      case CampusBottomNav.myClubsIndex:
+        _openMyClubs();
         break;
     }
   }
+
+  // ==========================================================
+  // ABRIR DETALLES DE UN CLUB
+  // ==========================================================
 
   void _openClub(ClubModel club) {
     FocusScope.of(context).unfocus();
@@ -159,7 +214,6 @@ class _ClubCatalogScreenState
 
   // ==========================================================
   // CIERRE DE SESIÓN
-  // Conserva la lógica del AuthProvider original.
   // ==========================================================
 
   Future<void> _logout() async {
@@ -310,6 +364,8 @@ class _ClubCatalogScreenState
           PopupMenuButton<String>(
             tooltip: 'Mi cuenta',
 
+            enabled: !_isLoggingOut,
+
             color: CampusTheme.paper,
 
             shape: RoundedRectangleBorder(
@@ -377,15 +433,25 @@ class _ClubCatalogScreenState
                 shape: BoxShape.circle,
               ),
 
-              child: Text(
-                _initials(fullName),
+              child: _isLoggingOut
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
 
-                style: const TextStyle(
-                  color: CampusTheme.cream,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
+                      child: CircularProgressIndicator(
+                        color: CampusTheme.cream,
+                        strokeWidth: 2,
+                      ),
+                    )
+                  : Text(
+                      _initials(fullName),
+
+                      style: const TextStyle(
+                        color: CampusTheme.cream,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
             ),
           ),
         ],
@@ -406,6 +472,7 @@ class _ClubCatalogScreenState
       children: [
         const Text(
           'TU ESPACIO / TU COMUNIDAD',
+
           style: CampusTheme.editorialLabel,
         ),
 
@@ -466,7 +533,7 @@ class _ClubCatalogScreenState
   }
 
   // ==========================================================
-  // BUSCADOR
+  // BUSCADOR DE CLUBES
   // ==========================================================
 
   Widget _buildSearch(ClubsProvider provider) {
@@ -641,7 +708,7 @@ class _ClubCatalogScreenState
 
   // ==========================================================
   // TARJETAS DE CLUBES
-  // Se adapta automáticamente al ancho disponible.
+  // Distribución adaptable al ancho de la pantalla.
   // ==========================================================
 
   Widget _buildClubGrid(List<ClubModel> clubs) {
@@ -663,6 +730,7 @@ class _ClubCatalogScreenState
 
         return Wrap(
           spacing: spacing,
+
           runSpacing: spacing,
 
           children: clubs.map((club) {
@@ -774,7 +842,7 @@ class _ClubCatalogScreenState
         const SizedBox(height: 16),
 
         // ----------------------------------------------------
-        // CARGANDO
+        // ESTADO DE CARGA
         // ----------------------------------------------------
 
         if (provider.isLoading)
@@ -811,7 +879,9 @@ class _ClubCatalogScreenState
 
                 style: CampusTheme.primaryButton,
 
-                icon: const Icon(Icons.refresh_rounded),
+                icon: const Icon(
+                  Icons.refresh_rounded,
+                ),
 
                 label: const Text('Reintentar'),
               ),
@@ -919,6 +989,9 @@ class _ClubCatalogScreenState
 
     final fullName = auth.profile?.fullName;
 
+    // Identificar si el usuario es estudiante.
+    final isStudent = auth.profile?.isStudent ?? false;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: CampusTheme.paper,
@@ -941,10 +1014,17 @@ class _ClubCatalogScreenState
       child: Scaffold(
         backgroundColor: CampusTheme.paper,
 
+        // ====================================================
+        // MENÚ INFERIOR SEGÚN EL ROL
+        // ====================================================
+
         bottomNavigationBar: CampusBottomNav(
           selectedIndex: _selectedIndex,
 
           onSelected: _onNavigationSelected,
+
+          // Solo los estudiantes visualizan Mis clubes.
+          showMyClubs: isStudent,
         ),
 
         body: SafeArea(
@@ -997,12 +1077,12 @@ class _ClubCatalogScreenState
                         ),
 
                         children: [
-                          // Bienvenida.
+                          // Bienvenida personalizada.
                           _buildWelcome(fullName),
 
                           const SizedBox(height: 24),
 
-                          // Búsqueda real.
+                          // Buscador.
                           _buildSearch(provider),
 
                           const SizedBox(height: 22),
@@ -1014,7 +1094,7 @@ class _ClubCatalogScreenState
 
                           const SizedBox(height: 28),
 
-                          // Catálogo de clubes.
+                          // Catálogo dinámico.
                           _buildCatalog(provider),
 
                           const SizedBox(height: 25),

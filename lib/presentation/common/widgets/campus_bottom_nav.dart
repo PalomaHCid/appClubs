@@ -3,53 +3,101 @@ import 'package:flutter/material.dart';
 
 import '../theme/campus_theme.dart';
 
+// ============================================================
+// CLUBHUB — CAMPUS EDITION
+// Navegación inferior adaptable al rol.
+// ============================================================
+
 class CampusBottomNav extends StatelessWidget {
   const CampusBottomNav({
     super.key,
     required this.selectedIndex,
     required this.onSelected,
+    this.showMyClubs = false,
   });
 
+  // Identificadores fijos de navegación.
+  static const int homeIndex = 0;
+
+  static const int exploreIndex = 1;
+
+  static const int profileIndex = 2;
+
+  static const int myClubsIndex = 3;
+
   final int selectedIndex;
+
   final ValueChanged<int> onSelected;
+
+  /// Únicamente debe ser true para estudiantes.
+  final bool showMyClubs;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
         color: CampusTheme.paper,
+
         border: Border(
           top: BorderSide(
             color: CampusTheme.divider,
           ),
         ),
       ),
+
       child: SafeArea(
         top: false,
+
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
-            16, 8, 16, 8,
+            12, 8, 12, 8,
           ),
+
           child: Row(
             children: [
+              // INICIO
               _buildItem(
-                index: 0,
+                index: homeIndex,
+
                 icon: Icons.home_outlined,
+
                 selectedIcon: Icons.home_rounded,
+
                 label: 'Inicio',
               ),
 
+              // EXPLORAR
               _buildItem(
-                index: 1,
+                index: exploreIndex,
+
                 icon: Icons.explore_outlined,
+
                 selectedIcon: Icons.explore_rounded,
+
                 label: 'Explorar',
               ),
 
+              // MIS CLUBES
+              // Solo aparece para estudiantes.
+              if (showMyClubs)
+                _buildItem(
+                  index: myClubsIndex,
+
+                  icon: Icons.groups_outlined,
+
+                  selectedIcon: Icons.groups_rounded,
+
+                  label: 'Mis clubes',
+                ),
+
+              // PERFIL
               _buildItem(
-                index: 2,
+                index: profileIndex,
+
                 icon: Icons.person_outline_rounded,
+
                 selectedIcon: Icons.person_rounded,
+
                 label: 'Perfil',
               ),
             ],
@@ -58,6 +106,10 @@ class CampusBottomNav extends StatelessWidget {
       ),
     );
   }
+
+  // ==========================================================
+  // ELEMENTO REUTILIZABLE DE NAVEGACIÓN
+  // ==========================================================
 
   Widget _buildItem({
     required int index,
@@ -74,35 +126,51 @@ class CampusBottomNav extends StatelessWidget {
     return Expanded(
       child: Semantics(
         button: true,
+
         selected: selected,
+
         child: Material(
           color: Colors.transparent,
+
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
+
             onTap: () => onSelected(index),
+
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 vertical: 8,
               ),
+
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+
                 children: [
                   AnimatedContainer(
                     duration: const Duration(
                       milliseconds: 180,
                     ),
-                    width: 49,
+
+                    width: 46,
+
                     height: 32,
+
                     decoration: BoxDecoration(
                       color: selected
                           ? const Color(0xFFE4E9FF)
                           : Colors.transparent,
+
                       borderRadius:
                           BorderRadius.circular(10),
                     ),
+
                     child: Icon(
-                      selected ? selectedIcon : icon,
+                      selected
+                          ? selectedIcon
+                          : icon,
+
                       size: 24,
+
                       color: color,
                     ),
                   ),
@@ -111,9 +179,16 @@ class CampusBottomNav extends StatelessWidget {
 
                   Text(
                     label,
+
+                    maxLines: 1,
+
+                    overflow: TextOverflow.ellipsis,
+
                     style: TextStyle(
                       color: color,
+
                       fontSize: 11,
+
                       fontWeight: selected
                           ? FontWeight.w800
                           : FontWeight.w500,
@@ -124,11 +199,14 @@ class CampusBottomNav extends StatelessWidget {
 
                   Container(
                     width: 16,
+
                     height: 3,
+
                     decoration: BoxDecoration(
                       color: selected
                           ? CampusTheme.blue
                           : Colors.transparent,
+
                       borderRadius:
                           BorderRadius.circular(5),
                     ),
