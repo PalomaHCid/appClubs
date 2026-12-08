@@ -7,6 +7,7 @@ import '../../data/repositories/management_repository.dart';
 import '../common/theme/campus_theme.dart';
 import '../providers/clubs_provider.dart';
 import 'management_widgets.dart';
+import 'extras_screen.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -59,6 +60,7 @@ class _AdminScreenState extends State<AdminScreen> {
           ElevatedButton.icon(style: CampusTheme.primaryButton, icon: const Icon(Icons.add), label: const Text('Crear club'),
             onPressed: categories.isEmpty ? null : () => _open(_ClubForm(repo: _repo, categories: categories, managers: managers))),
           if (categories.isEmpty) const Text('No hay categorías disponibles. No se puede crear un club.', style: CampusTheme.body),
+          OutlinedButton.icon(onPressed: () async { await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ExtrasScreen())); if (mounted) await _refresh(); }, icon: const Icon(Icons.category_outlined), label: const Text('Gestionar categorías')),
           const SizedBox(height: 16),
           if (clubs.isEmpty) const Text('No hay clubes registrados.', style: CampusTheme.body),
           for (final club in clubs) ManagementCard(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -68,6 +70,7 @@ class _AdminScreenState extends State<AdminScreen> {
             Text('${field(club, 'totalAlumnos')} integrantes', style: CampusTheme.caption),
             Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(icon: const Icon(Icons.edit_outlined), label: const Text('Editar / asignar'),
               onPressed: () => _open(_ClubForm(repo: _repo, categories: categories, managers: managers, club: club)))),
+            TextButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExtrasScreen(clubId: field(club,'id'), clubName: field(club,'nombre'), manage: true))), icon: const Icon(Icons.campaign_outlined), label: const Text('Anuncios')),
           ])),
         ])),
         RefreshIndicator(onRefresh: _refresh, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(24), children: [

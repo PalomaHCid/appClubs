@@ -10,6 +10,7 @@ import '../../common/widgets/api_error_view.dart';
 import '../../providers/clubs_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../widgets/club_application_panel.dart';
+import '../../management/extras_screen.dart';
 
 import '../widgets/club_cover.dart';
 
@@ -301,6 +302,7 @@ class _ClubDetail extends StatelessWidget {
                 _buildInformation(),
               ],
             ),
+            Padding(padding: const EdgeInsets.fromLTRB(24, 8, 24, 8), child: OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExtrasScreen(clubId: club.id, clubName: club.name))), icon: const Icon(Icons.campaign_outlined), label: const Text('Anuncios y eventos'))),
             if (context.watch<AuthProvider>().profile?.isStudent == true)
               ClubApplicationPanel(
                 key: ValueKey('${context.read<AuthProvider>().uid}:${club.id}'),

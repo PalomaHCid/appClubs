@@ -10,6 +10,7 @@ import '../../../core/router/app_router.dart';
 import '../../../data/models/user_model.dart';
 import '../../common/theme/campus_theme.dart';
 import '../../providers/auth_provider.dart';
+import 'profile_edit_screen.dart';
 
 // ============================================================
 // CLUBHUB — CAMPUS EDITION
@@ -627,6 +628,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
               const SizedBox(height: 13),
 
+              OutlinedButton.icon(onPressed: _isBusy ? null : () async { final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const ProfileEditScreen())); if (mounted && saved == true) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Perfil actualizado.'))); }, icon: const Icon(Icons.edit_outlined), label: const Text('Editar perfil')),
+              OutlinedButton.icon(onPressed: _isBusy ? null : () async { final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const ProfileEditScreen(password: true))); if (mounted && saved == true) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Contraseña actualizada.'))); }, icon: const Icon(Icons.lock_outline), label: const Text('Cambiar contraseña')),
               // Cierre de sesión.
               _buildLogoutButton(),
 

@@ -17,6 +17,13 @@ class AuthRepository {
   final ApiClient _api;
   final TokenStorage _tokenStorage;
 
+  Future<UserModel> editProfile(Map<String, dynamic> data) async {
+    return UserModel.fromApi(await _api.patch<Map<String,dynamic>>('/usuarios/me', body: data));
+  }
+  Future<void> changePassword(String current, String next) async {
+    await _api.patch<Object?>('/usuarios/me/password', body: {'passwordActual':current,'passwordNueva':next});
+  }
+
   /// `POST /auth/login`. Guarda el token si el inicio de sesión es correcto.
   Future<UserModel> login({
     required String email,

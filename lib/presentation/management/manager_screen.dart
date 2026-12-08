@@ -9,6 +9,7 @@ import '../common/theme/campus_theme.dart';
 import '../providers/auth_provider.dart';
 import '../providers/clubs_provider.dart';
 import 'management_widgets.dart';
+import 'extras_screen.dart';
 
 class ManagerScreen extends StatefulWidget {
   const ManagerScreen({super.key});
@@ -49,32 +50,104 @@ class _ManagerScreenState extends State<ManagerScreen> {
     setState(() => _future = next);
     try { await next; } catch (_) { /* FutureBuilder muestra el error. */ }
   }
-  Future<void> _act(PostulacionModel application, String action) async {
-    if (_busy) return;
-    String? reason;
-    if (action == 'rechazar') {
-      reason = await showDialog<String>(context: context, builder: (_) => const _RejectDialog());
-      if (reason == null || !mounted) return;
-    } else if (action == 'aprobar') {
-      final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(
-        title: const Text('Aprobar solicitud'), content: const Text('El alumno quedará inscrito oficialmente en tu club. ¿Confirmas?'),
-        actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Aprobar'))],
-      ));
-      if (confirmed != true || !mounted) return;
-    }
-    if (!mounted || _busy) return;
-    setState(() => _busy = true);
-    try {
-      await _repo.review(application.id, action, reason: reason);
-      if (!mounted) return;
-      managementMessage(context, 'Solicitud actualizada correctamente.');
-      await _refresh();
-      if (mounted) await context.read<ClubsProvider>().refresh();
-    } catch (e) {
-      if (mounted) managementMessage(context, ApiException.from(e).fullMessage);
-    } finally { if (mounted) setState(() => _busy = false); }
+
+Future<void> _act(
+  PostulacionModel application,
+  String action,
+) async {
+  if (_busy) return;
+
+  String? reason;
+
+  if (action == 'rechazar') {
+    reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _RejectDialog(),
+    );
+
+    if (reason == null || !mounted) return;
+  } else if (action == 'aprobar') {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Aprobar solicitud'),
+        content: const Text(
+          'El alumno quedará inscrito oficialmente '
+          'en tu club. ¿Confirmas?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Aprobar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
   }
+
+  if (!mounted || _busy) return;
+
+  setState(() => _busy = true);
+
+  try {
+    // Ejecutar la operación principal.
+    try {
+      await _repo.review(
+        application.id,
+        action,
+        reason: reason,
+      );
+    } catch (e, stack) {
+      debugPrint('Error al resolver solicitud: $e');
+      debugPrintStack(stackTrace: stack);
+
+      if (mounted) {
+        managementMessage(
+          context,
+          ApiException.from(e).fullMessage,
+        );
+      }
+      return;
+    }
+
+    if (!mounted) return;
+
+    // Actualizar las solicitudes e integrantes.
+    await _refresh();
+
+    if (!mounted) return;
+
+    // Actualizar el catálogo de forma independiente.
+    try {
+      await context.read<ClubsProvider>().refresh();
+    } catch (e, stack) {
+      debugPrint('Error al actualizar catálogo: $e');
+      debugPrintStack(stackTrace: stack);
+    }
+
+    if (!mounted) return;
+
+    final message = switch (action) {
+      'aprobar' => 'Estudiante inscrito correctamente.',
+      'rechazar' => 'Solicitud rechazada correctamente.',
+      _ => 'Solicitud marcada en revisión.',
+    };
+
+    managementMessage(context, message);
+  } finally {
+    if (mounted) {
+      setState(() => _busy = false);
+    }
+  }
+}
+
+
   Widget _application(Map<String, dynamic> row) {
     final a = PostulacionModel.fromApi(row);
     final user = nested(row, 'usuario');
@@ -113,6 +186,8 @@ class _ManagerScreenState extends State<ManagerScreen> {
       return TabBarView(children: [
         RefreshIndicator(onRefresh: _refresh, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(24), children: [
           ManagementHeader(label: 'CAMPUS / MI GESTIÓN', title: name, subtitle: '$pending solicitudes por resolver · ${data.members.length} integrantes'),
+          ElevatedButton.icon(style: CampusTheme.primaryButton, onPressed: _busy ? null : () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExtrasScreen(clubId: field(data.club,'id'), clubName: name, manage: true))), icon: const Icon(Icons.campaign_outlined), label: const Text('Gestionar anuncios y eventos')),
+          const SizedBox(height: 16),
           if (_busy) const LinearProgressIndicator(color: CampusTheme.blue),
           if (data.applications.isEmpty) const Text('No hay solicitudes de ingreso.', style: CampusTheme.body),
           ...data.applications.map(_application),

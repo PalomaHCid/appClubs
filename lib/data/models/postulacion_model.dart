@@ -35,7 +35,7 @@ class PostulacionModel {
   String get description => switch (status) {
     'ENVIADA' => 'Esperando la revisión del responsable.',
     'PENDIENTE' => 'El responsable está revisando tu solicitud.',
-    'APROBADA' => 'Tu solicitud fue aprobada. Consulta Mis clubes.',
+    'APROBADA' => 'Tu solicitud fue aprobada. Consulta Mis clubes para verificar tu inscripción actual.',
     'RECHAZADA' => 'Tu solicitud no fue aceptada.',
     _ => 'Consulta el estado de tu solicitud.',
   };

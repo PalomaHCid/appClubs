@@ -8,6 +8,7 @@ import '../../../data/repositories/postulaciones_repository.dart';
 import '../../common/theme/campus_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/my_clubs_provider.dart';
+import '../../providers/clubs_provider.dart';
 import 'postulacion_status.dart';
 
 // Mantiene el estado de esta consulta dentro de la pantalla del estudiante.
@@ -90,6 +91,22 @@ class _ClubApplicationPanelState extends State<ClubApplicationPanel> {
     }
   }
 
+  Future<void> _leave() async {
+    if (_busy) return;
+    final uid = context.read<AuthProvider>().uid;
+    final memberships = context.read<MyClubsProvider>();
+    setState(() => _busy = true);
+    try {
+      final confirmed = await showDialog<bool>(context:context,builder:(ctx)=>AlertDialog(title:const Text('Darse de baja'),content:const Text('Dejarás de pertenecer al club. En esta versión todavía no se permite volver a postularse tras la baja. ¿Deseas continuar?'),actions:[TextButton(onPressed:()=>Navigator.pop(ctx,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(ctx,true),child:const Text('Confirmar baja'))]));
+      if (!mounted || confirmed != true || context.read<AuthProvider>().uid != uid) return;
+      final error = await memberships.leave(widget.club.id);
+      if (!mounted || context.read<AuthProvider>().uid != uid) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(error?.fullMessage ?? 'Baja registrada correctamente.')));
+      _reload();
+      await context.read<ClubsProvider>().refresh();
+    } catch(e) { if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(ApiException.from(e).fullMessage))); }
+    finally { if(mounted) setState(()=>_busy=false); }
+  }
   @override
   Widget build(BuildContext context) {
     final memberships = context.watch<MyClubsProvider>();
@@ -123,14 +140,14 @@ class _ClubApplicationPanelState extends State<ClubApplicationPanel> {
               }
               final data = snapshot.data!;
               final application = data.application;
-              if (data.enrolled || memberships.isEnrolled(widget.club.id)) {
-                return const Text('Ya perteneces a este club. Puedes consultarlo en Mis clubes.', style: CampusTheme.body);
+              if (data.enrolled) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Ya perteneces a este club. Puedes consultarlo en Mis clubes.', style: CampusTheme.body), const SizedBox(height:12), OutlinedButton(onPressed: _busy || memberships.isProcessing ? null : _leave, child: const Text('Darme de baja', style: TextStyle(color: CampusTheme.error)))]);
               }
               if (application != null) {
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   PostulacionStatus(application: application),
                   const SizedBox(height: 10),
-                  Text(application.description, style: CampusTheme.body),
+                  Text(application.status == 'APROBADA' ? 'Tu solicitud fue aprobada anteriormente, pero ya no tienes una inscripción activa.' : application.description, style: CampusTheme.body),
                   if (application.observation?.trim().isNotEmpty == true) ...[
                     const SizedBox(height: 8),
                     Text('Observación: ${application.observation}', style: CampusTheme.body),
