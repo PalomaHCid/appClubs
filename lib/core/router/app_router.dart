@@ -14,6 +14,7 @@ import '../../presentation/auth/screens/verify_code_screen.dart';
 import '../../presentation/clubs/screens/club_catalog_screen.dart';
 import '../../presentation/clubs/screens/club_detail_screen.dart';
 import '../../presentation/clubs/screens/my_clubs_screen.dart';
+import '../../presentation/clubs/screens/my_postulaciones_screen.dart';
 
 import '../../presentation/profile/screens/profile_screen.dart';
 
@@ -42,6 +43,7 @@ abstract final class AppRoutes {
 
   // Nueva ruta exclusiva para estudiantes.
   static const String myClubs = '/my-clubs';
+  static const String myPostulaciones = '/my-postulaciones';
 
   static String clubDetail(String clubId) =>
       '/clubs/$clubId';
@@ -58,6 +60,7 @@ abstract final class AppRoutes {
   /// Rutas exclusivas para estudiantes.
   static const Set<String> studentRoutes = {
     myClubs,
+    myPostulaciones,
   };
 }
 
@@ -227,6 +230,11 @@ GoRouter createAppRouter(AuthProvider auth) {
 
         builder: (context, state) =>
             const MyClubsScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.myPostulaciones,
+        builder: (context, state) => MyPostulacionesScreen(key: ValueKey(auth.uid)),
       ),
 
       // ======================================================

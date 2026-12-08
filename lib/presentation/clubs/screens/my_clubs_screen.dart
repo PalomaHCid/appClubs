@@ -798,6 +798,19 @@ class MyClubsScreen extends StatelessWidget {
                                 // Bienvenida editorial.
                                 _buildWelcome(),
 
+                                const SizedBox(height: 16),
+                                ElevatedButton.icon(
+                                  style: CampusTheme.primaryButton,
+                                  onPressed: () async {
+                                    await context.push(AppRoutes.myPostulaciones);
+                                    if (context.mounted) {
+                                      await context.read<MyClubsProvider>().refresh();
+                                    }
+                                  },
+                                  icon: const Icon(Icons.assignment_outlined),
+                                  label: const Text('Mis postulaciones'),
+                                ),
+
                                 const SizedBox(height: 26),
 
                                 // Contador de inscripciones.

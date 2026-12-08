@@ -9,6 +9,7 @@ import 'core/storage/token_storage.dart';
 
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/club_repository.dart';
+import 'data/repositories/postulaciones_repository.dart';
 
 import 'presentation/providers/auth_provider.dart';
 import 'presentation/providers/clubs_provider.dart';
@@ -59,6 +60,10 @@ class MyApp extends StatelessWidget {
           create: (context) => ClubRepository(
             context.read<ApiClient>(),
           ),
+        ),
+
+        Provider(
+          create: (context) => PostulacionesRepository(context.read<ApiClient>()),
         ),
 
         // ==================================================

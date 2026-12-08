@@ -8,6 +8,8 @@ import '../../../data/models/club_model.dart';
 import '../../common/theme/campus_theme.dart';
 import '../../common/widgets/api_error_view.dart';
 import '../../providers/clubs_provider.dart';
+import '../../providers/auth_provider.dart';
+import '../widgets/club_application_panel.dart';
 
 import '../widgets/club_cover.dart';
 
@@ -299,6 +301,11 @@ class _ClubDetail extends StatelessWidget {
                 _buildInformation(),
               ],
             ),
+            if (context.watch<AuthProvider>().profile?.isStudent == true)
+              ClubApplicationPanel(
+                key: ValueKey('${context.read<AuthProvider>().uid}:${club.id}'),
+                club: club,
+              ),
           ],
         ),
       ),

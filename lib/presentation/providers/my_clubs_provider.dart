@@ -205,25 +205,11 @@ class MyClubsProvider extends ChangeNotifier {
   }
 
   // ==========================================================
-  // INSCRIBIRSE A UN CLUB
-  // ==========================================================
-
-  Future<ApiException?> enroll(String clubId) {
-    return _changeMembership(
-      clubId,
-      enroll: true,
-    );
-  }
-
-  // ==========================================================
   // DARSE DE BAJA
   // ==========================================================
 
   Future<ApiException?> leave(String clubId) {
-    return _changeMembership(
-      clubId,
-      enroll: false,
-    );
+    return _changeMembership(clubId);
   }
 
   // ==========================================================
@@ -231,9 +217,8 @@ class MyClubsProvider extends ChangeNotifier {
   // ==========================================================
 
   Future<ApiException?> _changeMembership(
-    String clubId, {
-    required bool enroll,
-  }) async {
+    String clubId,
+  ) async {
     if (!canManageMembership ||
         _disposed ||
         isProcessing) {
@@ -249,11 +234,7 @@ class MyClubsProvider extends ChangeNotifier {
     _notify();
 
     try {
-      if (enroll) {
-        await _repository.enrollInClub(clubId);
-      } else {
-        await _repository.leaveClub(clubId);
-      }
+      await _repository.leaveClub(clubId);
 
       if (!_isCurrentSession(session)) {
         return null;

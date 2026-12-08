@@ -7,7 +7,7 @@ import '../models/my_club_model.dart';
 /// Acceso a los clubes de la API.
 ///
 /// Incluye catálogo general, consulta de inscripciones,
-/// inscripción personal y baja de clubes.
+/// y baja de clubes.
 class ClubRepository {
   ClubRepository(this._api);
 
@@ -53,18 +53,6 @@ class ClubRepository {
         .whereType<Map<String, dynamic>>()
         .map(MyClubModel.fromApi)
         .toList(growable: false);
-  }
-
-  // ==========================================================
-  // INSCRIBIRSE A UN CLUB
-  // POST /api/clubs/:clubId/inscripcion
-  // Solo ESTUDIANTE.
-  // ==========================================================
-
-  Future<void> enrollInClub(String clubId) async {
-    await _api.post<Map<String, dynamic>>(
-      '/clubs/$clubId/inscripcion',
-    );
   }
 
   // ==========================================================
