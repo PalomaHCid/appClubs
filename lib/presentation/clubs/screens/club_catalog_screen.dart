@@ -197,6 +197,15 @@ class _ClubCatalogScreenState
       case CampusBottomNav.myClubsIndex:
         _openMyClubs();
         break;
+
+      case CampusBottomNav.managementIndex:
+        final profile = context.read<AuthProvider>().profile;
+        if (profile?.isAdmin ?? false) {
+          context.push(AppRoutes.admin);
+        } else if (profile?.isClubManager ?? false) {
+          context.push(AppRoutes.manager);
+        }
+        break;
     }
   }
 
@@ -1025,6 +1034,7 @@ class _ClubCatalogScreenState
 
           // Solo los estudiantes visualizan Mis clubes.
           showMyClubs: isStudent,
+          managementLabel: (auth.profile?.isAdmin ?? false) ? 'Gestionar' : (auth.profile?.isClubManager ?? false) ? 'Mi gestión' : null,
         ),
 
         body: SafeArea(

@@ -14,6 +14,7 @@ class CampusBottomNav extends StatelessWidget {
     required this.selectedIndex,
     required this.onSelected,
     this.showMyClubs = false,
+    this.managementLabel,
   });
 
   // Identificadores fijos de navegación.
@@ -24,6 +25,7 @@ class CampusBottomNav extends StatelessWidget {
   static const int profileIndex = 2;
 
   static const int myClubsIndex = 3;
+  static const int managementIndex = 4;
 
   final int selectedIndex;
 
@@ -31,6 +33,7 @@ class CampusBottomNav extends StatelessWidget {
 
   /// Únicamente debe ser true para estudiantes.
   final bool showMyClubs;
+  final String? managementLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +92,9 @@ class CampusBottomNav extends StatelessWidget {
 
                   label: 'Mis clubes',
                 ),
+
+              if (managementLabel != null)
+                _buildItem(index: managementIndex, icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard_rounded, label: managementLabel!),
 
               // PERFIL
               _buildItem(

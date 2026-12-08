@@ -17,6 +17,8 @@ import '../../presentation/clubs/screens/my_clubs_screen.dart';
 import '../../presentation/clubs/screens/my_postulaciones_screen.dart';
 
 import '../../presentation/profile/screens/profile_screen.dart';
+import '../../presentation/management/admin_screen.dart';
+import '../../presentation/management/manager_screen.dart';
 
 // ============================================================
 // CLUBHUB — CAMPUS EDITION
@@ -40,6 +42,8 @@ abstract final class AppRoutes {
   static const String catalog = '/';
 
   static const String profile = '/profile';
+  static const String admin = '/admin';
+  static const String manager = '/manager';
 
   // Nueva ruta exclusiva para estudiantes.
   static const String myClubs = '/my-clubs';
@@ -111,6 +115,8 @@ GoRouter createAppRouter(AuthProvider auth) {
             return AppRoutes.catalog;
           }
 
+          if (location == AppRoutes.admin && !(auth.profile?.isAdmin ?? false)) return AppRoutes.catalog;
+          if (location == AppRoutes.manager && !(auth.profile?.isClubManager ?? false)) return AppRoutes.catalog;
           return null;
       }
     },
@@ -241,6 +247,8 @@ GoRouter createAppRouter(AuthProvider auth) {
       // PERFIL DE USUARIO
       // ======================================================
 
+      GoRoute(path: AppRoutes.admin, builder: (context, state) => AdminScreen(key: ValueKey(auth.uid))),
+      GoRoute(path: AppRoutes.manager, builder: (context, state) => ManagerScreen(key: ValueKey(auth.uid))),
       GoRoute(
         path: AppRoutes.profile,
 
