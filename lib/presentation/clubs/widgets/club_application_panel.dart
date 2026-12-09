@@ -10,6 +10,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/my_clubs_provider.dart';
 import '../../providers/clubs_provider.dart';
 import 'postulacion_status.dart';
+import '../screens/application_detail_screen.dart';
 
 // Mantiene el estado de esta consulta dentro de la pantalla del estudiante.
 class ClubApplicationPanel extends StatefulWidget {
@@ -30,18 +31,60 @@ class _ClubApplicationPanelState extends State<ClubApplicationPanel> {
     _future = _load();
   }
 
-  Future<({bool enrolled, PostulacionModel? application})> _load() async {
-    final applications = context.read<PostulacionesRepository>();
+
+  Future<({
+    bool enrolled,
+    PostulacionModel? application,
+  })> _load() async {
+    final applications =
+        context.read<PostulacionesRepository>();
+
     final clubs = context.read<ClubRepository>();
+
     final id = widget.club.id;
+
     final list = await applications.fetchMine();
     final memberships = await clubs.fetchMyClubs();
+
+    final clubApplications = list
+        .where((item) => item.clubId == id)
+        .toList();
+
+    clubApplications.sort(
+      (a, b) => (
+        b.createdAt ??
+        DateTime.fromMillisecondsSinceEpoch(0)
+      ).compareTo(
+        a.createdAt ??
+        DateTime.fromMillisecondsSinceEpoch(0),
+      ),
+    );
+
     PostulacionModel? application;
-    for (final item in list) {
-      if (item.clubId == id) { application = item; break; }
+
+    // Priorizar cualquier solicitud activa.
+    for (final item in clubApplications) {
+      if (item.isActive) {
+        application = item;
+        break;
+      }
     }
-    return (enrolled: memberships.any((item) => item.id == id), application: application);
+
+    // Si no existe una solicitud activa,
+    // mostrar la más reciente del historial.
+    application ??= clubApplications.isNotEmpty
+        ? clubApplications.first
+        : null;
+
+    return (
+      enrolled: memberships.any(
+        (item) => item.id == id,
+      ),
+      application: application,
+    );
   }
+
+
   void _reload() {
     if (!mounted) return;
 
@@ -51,52 +94,101 @@ class _ClubApplicationPanelState extends State<ClubApplicationPanel> {
       _future = next;
     });
   }
-
   Future<void> _submit() async {
     if (_busy) return;
+
     final uid = context.read<AuthProvider>().uid;
     final repository = context.read<PostulacionesRepository>();
+
     setState(() => _busy = true);
-    String observation = '';
+
     try {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
           backgroundColor: CampusTheme.paper,
-          title: const Text('Enviar postulación'),
-          content: SingleChildScrollView(child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Solicitarás ingreso a ${widget.club.name}. El responsable decidirá si acepta tu solicitud.'),
-              const SizedBox(height: 16),
-              TextField(
-                decoration: CampusTheme.inputDecoration(hint: 'Observación (opcional)'),
-                maxLength: 2000,
-                maxLines: 3,
-                onChanged: (value) => observation = value,
-              ),
-            ],
-          )),
+          title: const Text('Crear postulación'),
+          content: Text(
+            'Crearás una solicitud de ingreso a '
+            '${widget.club.name}. Deberás completar '
+            'los requisitos documentales antes de '
+            'enviarla al responsable.',
+            style: CampusTheme.body,
+          ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
-            ElevatedButton(style: CampusTheme.primaryButton, onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Enviar')),
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(dialogContext, false),
+              child: const Text('Cancelar'),
+            ),
+            ElevatedButton(
+              style: CampusTheme.primaryButton,
+              onPressed: () =>
+                  Navigator.pop(dialogContext, true),
+              child: const Text('Continuar'),
+            ),
           ],
         ),
       );
-      if (!mounted || confirmed != true || context.read<AuthProvider>().uid != uid) return;
-      await repository.submit(widget.club.id, observation);
-      if (!mounted || context.read<AuthProvider>().uid != uid) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Postulación enviada correctamente.')));
-      _reload();
+
+      if (!mounted ||
+          confirmed != true ||
+          context.read<AuthProvider>().uid != uid) {
+        return;
+      }
+
+      final application = await repository.createDraft(
+        widget.club.id,
+      );
+
+      if (!mounted ||
+          context.read<AuthProvider>().uid != uid) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Borrador creado correctamente.',
+          ),
+        ),
+      );
+
+      await _openApplication(application.id);
     } catch (error) {
-      if (!mounted || context.read<AuthProvider>().uid != uid) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ApiException.from(error).message)));
+      if (!mounted ||
+          context.read<AuthProvider>().uid != uid) {
+        return;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            ApiException.from(error).fullMessage,
+          ),
+        ),
+      );
+
       _reload();
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() => _busy = false);
+      }
     }
   }
+Future<void> _openApplication(String id) async {
+  await Navigator.of(context).push(
+    MaterialPageRoute(
+      builder: (_) => ApplicationDetailScreen(
+        applicationId: id,
+      ),
+    ),
+  );
+
+  if (!mounted) return;
+
+  _reload();
+}
 
   Future<void> _leave() async {
     if (_busy) return;
@@ -150,19 +242,71 @@ class _ClubApplicationPanelState extends State<ClubApplicationPanel> {
               if (data.enrolled) {
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Ya perteneces a este club. Puedes consultarlo en Mis clubes.', style: CampusTheme.body), const SizedBox(height:12), OutlinedButton(onPressed: _busy || memberships.isProcessing ? null : _leave, child: const Text('Darme de baja', style: TextStyle(color: CampusTheme.error)))]);
               }
+
               if (application != null) {
-                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  PostulacionStatus(application: application),
-                  const SizedBox(height: 10),
-                  Text(application.status == 'APROBADA' ? 'Tu solicitud fue aprobada anteriormente, pero ya no tienes una inscripción activa.' : application.description, style: CampusTheme.body),
-                  if (application.observation?.trim().isNotEmpty == true) ...[
-                    const SizedBox(height: 8),
-                    Text('Observación: ${application.observation}', style: CampusTheme.body),
+                return Column(
+                  crossAxisAlignment:
+                      CrossAxisAlignment.start,
+                  children: [
+                    PostulacionStatus(
+                      application: application,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      application.isApproved
+                          ? 'Tu solicitud fue aprobada '
+                            'anteriormente, pero ya no '
+                            'tienes una inscripción activa.'
+                          : application.description,
+                      style: CampusTheme.body,
+                    ),
+                    if (application.observation
+                            ?.trim()
+                            .isNotEmpty ==
+                        true) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        'Observación: '
+                        '${application.observation}',
+                        style: CampusTheme.body,
+                      ),
+                    ],
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      onPressed: _busy
+                          ? null
+                          : () => _openApplication(application.id),
+                      icon: const Icon(Icons.description_outlined),
+                      label: Text(
+                        application.canEditDocuments
+                            ? 'Completar documentación'
+                            : 'Consultar postulación',
+                      ),
+                    ),
+                    if (application.isRejected) ...[
+                      const SizedBox(height: 16),
+                      ElevatedButton.icon(
+                        style: CampusTheme.primaryButton,
+                        onPressed:
+                            _busy ? null : _submit,
+                        icon: const Icon(
+                          Icons.assignment_add,
+                        ),
+                        label: const Text(
+                          'Volver a postularme',
+                        ),
+                      ),
+                    ],
                   ],
-                ]);
+                );
               }
+
               return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                const Text('Envía una solicitud al responsable para formar parte de esta comunidad.', style: CampusTheme.body),
+                const Text(
+                  'Completa los requisitos documentales y envía '
+                  'tu solicitud para formar parte de esta comunidad.',
+                  style: CampusTheme.body,
+                ),
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   style: CampusTheme.primaryButton,

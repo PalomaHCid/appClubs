@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
+import 'package:http_parser/http_parser.dart';
 
 import 'package:http/http.dart' as http;
 
@@ -99,6 +101,48 @@ class ApiClient {
     return _execute<T>(request, auth: true);
   }
 
+  /// Carga un documento PDF mediante POST multipart.
+  Future<T> postFile<T>(
+    String path, {
+    required String field,
+    required List<int> bytes,
+    required String filename,
+  }) {
+    final request = http.MultipartRequest(
+      'POST',
+      _buildUri(path, null),
+    )
+      ..headers['Accept'] = 'application/json'
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          field,
+          bytes,
+          filename: filename,
+          contentType: MediaType('application', 'pdf'),
+        ),
+      );
+
+    return _execute<T>(
+      request,
+      auth: true,
+    );
+  }
+
+  /// Descarga un PDF privado utilizando la sesión actual.
+  Future<Uint8List> getPdf(String path) {
+    final request = http.Request(
+      'GET',
+      _buildUri(path, null),
+    )..headers['Accept'] = 'application/pdf';
+
+    return _execute<Uint8List>(
+      request,
+      auth: true,
+      binaryPdf: true,
+    );
+  }
+
+
   Future<T> _send<T>(
     String method,
     String path, {
@@ -117,7 +161,11 @@ class ApiClient {
     return _execute<T>(request, auth: auth);
   }
 
-  Future<T> _execute<T>(http.BaseRequest request, {required bool auth}) async {
+  Future<T> _execute<T>(
+    http.BaseRequest request, {
+    required bool auth,
+    bool binaryPdf = false,
+  }) async {
     var sentToken = false;
     if (auth) {
       final token = await _tokenProvider?.call();
@@ -137,8 +185,43 @@ class ApiClient {
       throw const ApiException.network();
     }
 
-    final decoded = _decodeBody(response);
+
     final status = response.statusCode;
+
+    // Los documentos PDF se reciben como bytes,
+    // no como respuestas JSON.
+    if (binaryPdf && status >= 200 && status < 300) {
+      final contentType =
+          response.headers['content-type']
+              ?.split(';')
+              .first
+              .trim()
+              .toLowerCase();
+
+      if (contentType != 'application/pdf') {
+        throw ApiException.invalidResponse(status);
+      }
+
+      final bytes = response.bodyBytes;
+
+      // Comprobar la firma básica de un PDF: %PDF-
+      if (bytes.length < 5 ||
+          ascii.decode(
+            bytes.sublist(0, 5),
+            allowInvalid: true,
+          ) != '%PDF-') {
+        throw ApiException.invalidResponse(status);
+      }
+
+      if (bytes is T) {
+        return bytes as T;
+      }
+
+      throw ApiException.invalidResponse(status);
+    }
+
+    final decoded = _decodeBody(response);
+
 
     if (status < 200 || status >= 300) {
       final error = ApiException.fromResponse(status, decoded);
