@@ -71,6 +71,22 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> uploadAvatar(List<int> bytes, String filename) async {
+    final currentUid = uid;
+    final user = await _repository.uploadAvatar(bytes, filename);
+    if (isAuthenticated && uid == currentUid && user.uid == currentUid) {
+      _setSession(user);
+    }
+  }
+
+  Future<void> removeAvatar() async {
+    final currentUid = uid;
+    final user = await _repository.removeAvatar();
+    if (isAuthenticated && uid == currentUid && user.uid == currentUid) {
+      _setSession(user);
+    }
+  }
+
   Future<void> editProfile(Map<String,dynamic> data) async {
     final currentUid = uid;
     final user = await _repository.editProfile(data);

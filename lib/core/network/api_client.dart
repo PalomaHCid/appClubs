@@ -87,6 +87,18 @@ class ApiClient {
   }) =>
       _send<T>('DELETE', path, body: body, query: query, auth: auth);
 
+  /// Envía un archivo multipart conservando el manejo de sesión y errores.
+  Future<T> putFile<T>(String path, {
+    required String field,
+    required List<int> bytes,
+    required String filename,
+  }) {
+    final request = http.MultipartRequest('PUT', _buildUri(path, null))
+      ..headers['Accept'] = 'application/json'
+      ..files.add(http.MultipartFile.fromBytes(field, bytes, filename: filename));
+    return _execute<T>(request, auth: true);
+  }
+
   Future<T> _send<T>(
     String method,
     String path, {
@@ -102,6 +114,10 @@ class ApiClient {
       request.body = jsonEncode(body);
     }
 
+    return _execute<T>(request, auth: auth);
+  }
+
+  Future<T> _execute<T>(http.BaseRequest request, {required bool auth}) async {
     var sentToken = false;
     if (auth) {
       final token = await _tokenProvider?.call();
