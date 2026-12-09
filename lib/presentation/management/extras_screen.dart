@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
+import '../../data/repositories/anuncios_repository.dart';
 import '../common/theme/campus_theme.dart';
 import '../providers/auth_provider.dart';
 import '../providers/clubs_provider.dart';
@@ -41,7 +45,7 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
     try {
       final types = categories ? <Map<String,dynamic>>[] : (await _api.get<List<dynamic>>('/tipos-evento')).cast<Map<String,dynamic>>();
       if (!mounted) return;
-      final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _ExtraForm(api: _api, path: path, categories: categories, types: types, row: row)));
+      final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => _ExtraForm(api: _api, path: path, clubId: widget.clubId, categories: categories, types: types, row: row)));
       if (!mounted || saved != true) return;
       await _refresh();
       if (mounted) { managementMessage(context, 'Cambios guardados.'); await context.read<ClubsProvider>().refresh(); }
@@ -54,7 +58,7 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
     try {
       final confirmed = await showDialog<bool>(context: context, builder: (ctx) => AlertDialog(title: const Text('Confirmar eliminación'), content: Text('¿Eliminar ${field(row, categories ? 'nombre' : 'titulo')}?'), actions: [TextButton(onPressed: () => Navigator.pop(ctx,false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(ctx,true), child: const Text('Eliminar'))]));
       if (!mounted || confirmed != true) return;
-      await _api.delete<Object?>('${categories ? '/categorias' : '/anuncios'}/${field(row,'id')}');
+      if (categories) { await _api.delete<Object?>('/categorias/${field(row,'id')}'); } else { await AnunciosRepository(_api).delete(field(row,'id')); }
       if (!mounted) return;
       await _refresh();
       if (mounted) { managementMessage(context, 'Registro eliminado.'); await context.read<ClubsProvider>().refresh(); }
@@ -121,9 +125,10 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
     }));
 }
 class _ExtraForm extends StatefulWidget {
-  const _ExtraForm({required this.api, required this.path, required this.categories, required this.types, this.row});
+  const _ExtraForm({required this.api, required this.path, this.clubId, required this.categories, required this.types, this.row});
   final ApiClient api;
   final String path;
+  final String? clubId;
   final bool categories;
   final List<Map<String,dynamic>> types;
   final Map<String,dynamic>? row;
@@ -135,6 +140,12 @@ class _ExtraFormState extends State<_ExtraForm> {
   String? _type, _error;
   DateTime? _event, _expiry;
   bool _busy = false;
+  // Imagen del anuncio: nueva (bytes) o la que ya tenía (imagenUrl).
+  final _picker = ImagePicker();
+  Uint8List? _imageBytes;
+  String? _imageName;
+  bool _removeImage = false;
+  String get _currentImageUrl => _removeImage ? '' : field(widget.row, 'imagenUrl');
   @override void initState() {
     super.initState(); final row = widget.row;
     _title = TextEditingController(text: field(row,widget.categories ? 'nombre' : 'titulo'));
@@ -157,12 +168,62 @@ class _ExtraFormState extends State<_ExtraForm> {
     final date = event ? _event : _expiry;
     return ListTile(contentPadding: EdgeInsets.zero, title: Text(event ? 'Fecha del evento (opcional)' : 'Vencimiento (opcional)'), subtitle: Text(date == null ? 'Sin fecha' : '${date.day}/${date.month}/${date.year} ${date.hour.toString().padLeft(2,'0')}:${date.minute.toString().padLeft(2,'0')}'), onTap: _busy ? null : () => _pick(event), trailing: date == null ? const Icon(Icons.calendar_today) : IconButton(onPressed: _busy ? null : () => setState(() { if(event) { _event = null; } else { _expiry = null; } }), icon: const Icon(Icons.clear)));
   }
+  Future<void> _pickImage() async {
+    if (_busy) return;
+    try {
+      final file = await _picker.pickImage(source: ImageSource.gallery, maxWidth: 1600, maxHeight: 1600, imageQuality: 85);
+      if (file == null || !mounted) return;
+      final bytes = await file.readAsBytes();
+      if (!mounted) return;
+      if (bytes.length > AnunciosRepository.maxImageBytes) {
+        setState(() => _error = 'La imagen debe pesar como máximo 2 MB. Elige otra.');
+        return;
+      }
+      setState(() { _imageBytes = bytes; _imageName = file.name; _removeImage = false; _error = null; });
+    } catch (e) {
+      if (mounted) setState(() => _error = 'No se pudo abrir la imagen: $e');
+    }
+  }
+  void _clearImage() => setState(() {
+    _imageBytes = null; _imageName = null;
+    // Solo pide borrar en el servidor si el anuncio ya tenía imagen.
+    _removeImage = field(widget.row, 'imagenUrl').isNotEmpty;
+  });
+  Widget _imageField() {
+    final url = _currentImageUrl;
+    final hasImage = _imageBytes != null || url.isNotEmpty;
+    final preview = _imageBytes != null
+        ? Image.memory(_imageBytes!, fit: BoxFit.cover)
+        : Image.network(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Center(child: Text('Imagen no disponible')));
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 12),
+      const Text('Imagen (opcional)', style: CampusTheme.cardTitle),
+      const SizedBox(height: 4),
+      const Text('JPG, PNG o WEBP de máximo 2 MB.', style: CampusTheme.caption),
+      const SizedBox(height: 8),
+      if (hasImage) ClipRRect(borderRadius: BorderRadius.circular(12), child: AspectRatio(aspectRatio: 1, child: preview)),
+      Wrap(spacing: 8, children: [
+        TextButton.icon(onPressed: _busy ? null : _pickImage, icon: const Icon(Icons.image_outlined), label: Text(hasImage ? 'Cambiar imagen' : 'Agregar imagen')),
+        if (hasImage) TextButton.icon(onPressed: _busy ? null : _clearImage, icon: const Icon(Icons.hide_image_outlined, color: CampusTheme.error), label: const Text('Quitar imagen', style: TextStyle(color: CampusTheme.error))),
+      ]),
+    ]);
+  }
   Future<void> _save() async {
     if (_busy || !_form.currentState!.validate()) return;
     setState(() { _busy = true; _error = null; });
     try {
       final data = widget.categories ? <String,dynamic>{'nombre':_title.text.trim(),'descripcion':_body.text.trim()} : <String,dynamic>{'titulo':_title.text.trim(),'contenido':_body.text.trim(),'tipoEventoId':_type,'lugar':_place.text.trim(),'fechaEvento':_event?.toUtc().toIso8601String(),if(widget.row == null || _expiry != DateTime.tryParse(field(widget.row,'expiraEn'))?.toLocal()) 'expiraEn':_expiry?.toUtc().toIso8601String()};
-      if(widget.row == null) { await widget.api.post<Object?>(widget.path,body:data); } else { await widget.api.patch<Object?>('${widget.categories ? '/categorias' : '/anuncios'}/${field(widget.row,'id')}',body:data); }
+      if (widget.categories) {
+        if(widget.row == null) { await widget.api.post<Object?>(widget.path,body:data); } else { await widget.api.patch<Object?>('/categorias/${field(widget.row,'id')}',body:data); }
+      } else {
+        final repo = AnunciosRepository(widget.api);
+        final image = _imageBytes == null ? null : AnuncioImage(bytes: _imageBytes!, filename: _imageName ?? 'anuncio.jpg');
+        if (widget.row == null) {
+          await repo.create(widget.clubId!, data, image: image);
+        } else {
+          await repo.update(field(widget.row,'id'), data, image: image, removeImage: image == null && _removeImage);
+        }
+      }
       if(mounted) Navigator.pop(context,true);
     } catch(e) { if(mounted) setState(() => _error = ApiException.from(e).fullMessage); }
     finally { if(mounted) setState(() => _busy = false); }
@@ -171,7 +232,7 @@ class _ExtraFormState extends State<_ExtraForm> {
   @override Widget build(BuildContext context) => Scaffold(backgroundColor: CampusTheme.paper, appBar: AppBar(title: Text(widget.row == null ? 'Nuevo registro' : 'Editar registro')), body: Form(key:_form, child: ListView(padding: const EdgeInsets.all(24), children:[
     TextFormField(controller:_title, enabled:!_busy, maxLength:widget.categories ? 60 : 150, decoration:managementInput(widget.categories ? 'Nombre' : 'Título'), validator:_required), const SizedBox(height:12),
     TextFormField(controller:_body, enabled:!_busy, maxLength:widget.categories ? 1000 : 5000, maxLines:5, decoration:managementInput(widget.categories ? 'Descripción' : 'Contenido'), validator:_required),
-    if(!widget.categories) ...[const SizedBox(height:12), DropdownButtonFormField<String>(value:_type, isExpanded:true, decoration:managementInput('Tipo de evento'), items:widget.types.map((t) => DropdownMenuItem(value:field(t,'id'),child:Text(field(t,'nombre'),overflow:TextOverflow.ellipsis))).toList(),onChanged:_busy ? null : (v)=>setState(()=>_type=v),validator:(v)=>v == null ? 'Selecciona un tipo' : null), const SizedBox(height:12), TextFormField(controller:_place, enabled:!_busy,maxLength:150,decoration:managementInput('Lugar (opcional)')), _dateField(true), _dateField(false)],
+    if(!widget.categories) ...[const SizedBox(height:12), DropdownButtonFormField<String>(value:_type, isExpanded:true, decoration:managementInput('Tipo de evento'), items:widget.types.map((t) => DropdownMenuItem(value:field(t,'id'),child:Text(field(t,'nombre'),overflow:TextOverflow.ellipsis))).toList(),onChanged:_busy ? null : (v)=>setState(()=>_type=v),validator:(v)=>v == null ? 'Selecciona un tipo' : null), const SizedBox(height:12), TextFormField(controller:_place, enabled:!_busy,maxLength:150,decoration:managementInput('Lugar (opcional)')), _dateField(true), _dateField(false), _imageField()],
     if(_error != null) Text(_error!,style:const TextStyle(color:CampusTheme.error)), const SizedBox(height:16), ElevatedButton(style:CampusTheme.primaryButton,onPressed:_busy ? null : _save,child:Text(_busy ? 'Guardando…' : 'Guardar')),
   ])));
 }

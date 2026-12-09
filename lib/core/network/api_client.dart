@@ -92,10 +92,27 @@ class ApiClient {
     required String field,
     required List<int> bytes,
     required String filename,
+  }) =>
+      sendFile<T>('PUT', path, field: field, bytes: bytes, filename: filename);
+
+  /// Petición `multipart/form-data` con un archivo y campos de texto.
+  ///
+  /// [method] es `POST`, `PUT` o `PATCH`. En form-data todos los campos
+  /// viajan como texto; los valores `null` se omiten.
+  Future<T> sendFile<T>(
+    String method,
+    String path, {
+    required String field,
+    required List<int> bytes,
+    required String filename,
+    Map<String, Object?> fields = const {},
   }) {
-    final request = http.MultipartRequest('PUT', _buildUri(path, null))
+    final request = http.MultipartRequest(method, _buildUri(path, null))
       ..headers['Accept'] = 'application/json'
       ..files.add(http.MultipartFile.fromBytes(field, bytes, filename: filename));
+    fields.forEach((key, value) {
+      if (value != null) request.fields[key] = value.toString();
+    });
     return _execute<T>(request, auth: true);
   }
 
