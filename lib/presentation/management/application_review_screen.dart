@@ -1,3 +1,7 @@
+import '../common/widgets/private_pdf.dart';
+import 'management_action_card.dart';
+import '../common/widgets/campus_animations.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -204,7 +208,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
 
     try {
       final observation = await _askObservation(
-        title: 'Observación general',
+        title: 'Comentarios del responsable',
         label: 'Observación para el aspirante',
         requiredText: true,
         initialText: application.observation ?? '',
@@ -297,9 +301,9 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
 
     try {
       final title = switch (status) {
-        'APROBADA' => 'Aprobar postulación',
-        'RECHAZADA' => 'Rechazar postulación',
-        _ => 'Solicitar correcciones',
+        'APROBADA' => 'Aceptar solicitud',
+        'RECHAZADA' => 'Rechazar solicitud',
+        _ => 'Pedir correcciones',
       };
 
       final label = switch (status) {
@@ -315,7 +319,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
         actionLabel: switch (status) {
           'APROBADA' => 'Aprobar e inscribir',
           'RECHAZADA' => 'Rechazar',
-          _ => 'Solicitar correcciones',
+          _ => 'Pedir correcciones',
         },
       );
 
@@ -415,7 +419,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
             style: CampusTheme.body,
           ),
           const SizedBox(height: 12),
-          LinearProgressIndicator(
+          CampusAnimatedProgress(
             value: mandatory.isEmpty ? 1.0 : approved / mandatory.length,
             color: CampusTheme.success,
           ),
@@ -497,15 +501,10 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
             ),
           ],
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: null,
-            icon: Icon(Icons.visibility_outlined),
-            label: Text('Ver PDF'),
-          ),
-          const Text(
-            'Consulta de PDF externa pendiente '
-            'de habilitar.',
-            style: CampusTheme.caption,
+          PrivatePdfButton(
+            applicationId: data.application.id,
+            documentId: field(document, 'id'),
+            enabled: !_busy,
           ),
           if (canReview) ...[
             const SizedBox(height: 12),
@@ -608,7 +607,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Documentos sin adjuntar', style: CampusTheme.cardTitle),
+          const Text('Documentos faltantes', style: CampusTheme.cardTitle),
           const SizedBox(height: 8),
           for (final requirement in missing)
             ListTile(
@@ -636,7 +635,10 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Observación general', style: CampusTheme.cardTitle),
+          const Text(
+            'Comentarios del responsable',
+            style: CampusTheme.cardTitle,
+          ),
           const SizedBox(height: 8),
           Text(
             data.application.observation?.trim().isNotEmpty == true
@@ -679,10 +681,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'Resolución de la postulación',
-            style: CampusTheme.cardTitle,
-          ),
+          const Text('Decisión de ingreso', style: CampusTheme.cardTitle),
           const SizedBox(height: 12),
           const Text(
             'La aprobación definitiva registra '
@@ -690,28 +689,32 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
             style: CampusTheme.body,
           ),
           const SizedBox(height: 16),
-          ElevatedButton.icon(
-            style: CampusTheme.primaryButton,
-            onPressed: _busy || !_canApprove(data)
+          ManagementActionCard(
+            icon: Icons.how_to_reg,
+            title: 'Aceptar solicitud',
+            subtitle: 'Inscribe al estudiante cuando todos sus documentos estén aprobados.',
+            primary: true,
+            onTap: _busy || !_canApprove(data)
                 ? null
                 : () => _resolve(data, 'APROBADA'),
-            icon: const Icon(Icons.how_to_reg),
-            label: const Text('Aprobar postulación'),
           ),
           const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _busy || !_canRequestCorrection(data)
+          ManagementActionCard(
+            icon: Icons.assignment_late_outlined,
+            title: 'Pedir correcciones',
+            subtitle:
+                'Devuelve la solicitud para corregir documentos rechazados.',
+            onTap: _busy || !_canRequestCorrection(data)
                 ? null
                 : () => _resolve(data, 'CORRECCION'),
-            icon: const Icon(Icons.assignment_late_outlined),
-            label: const Text('Solicitar correcciones'),
           ),
           const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : () => _resolve(data, 'RECHAZADA'),
-            style: OutlinedButton.styleFrom(foregroundColor: CampusTheme.error),
-            icon: const Icon(Icons.cancel_outlined),
-            label: const Text('Rechazar postulación'),
+          ManagementActionCard(
+            icon: Icons.cancel_outlined,
+            title: 'Rechazar solicitud',
+            subtitle: 'Finaliza la solicitud indicando el motivo.',
+            destructive: true,
+            onTap: _busy ? null : () => _resolve(data, 'RECHAZADA'),
           ),
           if (!_canApprove(data))
             const Padding(
@@ -783,7 +786,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
       children: [
         ManagementHeader(
           label: 'CAMPUS / MI GESTIÓN',
-          title: 'Revisión documental',
+          title: 'Revisar solicitud',
           subtitle: data.application.clubName,
         ),
         if (_busy) ...[
@@ -795,7 +798,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
         _observations(data),
         const SizedBox(height: 12),
         const Text(
-          'Documentación del aspirante',
+          'Documentos del estudiante',
           style: CampusTheme.sectionTitle,
         ),
         const SizedBox(height: 12),
@@ -856,7 +859,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
                   await _refresh();
                 }
               },
-              child: _content(snapshot.requireData),
+              child: CampusEntrance(child: _content(snapshot.requireData)),
             );
           },
         ),

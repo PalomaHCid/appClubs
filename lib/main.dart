@@ -34,62 +34,51 @@ class MyApp extends StatelessWidget {
         // CONEXIÓN CON LA API
         // ==================================================
 
-        Provider(
-          create: (_) => TokenStorage(),
-        ),
+        Provider(create: (_) => TokenStorage()),
 
         Provider(
-          create: (context) => ApiClient(
-            tokenProvider:
-                context.read<TokenStorage>().read,
-          ),
+          create: (context) =>
+              ApiClient(tokenProvider: context.read<TokenStorage>().read),
           dispose: (_, api) => api.dispose(),
         ),
 
         // ==================================================
         // REPOSITORIOS
         // ==================================================
-
         Provider(
           create: (context) => AuthRepository(
             api: context.read<ApiClient>(),
-            tokenStorage:
-                context.read<TokenStorage>(),
+            tokenStorage: context.read<TokenStorage>(),
           ),
         ),
 
         Provider(
-          create: (context) => ClubRepository(
-            context.read<ApiClient>(),
-          ),
+          create: (context) => ClubRepository(context.read<ApiClient>()),
         ),
 
         Provider(
-          create: (context) => PostulacionesRepository(context.read<ApiClient>()),
+          create: (context) =>
+              PostulacionesRepository(context.read<ApiClient>()),
         ),
 
         // ==================================================
         // AUTENTICACIÓN
         // ==================================================
-
         ChangeNotifierProvider(
           create: (context) => AuthProvider(
             context.read<AuthRepository>(),
-            unauthorizedEvents:
-                context.read<ApiClient>()
-                    .unauthorizedEvents,
+            unauthorizedEvents: context.read<ApiClient>().unauthorizedEvents,
           ),
         ),
 
         // ==================================================
         // CATÁLOGO GENERAL DE CLUBES
         // ==================================================
-
         ChangeNotifierProxyProvider<AuthProvider, RemindersProvider>(
           lazy: false,
           create: (_) => RemindersProvider(),
-          update: (_, auth, reminders) =>
-              reminders!..updateUser(auth.uid, ready: auth.status != AuthStatus.unknown),
+          update: (_, auth, reminders) => reminders!
+            ..updateUser(auth.uid, ready: auth.status != AuthStatus.unknown),
         ),
 
         ChangeNotifierProxyProvider<AuthProvider, PreferencesProvider>(
@@ -97,36 +86,23 @@ class MyApp extends StatelessWidget {
           update: (_, auth, prefs) => prefs!..updateUser(auth.uid),
         ),
 
-        ChangeNotifierProxyProvider<
-            AuthProvider, ClubsProvider>(
-          create: (context) => ClubsProvider(
-            context.read<ClubRepository>(),
-          ),
+        ChangeNotifierProxyProvider<AuthProvider, ClubsProvider>(
+          create: (context) => ClubsProvider(context.read<ClubRepository>()),
 
-          update: (_, auth, clubs) =>
-              clubs!..updateUser(auth.uid),
+          update: (_, auth, clubs) => clubs!..updateUser(auth.uid),
         ),
 
         // ==================================================
         // MIS CLUBES — NUEVO PROVIDER
         // Solo consulta inscripciones de estudiantes.
         // ==================================================
-
-        ChangeNotifierProxyProvider<
-            AuthProvider, MyClubsProvider>(
+        ChangeNotifierProxyProvider<AuthProvider, MyClubsProvider>(
           lazy: false,
 
-          create: (context) => MyClubsProvider(
-            context.read<ClubRepository>(),
-          ),
+          create: (context) => MyClubsProvider(context.read<ClubRepository>()),
 
-          update: (_, auth, myClubs) =>
-              myClubs!
-                ..updateUser(
-                  auth.uid,
-                  isStudent:
-                      auth.profile?.isStudent ?? false,
-                ),
+          update: (_, auth, myClubs) => myClubs!
+            ..updateUser(auth.uid, isStudent: auth.profile?.isStudent ?? false),
         ),
       ],
 
@@ -143,15 +119,11 @@ class _AppView extends StatefulWidget {
   const _AppView();
 
   @override
-  State<_AppView> createState() =>
-      _AppViewState();
+  State<_AppView> createState() => _AppViewState();
 }
 
 class _AppViewState extends State<_AppView> {
-  late final GoRouter _router =
-      createAppRouter(
-        context.read<AuthProvider>(),
-      );
+  late final GoRouter _router = createAppRouter(context.read<AuthProvider>());
 
   @override
   void dispose() {
@@ -166,10 +138,7 @@ class _AppViewState extends State<_AppView> {
 
       debugShowCheckedModeBanner: false,
 
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.teal,
-      ),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal),
 
       routerConfig: _router,
     );

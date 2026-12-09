@@ -1,3 +1,5 @@
+import '../../management/management_action_card.dart';
+import '../../common/widgets/campus_animations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,10 +22,7 @@ import '../widgets/club_cover.dart';
 // ============================================================
 
 class ClubDetailScreen extends StatelessWidget {
-  const ClubDetailScreen({
-    super.key,
-    required this.clubId,
-  });
+  const ClubDetailScreen({super.key, required this.clubId});
 
   final String clubId;
 
@@ -54,16 +53,9 @@ class ClubDetailScreen extends StatelessWidget {
           child: Column(
             children: [
               // Encabezado fijo.
-              _DetailTopBar(
-                code: club?.code,
-              ),
+              _DetailTopBar(code: club?.code),
 
-              Expanded(
-                child: _buildContent(
-                  clubsProvider,
-                  club,
-                ),
-              ),
+              Expanded(child: _buildContent(clubsProvider, club)),
             ],
           ),
         ),
@@ -75,16 +67,11 @@ class ClubDetailScreen extends StatelessWidget {
   // ESTADOS DE LA PANTALLA
   // ==========================================================
 
-  Widget _buildContent(
-    ClubsProvider provider,
-    ClubModel? club,
-  ) {
+  Widget _buildContent(ClubsProvider provider, ClubModel? club) {
     // Estado de carga.
     if (provider.isLoading) {
       return const Center(
-        child: CircularProgressIndicator(
-          color: CampusTheme.blue,
-        ),
+        child: CircularProgressIndicator(color: CampusTheme.blue),
       );
     }
 
@@ -98,9 +85,7 @@ class ClubDetailScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
 
             children: [
-              ApiErrorView(
-                error: provider.error!,
-              ),
+              ApiErrorView(error: provider.error!),
 
               const SizedBox(height: 20),
 
@@ -111,9 +96,7 @@ class ClubDetailScreen extends StatelessWidget {
 
                 style: CampusTheme.primaryButton,
 
-                icon: const Icon(
-                  Icons.refresh_rounded,
-                ),
+                icon: const Icon(Icons.refresh_rounded),
 
                 label: const Text('Reintentar'),
               ),
@@ -136,9 +119,7 @@ class ClubDetailScreen extends StatelessWidget {
 
       onRefresh: provider.refresh,
 
-      child: _ClubDetail(
-        club: club,
-      ),
+      child: CampusEntrance(child: _ClubDetail(club: club)),
     );
   }
 }
@@ -148,9 +129,7 @@ class ClubDetailScreen extends StatelessWidget {
 // ============================================================
 
 class _DetailTopBar extends StatelessWidget {
-  const _DetailTopBar({
-    this.code,
-  });
+  const _DetailTopBar({this.code});
 
   final String? code;
 
@@ -163,9 +142,7 @@ class _DetailTopBar extends StatelessWidget {
         bottom: false,
 
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            12, 8, 24, 12,
-          ),
+          padding: const EdgeInsets.fromLTRB(12, 8, 24, 12),
 
           child: Row(
             children: [
@@ -206,8 +183,7 @@ class _DetailTopBar extends StatelessWidget {
 
                   decoration: BoxDecoration(
                     border: Border.all(
-                      color: CampusTheme.cream
-                          .withValues(alpha: 0.35),
+                      color: CampusTheme.cream.withValues(alpha: 0.35),
                     ),
 
                     borderRadius: BorderRadius.circular(8),
@@ -237,9 +213,7 @@ class _DetailTopBar extends StatelessWidget {
 // ============================================================
 
 class _ClubDetail extends StatelessWidget {
-  const _ClubDetail({
-    required this.club,
-  });
+  const _ClubDetail({required this.club});
 
   final ClubModel club;
 
@@ -264,17 +238,14 @@ class _ClubDetail extends StatelessWidget {
   }
 
   bool get _hasManager {
-    return club.manager != null &&
-        club.manager!.trim().isNotEmpty;
+    return club.manager != null && club.manager!.trim().isNotEmpty;
   }
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 750,
-        ),
+        constraints: const BoxConstraints(maxWidth: 750),
 
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -294,20 +265,41 @@ class _ClubDetail extends StatelessWidget {
                   right: 0,
                   height: 32,
 
-                  child: ColoredBox(
-                    color: CampusTheme.ink,
-                  ),
+                  child: ColoredBox(color: CampusTheme.ink),
                 ),
 
-                _buildInformation(),
+                Column(
+                  children: [
+                    if (context.watch<AuthProvider>().profile?.isStudent ==
+                        true)
+                      ColoredBox(
+                        color: CampusTheme.paper,
+                        child: ClubApplicationPanel(
+                          key: ValueKey(
+                            '${context.read<AuthProvider>().uid}:${club.id}',
+                          ),
+                          club: club,
+                        ),
+                      ),
+                    _buildInformation(),
+                  ],
+                ),
               ],
             ),
-            Padding(padding: const EdgeInsets.fromLTRB(24, 8, 24, 8), child: OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExtrasScreen(clubId: club.id, clubName: club.name))), icon: const Icon(Icons.campaign_outlined), label: const Text('Anuncios y eventos'))),
-            if (context.watch<AuthProvider>().profile?.isStudent == true)
-              ClubApplicationPanel(
-                key: ValueKey('${context.read<AuthProvider>().uid}:${club.id}'),
-                club: club,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+              child: ManagementActionCard(
+                icon: Icons.campaign_outlined,
+                title: 'Anuncios y eventos',
+                subtitle: 'Consulta las próximas actividades del club.',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        ExtrasScreen(clubId: club.id, clubName: club.name),
+                  ),
+                ),
               ),
+            ),
           ],
         ),
       ),
@@ -325,9 +317,7 @@ class _ClubDetail extends StatelessWidget {
 
       color: CampusTheme.ink,
 
-      padding: const EdgeInsets.fromLTRB(
-        24, 8, 24, 28,
-      ),
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,16 +326,12 @@ class _ClubDetail extends StatelessWidget {
           // Portada gráfica según el club.
           Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: 500,
-              ),
+              constraints: const BoxConstraints(maxWidth: 500),
 
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(14),
 
-                child: ClubCover(
-                  club: club,
-                ),
+                child: ClubCover(club: club),
               ),
             ),
           ),
@@ -361,9 +347,7 @@ class _ClubDetail extends StatelessWidget {
                 width: 8,
                 height: 8,
 
-                margin: const EdgeInsets.only(
-                  top: 4,
-                ),
+                margin: const EdgeInsets.only(top: 4),
 
                 decoration: const BoxDecoration(
                   color: CampusTheme.cream,
@@ -410,8 +394,7 @@ class _ClubDetail extends StatelessWidget {
             'COMUNIDAD UNIVERSITARIA / ESCOM',
 
             style: TextStyle(
-              color: CampusTheme.cream
-                  .withValues(alpha: 0.75),
+              color: CampusTheme.cream.withValues(alpha: 0.75),
 
               fontSize: 9,
               fontWeight: FontWeight.w600,
@@ -431,16 +414,12 @@ class _ClubDetail extends StatelessWidget {
     return Container(
       width: double.infinity,
 
-      padding: const EdgeInsets.fromLTRB(
-        24, 27, 24, 30,
-      ),
+      padding: const EdgeInsets.fromLTRB(24, 27, 24, 30),
 
       decoration: const BoxDecoration(
         color: CampusTheme.paper,
 
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(30),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
 
       child: Column(
@@ -457,10 +436,7 @@ class _ClubDetail extends StatelessWidget {
 
           const SizedBox(height: 26),
 
-          const Divider(
-            height: 1,
-            color: CampusTheme.divider,
-          ),
+          const Divider(height: 1, color: CampusTheme.divider),
 
           const SizedBox(height: 26),
 
@@ -529,11 +505,7 @@ class _ClubDetail extends StatelessWidget {
 
         const SizedBox(height: 12),
 
-        const Text(
-          'Sobre el club.',
-
-          style: CampusTheme.sectionTitle,
-        ),
+        const Text('Sobre el club.', style: CampusTheme.sectionTitle),
 
         const SizedBox(height: 15),
 
@@ -560,19 +532,11 @@ class _ClubDetail extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
 
       children: [
-        const Text(
-          '02 / QUIÉN ESTÁ DETRÁS',
-
-          style: CampusTheme.editorialLabel,
-        ),
+        const Text('02 / QUIÉN ESTÁ DETRÁS', style: CampusTheme.editorialLabel),
 
         const SizedBox(height: 12),
 
-        const Text(
-          'Responsable del club.',
-
-          style: CampusTheme.sectionTitle,
-        ),
+        const Text('Responsable del club.', style: CampusTheme.sectionTitle),
 
         const SizedBox(height: 18),
 
@@ -586,9 +550,7 @@ class _ClubDetail extends StatelessWidget {
 
             borderRadius: BorderRadius.circular(14),
 
-            border: Border.all(
-              color: CampusTheme.divider,
-            ),
+            border: Border.all(color: CampusTheme.divider),
           ),
 
           child: Row(
@@ -615,7 +577,6 @@ class _ClubDetail extends StatelessWidget {
                           fontWeight: FontWeight.w800,
                         ),
                       )
-
                     : const Icon(
                         Icons.person_outline_rounded,
                         color: CampusTheme.blue,
@@ -627,8 +588,7 @@ class _ClubDetail extends StatelessWidget {
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
                   children: [
                     SelectableText(
@@ -660,9 +620,7 @@ class _ClubDetail extends StatelessWidget {
   }
 
   String _managerInitials() {
-    final parts = _managerName
-        .trim()
-        .split(RegExp(r'\s+'));
+    final parts = _managerName.trim().split(RegExp(r'\s+'));
 
     return parts
         .where((part) => part.isNotEmpty)
@@ -679,10 +637,7 @@ class _ClubDetail extends StatelessWidget {
   Widget _buildFooter() {
     return const Column(
       children: [
-        Divider(
-          height: 1,
-          color: CampusTheme.divider,
-        ),
+        Divider(height: 1, color: CampusTheme.divider),
 
         SizedBox(height: 20),
 
@@ -733,9 +688,7 @@ class _ClubStatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      constraints: const BoxConstraints(
-        minHeight: 140,
-      ),
+      constraints: const BoxConstraints(minHeight: 140),
 
       padding: const EdgeInsets.all(16),
 
@@ -744,20 +697,14 @@ class _ClubStatCard extends StatelessWidget {
 
         borderRadius: BorderRadius.circular(14),
 
-        border: Border.all(
-          color: CampusTheme.border,
-        ),
+        border: Border.all(color: CampusTheme.border),
       ),
 
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          Icon(
-            icon,
-            color: CampusTheme.blue,
-            size: 27,
-          ),
+          Icon(icon, color: CampusTheme.blue, size: 27),
 
           const SizedBox(height: 13),
 
@@ -781,11 +728,7 @@ class _ClubStatCard extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          Text(
-            label,
-
-            style: CampusTheme.caption,
-          ),
+          Text(label, style: CampusTheme.caption),
         ],
       ),
     );
@@ -855,13 +798,9 @@ class _ClubNotFound extends StatelessWidget {
 
               style: CampusTheme.primaryButton,
 
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-              ),
+              icon: const Icon(Icons.arrow_back_rounded),
 
-              label: const Text(
-                'Volver al catálogo',
-              ),
+              label: const Text('Volver al catálogo'),
             ),
           ],
         ),

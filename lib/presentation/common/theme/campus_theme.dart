@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 /// Identidad visual de ClubHub — Campus Edition.
@@ -11,13 +10,13 @@ abstract final class CampusTheme {
   // ==========================================================
 
   static const Color blue = Color(0xFF193CC6);
-  static const Color cream = Color(0xFFFFF1CF);
-  static const Color paper = Color(0xFFFFFDF6);
+  static const Color cream = Color(0xFFFFFFFF);
+  static const Color paper = Color(0xFFF5F7FC);
   static const Color ink = Color(0xFF17213B);
   static const Color muted = Color(0xFF62636C);
 
   static const Color border = Color(0xFFCCCBC2);
-  static const Color divider = Color(0xFFDDDCD4);
+  static const Color divider = Color(0xFFDCE3ED);
 
   static const Color softBackground = Color(0xFFEFEEE7);
   static const Color inactive = Color(0xFFD5D5CD);
@@ -100,17 +99,11 @@ abstract final class CampusTheme {
       elevation: 0,
       shadowColor: Colors.transparent,
       minimumSize: const Size(0, 54),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 15,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(buttonRadius),
       ),
-      textStyle: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w700,
-      ),
+      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
     );
   }
 
@@ -130,29 +123,18 @@ abstract final class CampusTheme {
 
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(
-        color: muted,
-        fontSize: 14,
-      ),
-      prefixIcon: icon == null
-          ? null
-          : Icon(icon, color: blue, size: 22),
+      hintStyle: const TextStyle(color: muted, fontSize: 14),
+      prefixIcon: icon == null ? null : Icon(icon, color: blue, size: 22),
       suffixIcon: suffix,
       filled: true,
       fillColor: paper,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 17,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       border: normalBorder,
       enabledBorder: normalBorder,
       disabledBorder: normalBorder,
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(inputRadius),
-        borderSide: const BorderSide(
-          color: blue,
-          width: 1.6,
-        ),
+        borderSide: const BorderSide(color: blue, width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(inputRadius),
@@ -160,10 +142,7 @@ abstract final class CampusTheme {
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(inputRadius),
-        borderSide: const BorderSide(
-          color: error,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: error, width: 1.5),
       ),
     );
   }

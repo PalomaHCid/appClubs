@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -41,8 +40,7 @@ class MyClubsProvider extends ChangeNotifier {
   // GETTERS
   // ==========================================================
 
-  List<MyClubModel> get clubs =>
-      List.unmodifiable(_clubs);
+  List<MyClubModel> get clubs => List.unmodifiable(_clubs);
 
   bool get isLoading => _isLoading;
 
@@ -58,17 +56,14 @@ class MyClubsProvider extends ChangeNotifier {
 
   bool get isEmpty => _clubs.isEmpty;
 
-  bool get isProcessing =>
-      _processingClubIds.isNotEmpty;
+  bool get isProcessing => _processingClubIds.isNotEmpty;
 
-  bool get canManageMembership =>
-      _isStudent && _userId != null;
+  bool get canManageMembership => _isStudent && _userId != null;
 
   int get totalActiveAnnouncements {
     return _clubs.fold<int>(
       0,
-      (total, club) =>
-          total + club.activeAnnouncements,
+      (total, club) => total + club.activeAnnouncements,
     );
   }
 
@@ -76,12 +71,8 @@ class MyClubsProvider extends ChangeNotifier {
   // CONTROL DE SESIÓN
   // ==========================================================
 
-  void updateUser(
-    String? userId, {
-    required bool isStudent,
-  }) {
-    if (_userId == userId &&
-        _isStudent == isStudent) {
+  void updateUser(String? userId, {required bool isStudent}) {
+    if (_userId == userId && _isStudent == isStudent) {
       return;
     }
 
@@ -115,8 +106,7 @@ class MyClubsProvider extends ChangeNotifier {
   }
 
   bool _isCurrentSession(int session) {
-    return !_disposed &&
-        session == _sessionVersion;
+    return !_disposed && session == _sessionVersion;
   }
 
   void _notify() {
@@ -143,28 +133,22 @@ class MyClubsProvider extends ChangeNotifier {
     _notify();
 
     try {
-      final result =
-          await _repository.fetchMyClubs();
+      final result = await _repository.fetchMyClubs();
 
-      if (!_isCurrentSession(session) ||
-          request != _requestVersion) {
+      if (!_isCurrentSession(session) || request != _requestVersion) {
         return;
       }
 
       _clubs = result;
       _hasLoaded = true;
-
     } catch (e) {
-      if (!_isCurrentSession(session) ||
-          request != _requestVersion) {
+      if (!_isCurrentSession(session) || request != _requestVersion) {
         return;
       }
 
       _error = ApiException.from(e);
-
     } finally {
-      if (_isCurrentSession(session) &&
-          request == _requestVersion) {
+      if (_isCurrentSession(session) && request == _requestVersion) {
         _isLoading = false;
 
         _notify();
@@ -185,9 +169,7 @@ class MyClubsProvider extends ChangeNotifier {
   // ==========================================================
 
   bool isEnrolled(String clubId) {
-    return _clubs.any(
-      (club) => club.id == clubId,
-    );
+    return _clubs.any((club) => club.id == clubId);
   }
 
   bool isProcessingClub(String clubId) {
@@ -216,15 +198,9 @@ class MyClubsProvider extends ChangeNotifier {
   // PROCESAR OPERACIÓN
   // ==========================================================
 
-  Future<ApiException?> _changeMembership(
-    String clubId,
-  ) async {
-    if (!canManageMembership ||
-        _disposed ||
-        isProcessing) {
-      throw StateError(
-        'La operación no está disponible.',
-      );
+  Future<ApiException?> _changeMembership(String clubId) async {
+    if (!canManageMembership || _disposed || isProcessing) {
+      throw StateError('La operación no está disponible.');
     }
 
     final session = _sessionVersion;
@@ -245,7 +221,6 @@ class MyClubsProvider extends ChangeNotifier {
       await fetchMyClubs();
 
       return null;
-
     } catch (e) {
       final error = ApiException.from(e);
 
@@ -256,7 +231,6 @@ class MyClubsProvider extends ChangeNotifier {
       }
 
       return error;
-
     } finally {
       if (_isCurrentSession(session)) {
         _processingClubIds.remove(clubId);

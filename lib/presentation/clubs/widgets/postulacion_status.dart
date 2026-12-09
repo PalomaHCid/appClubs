@@ -1,13 +1,10 @@
-
 import 'package:flutter/material.dart';
+
 import '../../../data/models/postulacion_model.dart';
 import '../../common/theme/campus_theme.dart';
 
 class PostulacionStatus extends StatelessWidget {
-  const PostulacionStatus({
-    super.key,
-    required this.application,
-  });
+  const PostulacionStatus({super.key, required this.application});
 
   final PostulacionModel application;
 
@@ -32,10 +29,7 @@ class PostulacionStatus extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 7,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.10),
           borderRadius: BorderRadius.circular(20),
@@ -48,10 +42,7 @@ class PostulacionStatus extends StatelessWidget {
             Flexible(
               child: Text(
                 application.label,
-                style: TextStyle(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(color: color, fontWeight: FontWeight.w700),
               ),
             ),
           ],

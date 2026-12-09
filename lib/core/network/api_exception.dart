@@ -63,25 +63,27 @@ class ApiException implements Exception {
   }
 
   const ApiException.network()
-      : this(
-          type: ApiErrorType.network,
-          message: 'No se pudo conectar con el servidor. '
-              'Revisa tu conexión e intenta de nuevo.',
-        );
+    : this(
+        type: ApiErrorType.network,
+        message:
+            'No se pudo conectar con el servidor. '
+            'Revisa tu conexión e intenta de nuevo.',
+      );
 
   const ApiException.timeout()
-      : this(
-          type: ApiErrorType.timeout,
-          message: 'El servidor tardó demasiado en responder. '
-              'Intenta de nuevo.',
-        );
+    : this(
+        type: ApiErrorType.timeout,
+        message:
+            'El servidor tardó demasiado en responder. '
+            'Intenta de nuevo.',
+      );
 
   const ApiException.invalidResponse([int? statusCode])
-      : this(
-          type: ApiErrorType.invalidResponse,
-          statusCode: statusCode,
-          message: 'El servidor envió una respuesta inesperada.',
-        );
+    : this(
+        type: ApiErrorType.invalidResponse,
+        statusCode: statusCode,
+        message: 'El servidor envió una respuesta inesperada.',
+      );
 
   /// Convierte cualquier error en [ApiException] para que la UI siempre
   /// tenga un mensaje que mostrar.
@@ -129,6 +131,5 @@ class ApiException implements Exception {
   }
 
   @override
-  String toString() =>
-      'ApiException(${statusCode ?? type.name}): $fullMessage';
+  String toString() => 'ApiException(${statusCode ?? type.name}): $fullMessage';
 }

@@ -26,7 +26,8 @@ class RegisterData {
       return trimmed == null || trimmed.isEmpty ? null : trimmed;
     }
 
-    final date = '${birthDate.year.toString().padLeft(4, '0')}-'
+    final date =
+        '${birthDate.year.toString().padLeft(4, '0')}-'
         '${birthDate.month.toString().padLeft(2, '0')}-'
         '${birthDate.day.toString().padLeft(2, '0')}';
 

@@ -1,4 +1,3 @@
-
 import 'club_model.dart';
 
 /// Representa un club al que pertenece
@@ -28,20 +27,15 @@ class MyClubModel {
   // CONVERSIÓN DE LA RESPUESTA DE LA API
   // ==========================================================
 
-  factory MyClubModel.fromApi(
-    Map<String, dynamic> json,
-  ) {
+  factory MyClubModel.fromApi(Map<String, dynamic> json) {
     final rawDate = json['fechaInscripcion'];
 
     return MyClubModel(
       club: ClubModel.fromApi(json),
 
-      enrollmentDate: rawDate is String
-          ? DateTime.tryParse(rawDate)
-          : null,
+      enrollmentDate: rawDate is String ? DateTime.tryParse(rawDate) : null,
 
-      activeAnnouncements:
-          (json['anunciosVigentes'] as num?)?.toInt() ?? 0,
+      activeAnnouncements: (json['anunciosVigentes'] as num?)?.toInt() ?? 0,
 
       enrolledBy: json['agregadoPor'] as String? ?? '',
     );

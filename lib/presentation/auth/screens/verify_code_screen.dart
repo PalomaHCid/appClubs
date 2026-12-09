@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -19,27 +18,22 @@ import '../password_reset_args.dart';
 // ============================================================
 
 class VerifyCodeScreen extends StatefulWidget {
-  const VerifyCodeScreen({
-    super.key,
-    required this.email,
-  });
+  const VerifyCodeScreen({super.key, required this.email});
 
   final String email;
 
   @override
-  State<VerifyCodeScreen> createState() =>
-      _VerifyCodeScreenState();
+  State<VerifyCodeScreen> createState() => _VerifyCodeScreenState();
 }
 
-class _VerifyCodeScreenState
-    extends State<VerifyCodeScreen> {
+class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   // ==========================================================
   // IDENTIDAD VISUAL
   // ==========================================================
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
-  static const Color _paper = Color(0xFFFFFDF6);
+  static const Color _cream = Color(0xFFFFFFFF);
+  static const Color _paper = Color(0xFFF5F7FC);
   static const Color _ink = Color(0xFF17213B);
   static const Color _muted = Color(0xFF62636C);
   static const Color _border = Color(0xFFCCCBC2);
@@ -125,12 +119,10 @@ class _VerifyCodeScreenState
     });
 
     try {
-      final error = await context
-          .read<AuthProvider>()
-          .verifyResetCode(
-            email: widget.email,
-            code: code,
-          );
+      final error = await context.read<AuthProvider>().verifyResetCode(
+        email: widget.email,
+        code: code,
+      );
 
       if (!mounted) return;
 
@@ -148,10 +140,7 @@ class _VerifyCodeScreenState
       context.pushReplacement(
         AppRoutes.recoveryNewPassword,
 
-        extra: PasswordResetArgs(
-          email: widget.email,
-          code: code,
-        ),
+        extra: PasswordResetArgs(email: widget.email, code: code),
       );
     } on ApiException catch (error) {
       if (mounted) {
@@ -195,11 +184,9 @@ class _VerifyCodeScreenState
     });
 
     try {
-      final error = await context
-          .read<AuthProvider>()
-          .requestPasswordReset(
-            widget.email,
-          );
+      final error = await context.read<AuthProvider>().requestPasswordReset(
+        widget.email,
+      );
 
       if (!mounted) return;
 
@@ -215,10 +202,7 @@ class _VerifyCodeScreenState
           SnackBar(
             content: const Row(
               children: [
-                Icon(
-                  Icons.mark_email_read_outlined,
-                  color: Colors.white,
-                ),
+                Icon(Icons.mark_email_read_outlined, color: Colors.white),
 
                 SizedBox(width: 12),
 
@@ -283,21 +267,13 @@ class _VerifyCodeScreenState
           fit: StackFit.expand,
 
           children: [
-            const CustomPaint(
-              painter: _VerifyEditorialPainter(),
-            ),
+            const CustomPaint(painter: _VerifyEditorialPainter()),
 
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                23,
-                7,
-                23,
-                20,
-              ),
+              padding: const EdgeInsets.fromLTRB(23, 7, 23, 20),
 
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
                   // Navegación y logotipo.
@@ -306,16 +282,12 @@ class _VerifyCodeScreenState
                       IconButton(
                         tooltip: 'Regresar',
 
-                        onPressed:
-                            _isBusy ? null : _goBack,
+                        onPressed: _isBusy ? null : _goBack,
 
                         padding: EdgeInsets.zero,
                         color: _cream,
 
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 23,
-                        ),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 23),
                       ),
 
                       const SizedBox(width: 5),
@@ -346,8 +318,7 @@ class _VerifyCodeScreenState
                         child: const FittedBox(
                           fit: BoxFit.scaleDown,
 
-                          alignment:
-                              Alignment.centerLeft,
+                          alignment: Alignment.centerLeft,
 
                           child: Text(
                             'Un\npaso\nmás.',
@@ -415,10 +386,7 @@ class _VerifyCodeScreenState
 
                 textAlign: TextAlign.right,
 
-                style: TextStyle(
-                  color: _muted,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: _muted, fontSize: 13),
               ),
             ),
           ],
@@ -430,20 +398,15 @@ class _VerifyCodeScreenState
           children: List.generate(3, (index) {
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(
-                  right: index == 2 ? 0 : 6,
-                ),
+                padding: EdgeInsets.only(right: index == 2 ? 0 : 6),
 
                 child: Container(
                   height: 5,
 
                   decoration: BoxDecoration(
-                    color: index <= 1
-                        ? _blue
-                        : const Color(0xFFD5D5CD),
+                    color: index <= 1 ? _blue : const Color(0xFFD5D5CD),
 
-                    borderRadius:
-                        BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
@@ -470,27 +433,19 @@ class _VerifyCodeScreenState
 
       child: Row(
         children: [
-          const Icon(
-            Icons.mail_outline_rounded,
-            color: _blue,
-            size: 25,
-          ),
+          const Icon(Icons.mail_outline_rounded, color: _blue, size: 25),
 
           const SizedBox(width: 13),
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 const Text(
                   'Correo personal',
 
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: _muted, fontSize: 11),
                 ),
 
                 const SizedBox(height: 5),
@@ -544,8 +499,7 @@ class _VerifyCodeScreenState
         final code = _codeController.text;
 
         return Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
 
           children: [
             const Text(
@@ -570,94 +524,71 @@ class _VerifyCodeScreenState
                   // Representación gráfica de los dígitos.
                   ExcludeSemantics(
                     child: Row(
-                      children: List.generate(
-                        6,
-                        (index) {
-                          final hasDigit =
-                              index < code.length;
+                      children: List.generate(6, (index) {
+                        final hasDigit = index < code.length;
 
-                          final digit = hasDigit
-                              ? code[index]
-                              : '';
+                        final digit = hasDigit ? code[index] : '';
 
-                          final active =
-                              _codeFocusNode.hasFocus &&
-                              index ==
-                                  _codeController
-                                      .selection
-                                      .extentOffset
-                                      .clamp(0, 5);
+                        final active =
+                            _codeFocusNode.hasFocus &&
+                            index ==
+                                _codeController.selection.extentOffset.clamp(
+                                  0,
+                                  5,
+                                );
 
-                          final hasError =
-                              field.hasError;
+                        final hasError = field.hasError;
 
-                          return Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                right:
-                                    index == 5 ? 0 : 7,
+                        return Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(right: index == 5 ? 0 : 7),
+
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+
+                              alignment: Alignment.center,
+
+                              decoration: BoxDecoration(
+                                color: hasDigit
+                                    ? const Color(0xFFEEEFDF)
+                                    : _paper,
+
+                                borderRadius: BorderRadius.circular(11),
+
+                                border: Border.all(
+                                  color: hasError
+                                      ? _errorColor
+                                      : active || hasDigit
+                                      ? _blue
+                                      : _border,
+
+                                  width: active ? 2 : 1,
+                                ),
                               ),
 
-                              child: AnimatedContainer(
-                                duration: const Duration(
-                                  milliseconds: 150,
-                                ),
+                              child: Text(
+                                hasDigit ? digit : '–',
 
-                                alignment: Alignment.center,
+                                style: TextStyle(
+                                  fontSize: 25,
 
-                                decoration: BoxDecoration(
+                                  fontWeight: FontWeight.w800,
+
                                   color: hasDigit
-                                      ? const Color(
-                                          0xFFEEEFDF,
-                                        )
-                                      : _paper,
-
-                                  borderRadius:
-                                      BorderRadius.circular(
-                                    11,
-                                  ),
-
-                                  border: Border.all(
-                                    color: hasError
-                                        ? _errorColor
-                                        : active || hasDigit
-                                            ? _blue
-                                            : _border,
-
-                                    width: active ? 2 : 1,
-                                  ),
-                                ),
-
-                                child: Text(
-                                  hasDigit
-                                      ? digit
-                                      : '–',
-
-                                  style: TextStyle(
-                                    fontSize: 25,
-
-                                    fontWeight:
-                                        FontWeight.w800,
-
-                                    color: hasDigit
-                                        ? _ink
-                                        : const Color(
-                                            0xFFB8B8B0,
-                                          ),
-                                  ),
+                                      ? _ink
+                                      : const Color(0xFFB8B8B0),
                                 ),
                               ),
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                        );
+                      }),
                     ),
                   ),
 
                   // Campo de texto real.
                   // Permanece disponible para el teclado,
                   // selección y pegado del código.
-
                   Positioned.fill(
                     child: Semantics(
                       label: 'Código de seis dígitos',
@@ -669,24 +600,17 @@ class _VerifyCodeScreenState
 
                         enabled: !_isBusy,
 
-                        keyboardType:
-                            TextInputType.number,
+                        keyboardType: TextInputType.number,
 
-                        textInputAction:
-                            TextInputAction.done,
+                        textInputAction: TextInputAction.done,
 
-                        autofillHints: const [
-                          AutofillHints.oneTimeCode,
-                        ],
+                        autofillHints: const [AutofillHints.oneTimeCode],
 
                         maxLength: 6,
 
                         inputFormatters: [
-                          FilteringTextInputFormatter
-                              .digitsOnly,
-                          LengthLimitingTextInputFormatter(
-                            6,
-                          ),
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(6),
                         ],
 
                         textAlign: TextAlign.center,
@@ -700,25 +624,20 @@ class _VerifyCodeScreenState
                           fontSize: 24,
                         ),
 
-                        decoration:
-                            const InputDecoration(
+                        decoration: const InputDecoration(
                           counterText: '',
 
                           border: InputBorder.none,
 
-                          enabledBorder:
-                              InputBorder.none,
+                          enabledBorder: InputBorder.none,
 
-                          focusedBorder:
-                              InputBorder.none,
+                          focusedBorder: InputBorder.none,
 
-                          disabledBorder:
-                              InputBorder.none,
+                          disabledBorder: InputBorder.none,
 
                           filled: false,
 
-                          contentPadding:
-                              EdgeInsets.zero,
+                          contentPadding: EdgeInsets.zero,
                         ),
 
                         onChanged: (value) {
@@ -742,10 +661,7 @@ class _VerifyCodeScreenState
               Text(
                 field.errorText!,
 
-                style: const TextStyle(
-                  color: _errorColor,
-                  fontSize: 12,
-                ),
+                style: const TextStyle(color: _errorColor, fontSize: 12),
               ),
             ],
 
@@ -753,11 +669,7 @@ class _VerifyCodeScreenState
 
             const Row(
               children: [
-                Icon(
-                  Icons.schedule_rounded,
-                  color: _muted,
-                  size: 17,
-                ),
+                Icon(Icons.schedule_rounded, color: _muted, size: 17),
 
                 SizedBox(width: 8),
 
@@ -765,10 +677,7 @@ class _VerifyCodeScreenState
                   child: Text(
                     'El código vence en 15 minutos.',
 
-                    style: TextStyle(
-                      color: _muted,
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: _muted, fontSize: 12),
                   ),
                 ),
               ],
@@ -795,17 +704,14 @@ class _VerifyCodeScreenState
           backgroundColor: _blue,
           foregroundColor: _cream,
 
-          disabledBackgroundColor:
-              _blue.withValues(alpha: 0.55),
+          disabledBackgroundColor: _blue.withValues(alpha: 0.55),
 
           disabledForegroundColor: _cream,
 
           elevation: 0,
           shadowColor: Colors.transparent,
 
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
 
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(11),
@@ -822,7 +728,6 @@ class _VerifyCodeScreenState
                   strokeWidth: 2.5,
                 ),
               )
-
             : const Row(
                 children: [
                   Expanded(
@@ -836,10 +741,7 @@ class _VerifyCodeScreenState
                     ),
                   ),
 
-                  Icon(
-                    Icons.north_east_rounded,
-                    size: 23,
-                  ),
+                  Icon(Icons.north_east_rounded, size: 23),
                 ],
               ),
       ),
@@ -856,18 +758,13 @@ class _VerifyCodeScreenState
         const Text(
           '¿No recibiste el mensaje?',
 
-          style: TextStyle(
-            color: _muted,
-            fontSize: 13,
-          ),
+          style: TextStyle(color: _muted, fontSize: 13),
         ),
 
         TextButton(
           onPressed: _isBusy ? null : _resend,
 
-          style: TextButton.styleFrom(
-            foregroundColor: _blue,
-          ),
+          style: TextButton.styleFrom(foregroundColor: _blue),
 
           child: _isResending
               ? const Row(
@@ -886,16 +783,9 @@ class _VerifyCodeScreenState
 
                     SizedBox(width: 10),
 
-                    Text(
-                      'Enviando código...',
-
-                      style: TextStyle(
-                        fontSize: 13,
-                      ),
-                    ),
+                    Text('Enviando código...', style: TextStyle(fontSize: 13)),
                   ],
                 )
-
               : const Text(
                   'Reenviar código',
 
@@ -903,8 +793,7 @@ class _VerifyCodeScreenState
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
 
-                    decoration:
-                        TextDecoration.underline,
+                    decoration: TextDecoration.underline,
 
                     decorationColor: _blue,
                   ),
@@ -922,30 +811,21 @@ class _VerifyCodeScreenState
     return Container(
       width: double.infinity,
 
-      padding: const EdgeInsets.fromLTRB(
-        25,
-        27,
-        25,
-        24,
-      ),
+      padding: const EdgeInsets.fromLTRB(25, 27, 25, 24),
 
       decoration: const BoxDecoration(
         color: _paper,
 
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(30),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
 
       child: Form(
         key: _formKey,
 
-        autovalidateMode:
-            AutovalidateMode.onUserInteraction,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
 
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
 
           children: [
             _buildProgress(),
@@ -970,11 +850,7 @@ class _VerifyCodeScreenState
               'Ingresa el código de 6 dígitos para '
               'continuar con la recuperación de tu cuenta.',
 
-              style: TextStyle(
-                color: _muted,
-                fontSize: 14,
-                height: 1.5,
-              ),
+              style: TextStyle(color: _muted, fontSize: 14, height: 1.5),
             ),
 
             const SizedBox(height: 23),
@@ -1004,18 +880,13 @@ class _VerifyCodeScreenState
 
             const SizedBox(height: 12),
 
-            const Divider(
-              height: 1,
-              thickness: 1,
-              color: Color(0xFFDDDCD4),
-            ),
+            const Divider(height: 1, thickness: 1, color: Color(0xFFDCE3ED)),
 
             const SizedBox(height: 19),
 
             // Pie editorial.
             const Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
               children: [
                 Flexible(
@@ -1033,11 +904,7 @@ class _VerifyCodeScreenState
 
                 SizedBox(width: 10),
 
-                Icon(
-                  Icons.auto_awesome_outlined,
-                  color: _blue,
-                  size: 20,
-                ),
+                Icon(Icons.auto_awesome_outlined, color: _blue, size: 20),
               ],
             ),
           ],
@@ -1056,16 +923,13 @@ class _VerifyCodeScreenState
       value: const SystemUiOverlayStyle(
         statusBarColor: _blue,
 
-        statusBarIconBrightness:
-            Brightness.light,
+        statusBarIconBrightness: Brightness.light,
 
-        statusBarBrightness:
-            Brightness.dark,
+        statusBarBrightness: Brightness.dark,
 
         systemNavigationBarColor: _paper,
 
-        systemNavigationBarIconBrightness:
-            Brightness.dark,
+        systemNavigationBarIconBrightness: Brightness.dark,
 
         systemNavigationBarDividerColor: _paper,
 
@@ -1083,13 +947,11 @@ class _VerifyCodeScreenState
 
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final topInset =
-                  MediaQuery.of(context).padding.top;
+              final topInset = MediaQuery.of(context).padding.top;
 
               return SingleChildScrollView(
                 keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior
-                        .onDrag,
+                    ScrollViewKeyboardDismissBehavior.onDrag,
 
                 child: Center(
                   child: ConstrainedBox(
@@ -1103,8 +965,7 @@ class _VerifyCodeScreenState
                       color: _paper,
 
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
 
                         children: [
                           // Encabezado azul.
@@ -1113,9 +974,7 @@ class _VerifyCodeScreenState
 
                             child: Column(
                               children: [
-                                SizedBox(
-                                  height: topInset,
-                                ),
+                                SizedBox(height: topInset),
 
                                 _buildHeader(),
                               ],
@@ -1131,9 +990,7 @@ class _VerifyCodeScreenState
                                 right: 0,
                                 height: 32,
 
-                                child: ColoredBox(
-                                  color: _blue,
-                                ),
+                                child: ColoredBox(color: _blue),
                               ),
 
                               _buildForm(),
@@ -1163,17 +1020,14 @@ class _VerifyEditorialPainter extends CustomPainter {
   const _VerifyEditorialPainter();
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
+  static const Color _cream = Color(0xFFFFFFFF);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = _blue,
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = _blue);
 
     canvas.save();
 
@@ -1192,10 +1046,7 @@ class _VerifyEditorialPainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    final scale = math.min(
-      w / 390,
-      h / 255,
-    ).clamp(0.55, 1.10).toDouble();
+    final scale = math.min(w / 390, h / 255).clamp(0.55, 1.10).toDouble();
 
     // ========================================================
     // SOBRE DECORATIVO
@@ -1203,10 +1054,7 @@ class _VerifyEditorialPainter extends CustomPainter {
 
     canvas.save();
 
-    canvas.translate(
-      w * 0.80,
-      h * 0.46,
-    );
+    canvas.translate(w * 0.80, h * 0.46);
 
     canvas.scale(scale);
 
@@ -1222,10 +1070,7 @@ class _VerifyEditorialPainter extends CustomPainter {
 
     canvas.save();
 
-    canvas.translate(
-      w * 0.83,
-      h * 0.81,
-    );
+    canvas.translate(w * 0.83, h * 0.81);
 
     canvas.scale(scale);
 
@@ -1237,48 +1082,15 @@ class _VerifyEditorialPainter extends CustomPainter {
     // ESTRELLA EDITORIAL
     // ========================================================
 
-    _drawStar(
-      canvas,
-
-      Offset(
-        w * 0.87,
-        h * 0.13,
-      ),
-
-      18 * scale,
-
-      stroke,
-    );
+    _drawStar(canvas, Offset(w * 0.87, h * 0.13), 18 * scale, stroke);
 
     // ========================================================
     // CRUCES DECORATIVAS
     // ========================================================
 
-    _drawPlus(
-      canvas,
+    _drawPlus(canvas, Offset(w * 0.68, h * 0.27), 5 * scale, stroke);
 
-      Offset(
-        w * 0.68,
-        h * 0.27,
-      ),
-
-      5 * scale,
-
-      stroke,
-    );
-
-    _drawPlus(
-      canvas,
-
-      Offset(
-        w * 0.65,
-        h * 0.83,
-      ),
-
-      5 * scale,
-
-      stroke,
-    );
+    _drawPlus(canvas, Offset(w * 0.65, h * 0.83), 5 * scale, stroke);
 
     // ========================================================
     // PUNTOS DECORATIVOS
@@ -1292,11 +1104,7 @@ class _VerifyEditorialPainter extends CustomPainter {
     ];
 
     for (final dot in dots) {
-      canvas.drawCircle(
-        dot,
-        2.6 * scale,
-        fill,
-      );
+      canvas.drawCircle(dot, 2.6 * scale, fill);
     }
 
     // ========================================================
@@ -1310,30 +1118,16 @@ class _VerifyEditorialPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final connection = Path()
-      ..moveTo(
-        w * 0.85,
-        h * 0.24,
-      )
-      ..quadraticBezierTo(
-        w * 0.98,
-        h * 0.27,
-        w * 0.96,
-        h * 0.40,
-      );
+      ..moveTo(w * 0.85, h * 0.24)
+      ..quadraticBezierTo(w * 0.98, h * 0.27, w * 0.96, h * 0.40);
 
     for (final metric in connection.computeMetrics()) {
       double distance = 0;
 
       while (distance < metric.length) {
-        final end = math.min(
-          distance + 4,
-          metric.length,
-        );
+        final end = math.min(distance + 4, metric.length);
 
-        canvas.drawPath(
-          metric.extractPath(distance, end),
-          connectionPaint,
-        );
+        canvas.drawPath(metric.extractPath(distance, end), connectionPaint);
 
         distance += 10;
       }
@@ -1346,17 +1140,9 @@ class _VerifyEditorialPainter extends CustomPainter {
   // DIBUJO DEL SOBRE
   // ==========================================================
 
-  void _drawEnvelope(
-    Canvas canvas,
-    Paint paint,
-  ) {
+  void _drawEnvelope(Canvas canvas, Paint paint) {
     final envelope = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(
-        -42,
-        -28,
-        84,
-        56,
-      ),
+      const Rect.fromLTWH(-42, -28, 84, 56),
 
       const Radius.circular(6),
     );
@@ -1370,32 +1156,17 @@ class _VerifyEditorialPainter extends CustomPainter {
 
     canvas.drawPath(flap, paint);
 
-    canvas.drawLine(
-      const Offset(-40, 25),
-      const Offset(-12, -3),
-      paint,
-    );
+    canvas.drawLine(const Offset(-40, 25), const Offset(-12, -3), paint);
 
-    canvas.drawLine(
-      const Offset(40, 25),
-      const Offset(12, -3),
-      paint,
-    );
+    canvas.drawLine(const Offset(40, 25), const Offset(12, -3), paint);
   }
 
   // ==========================================================
   // DIBUJO DE VERIFICACIÓN
   // ==========================================================
 
-  void _drawCheck(
-    Canvas canvas,
-    Paint paint,
-  ) {
-    canvas.drawCircle(
-      Offset.zero,
-      22,
-      paint,
-    );
+  void _drawCheck(Canvas canvas, Paint paint) {
+    canvas.drawCircle(Offset.zero, 22, paint);
 
     final check = Path()
       ..moveTo(-10, 0)
@@ -1409,12 +1180,7 @@ class _VerifyEditorialPainter extends CustomPainter {
   // ESTRELLA EDITORIAL
   // ==========================================================
 
-  void _drawStar(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
+  void _drawStar(Canvas canvas, Offset center, double radius, Paint paint) {
     for (int i = 0; i < 8; i++) {
       final angle = i * math.pi / 4;
 
@@ -1423,11 +1189,7 @@ class _VerifyEditorialPainter extends CustomPainter {
         center.dy + math.sin(angle) * radius,
       );
 
-      canvas.drawLine(
-        center,
-        end,
-        paint,
-      );
+      canvas.drawLine(center, end, paint);
     }
   }
 
@@ -1435,12 +1197,7 @@ class _VerifyEditorialPainter extends CustomPainter {
   // CRUCES DECORATIVAS
   // ==========================================================
 
-  void _drawPlus(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
+  void _drawPlus(Canvas canvas, Offset center, double radius, Paint paint) {
     canvas.drawLine(
       center + Offset(-radius, 0),
       center + Offset(radius, 0),
@@ -1455,9 +1212,7 @@ class _VerifyEditorialPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _VerifyEditorialPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _VerifyEditorialPainter oldDelegate) {
     return false;
   }
 }

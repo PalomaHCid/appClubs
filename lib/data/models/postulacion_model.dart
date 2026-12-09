@@ -1,4 +1,3 @@
-
 class PostulacionModel {
   const PostulacionModel({
     required this.id,
@@ -27,9 +26,7 @@ class PostulacionModel {
   final List<Map<String, dynamic>> documents;
   final List<Map<String, dynamic>> history;
 
-  factory PostulacionModel.fromApi(
-    Map<String, dynamic> json,
-  ) {
+  factory PostulacionModel.fromApi(Map<String, dynamic> json) {
     final club = json['club'];
 
     return PostulacionModel(
@@ -39,31 +36,20 @@ class PostulacionModel {
           ? club['nombre'] as String? ?? 'Club'
           : 'Club',
       status: json['estado'] as String,
-      createdAt: DateTime.tryParse(
-        json['createdAt']?.toString() ?? '',
-      ),
-      submittedAt: DateTime.tryParse(
-        json['fechaEnvio']?.toString() ?? '',
-      ),
-      resolvedAt: DateTime.tryParse(
-        json['fechaResolucion']?.toString() ?? '',
-      ),
-      observation: (
-        json['observacionGeneral'] ?? json['observacion']
-      ) as String?,
+      createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
+      submittedAt: DateTime.tryParse(json['fechaEnvio']?.toString() ?? ''),
+      resolvedAt: DateTime.tryParse(json['fechaResolucion']?.toString() ?? ''),
+      observation:
+          (json['observacionGeneral'] ?? json['observacion']) as String?,
       documents: _readList(json['documentos']),
       history: _readList(json['historial']),
     );
   }
 
-  static List<Map<String, dynamic>> _readList(
-    Object? value,
-  ) {
+  static List<Map<String, dynamic>> _readList(Object? value) {
     if (value is! List) return const [];
 
-    return value
-        .whereType<Map<String, dynamic>>()
-        .toList(growable: false);
+    return value.whereType<Map<String, dynamic>>().toList(growable: false);
   }
 
   // Estados del flujo documental.
@@ -72,24 +58,19 @@ class PostulacionModel {
 
   bool get isCorrection => status == 'CORRECCION';
 
-  bool get isUnderReview =>
-      status == 'ENVIADA' || status == 'PENDIENTE';
+  bool get isUnderReview => status == 'ENVIADA' || status == 'PENDIENTE';
 
   bool get isApproved => status == 'APROBADA';
 
   bool get isRejected => status == 'RECHAZADA';
 
-  bool get isActive =>
-      isDraft || isCorrection || isUnderReview;
+  bool get isActive => isDraft || isCorrection || isUnderReview;
 
-  bool get canEditDocuments =>
-      isDraft || isCorrection;
+  bool get canEditDocuments => isDraft || isCorrection;
 
-  bool get canSubmit =>
-      isDraft || isCorrection;
+  bool get canSubmit => isDraft || isCorrection;
 
-  bool get isResolved =>
-      isApproved || isRejected;
+  bool get isResolved => isApproved || isRejected;
 
   // Obtener la última versión de cada documento.
 
@@ -97,20 +78,15 @@ class PostulacionModel {
     final latest = <String, Map<String, dynamic>>{};
 
     for (final document in documents) {
-      final key = (
-        document['requisitoId'] ?? document['id']
-      ).toString();
+      final key = (document['requisitoId'] ?? document['id']).toString();
 
       final previous = latest[key];
 
-      final version =
-          (document['version'] as num?)?.toInt() ?? 1;
+      final version = (document['version'] as num?)?.toInt() ?? 1;
 
-      final previousVersion =
-          (previous?['version'] as num?)?.toInt() ?? 0;
+      final previousVersion = (previous?['version'] as num?)?.toInt() ?? 0;
 
-      if (previous == null ||
-          version > previousVersion) {
+      if (previous == null || version > previousVersion) {
         latest[key] = document;
       }
     }
@@ -131,16 +107,12 @@ class PostulacionModel {
   String get description => switch (status) {
     'BORRADOR' =>
       'Completa los documentos requeridos para enviar tu solicitud.',
-    'ENVIADA' =>
-      'Esperando la revisión del responsable.',
-    'PENDIENTE' =>
-      'El responsable está revisando tus documentos.',
+    'ENVIADA' => 'Esperando la revisión del responsable.',
+    'PENDIENTE' => 'El responsable está revisando tus documentos.',
     'CORRECCION' =>
       'Consulta las observaciones y sustituye los documentos rechazados.',
-    'APROBADA' =>
-      'Tu solicitud fue aprobada. Consulta Mis clubes para verificar tu inscripción actual.',
-    'RECHAZADA' =>
-      'Tu solicitud no fue aceptada. Consulta las observaciones del responsable.',
+    'APROBADA' => 'Tu solicitud fue aprobada. Consulta Mis clubes para verificar tu inscripción actual.',
+    'RECHAZADA' => 'Tu solicitud no fue aceptada. Consulta las observaciones del responsable.',
     _ => 'Consulta el estado de tu solicitud.',
   };
 }

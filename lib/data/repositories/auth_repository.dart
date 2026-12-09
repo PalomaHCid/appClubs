@@ -9,24 +9,30 @@ import '../models/user_model.dart';
 ///
 /// Todos los métodos lanzan [ApiException] con el error que envía el back.
 class AuthRepository {
-  AuthRepository({
-    required this._api,
-    required this._tokenStorage,
-  });
+  AuthRepository({required this._api, required this._tokenStorage});
 
   final ApiClient _api;
   final TokenStorage _tokenStorage;
 
   Future<UserModel> editProfile(Map<String, dynamic> data) async {
-    return UserModel.fromApi(await _api.patch<Map<String,dynamic>>('/usuarios/me', body: data));
+    return UserModel.fromApi(
+      await _api.patch<Map<String, dynamic>>('/usuarios/me', body: data),
+    );
   }
+
   Future<void> changePassword(String current, String next) async {
-    await _api.patch<Object?>('/usuarios/me/password', body: {'passwordActual':current,'passwordNueva':next});
+    await _api.patch<Object?>(
+      '/usuarios/me/password',
+      body: {'passwordActual': current, 'passwordNueva': next},
+    );
   }
 
   Future<UserModel> uploadAvatar(List<int> bytes, String filename) async {
     final data = await _api.putFile<Map<String, dynamic>>(
-      '/usuarios/me/avatar', field: 'avatar', bytes: bytes, filename: filename,
+      '/usuarios/me/avatar',
+      field: 'avatar',
+      bytes: bytes,
+      filename: filename,
     );
     return UserModel.fromApi(data);
   }
@@ -43,10 +49,7 @@ class AuthRepository {
   }) async {
     final data = await _api.post<Map<String, dynamic>>(
       '/auth/login',
-      body: {
-        'correoPersonal': email.trim(),
-        'password': password,
-      },
+      body: {'correoPersonal': email.trim(), 'password': password},
       auth: false,
     );
 
@@ -58,11 +61,7 @@ class AuthRepository {
   /// `POST /auth/registro`. Crea la cuenta (siempre rol ESTUDIANTE);
   /// no inicia sesión.
   Future<void> registerStudent(RegisterData data) async {
-    await _api.post<Object?>(
-      '/auth/registro',
-      body: data.toApi(),
-      auth: false,
-    );
+    await _api.post<Object?>('/auth/registro', body: data.toApi(), auth: false);
   }
 
   /// `POST /auth/recuperar`. Envía un código al correo; el back responde
@@ -145,5 +144,10 @@ class AuthRepository {
   }
 
   /// Borra el token local sin llamar a la API (p. ej. después de un 401).
+  Future<void> deleteAccount() async {
+    await _api.delete<Map<String, dynamic>>('/usuarios/me');
+    await _tokenStorage.delete();
+  }
+
   Future<void> clearLocalSession() => _tokenStorage.delete();
 }

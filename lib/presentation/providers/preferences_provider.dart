@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../../core/storage/preferences_storage.dart';
 
 class PreferencesProvider extends ChangeNotifier {
@@ -25,13 +26,16 @@ class PreferencesProvider extends ChangeNotifier {
     _loading = uid != null;
     if (uid != null) _load(uid, _generation);
   }
+
   bool _current(int generation) => !_disposed && generation == _generation;
   Future<void> _load(String uid, int generation) async {
     try {
       final loaded = await _storage.read(uid);
       if (_current(generation)) _value = loaded;
     } catch (_) {
-      if (_current(generation)) _error = 'No se pudieron leer las preferencias.';
+      if (_current(generation)) {
+        _error = 'No se pudieron leer las preferencias.';
+      }
     } finally {
       if (_current(generation)) {
         _loading = false;
@@ -39,8 +43,11 @@ class PreferencesProvider extends ChangeNotifier {
       }
     }
   }
-  Future<bool> setSort(ClubSort sort) => _save(CatalogPreferences(sort: sort, view: _value.view));
-  Future<bool> setView(ClubView view) => _save(CatalogPreferences(sort: _value.sort, view: view));
+
+  Future<bool> setSort(ClubSort sort) =>
+      _save(CatalogPreferences(sort: sort, view: _value.view));
+  Future<bool> setView(ClubView view) =>
+      _save(CatalogPreferences(sort: _value.sort, view: view));
   Future<bool> reset() => _save(const CatalogPreferences());
   Future<bool> _save(CatalogPreferences next) async {
     final uid = _uid;
@@ -55,7 +62,9 @@ class PreferencesProvider extends ChangeNotifier {
       _value = next;
       return true;
     } catch (_) {
-      if (_current(generation)) _error = 'No se pudieron guardar las preferencias.';
+      if (_current(generation)) {
+        _error = 'No se pudieron guardar las preferencias.';
+      }
       return false;
     } finally {
       if (_current(generation)) {
@@ -64,6 +73,10 @@ class PreferencesProvider extends ChangeNotifier {
       }
     }
   }
+
   @override
-  void dispose() { _disposed = true; super.dispose(); }
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 }

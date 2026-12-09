@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -22,8 +21,7 @@ class RecoveryScreen extends StatefulWidget {
   const RecoveryScreen({super.key});
 
   @override
-  State<RecoveryScreen> createState() =>
-      _RecoveryScreenState();
+  State<RecoveryScreen> createState() => _RecoveryScreenState();
 }
 
 class _RecoveryScreenState extends State<RecoveryScreen> {
@@ -39,8 +37,8 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
   // ==========================================================
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
-  static const Color _paper = Color(0xFFFFFDF6);
+  static const Color _cream = Color(0xFFFFFFFF);
+  static const Color _paper = Color(0xFFF5F7FC);
   static const Color _ink = Color(0xFF17213B);
   static const Color _muted = Color(0xFF62636C);
   static const Color _border = Color(0xFFCCCBC2);
@@ -88,9 +86,9 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     });
 
     try {
-      final error = await context
-          .read<AuthProvider>()
-          .requestPasswordReset(email);
+      final error = await context.read<AuthProvider>().requestPasswordReset(
+        email,
+      );
 
       if (!mounted) return;
 
@@ -110,10 +108,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         SnackBar(
           content: const Row(
             children: [
-              Icon(
-                Icons.mail_outline_rounded,
-                color: Colors.white,
-              ),
+              Icon(Icons.mail_outline_rounded, color: Colors.white),
 
               SizedBox(width: 12),
 
@@ -143,11 +138,8 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       context.push(
         AppRoutes.recoveryCode,
 
-        extra: PasswordResetArgs(
-          email: email,
-        ),
+        extra: PasswordResetArgs(email: email),
       );
-
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
@@ -189,21 +181,13 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
           children: [
             // Gráficos personalizados de recuperación.
-            const CustomPaint(
-              painter: _RecoveryEditorialPainter(),
-            ),
+            const CustomPaint(painter: _RecoveryEditorialPainter()),
 
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                23,
-                7,
-                23,
-                20,
-              ),
+              padding: const EdgeInsets.fromLTRB(23, 7, 23, 20),
 
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
                   // Botón de regreso y logotipo.
@@ -212,18 +196,13 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                       IconButton(
                         tooltip: 'Regresar',
 
-                        onPressed: _isLoading
-                            ? null
-                            : _goToLogin,
+                        onPressed: _isLoading ? null : _goToLogin,
 
                         color: _cream,
 
                         padding: EdgeInsets.zero,
 
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 23,
-                        ),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 23),
                       ),
 
                       const SizedBox(width: 5),
@@ -322,10 +301,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
                 textAlign: TextAlign.right,
 
-                style: TextStyle(
-                  color: _muted,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: _muted, fontSize: 13),
               ),
             ),
           ],
@@ -337,20 +313,15 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
           children: List.generate(3, (index) {
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(
-                  right: index == 2 ? 0 : 6,
-                ),
+                padding: EdgeInsets.only(right: index == 2 ? 0 : 6),
 
                 child: Container(
                   height: 5,
 
                   decoration: BoxDecoration(
-                    color: index == 0
-                        ? _blue
-                        : const Color(0xFFD5D5CD),
+                    color: index == 0 ? _blue : const Color(0xFFD5D5CD),
 
-                    borderRadius:
-                        BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
@@ -369,18 +340,13 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     final normalBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(11),
 
-      borderSide: const BorderSide(
-        color: _border,
-      ),
+      borderSide: const BorderSide(color: _border),
     );
 
     return InputDecoration(
       hintText: 'correo@ejemplo.com',
 
-      hintStyle: const TextStyle(
-        color: _muted,
-        fontSize: 14,
-      ),
+      hintStyle: const TextStyle(color: _muted, fontSize: 14),
 
       prefixIcon: const Icon(
         Icons.mail_outline_rounded,
@@ -391,10 +357,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       filled: true,
       fillColor: _paper,
 
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
 
       border: normalBorder,
       enabledBorder: normalBorder,
@@ -403,27 +366,19 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _blue,
-          width: 1.6,
-        ),
+        borderSide: const BorderSide(color: _blue, width: 1.6),
       ),
 
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _errorColor,
-        ),
+        borderSide: const BorderSide(color: _errorColor),
       ),
 
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _errorColor,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: _errorColor, width: 1.5),
       ),
 
       errorMaxLines: 2,
@@ -448,18 +403,13 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: _blue,
-            size: 23,
-          ),
+          Icon(Icons.info_outline_rounded, color: _blue, size: 23),
 
           SizedBox(width: 12),
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 Text(
@@ -479,11 +429,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   'un código de 6 dígitos. Revisa también '
                   'tu carpeta de correo no deseado.',
 
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 12,
-                    height: 1.5,
-                  ),
+                  style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
                 ),
               ],
             ),
@@ -503,25 +449,20 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
       height: 57,
 
       child: ElevatedButton(
-        onPressed: _isLoading
-            ? null
-            : _sendRecoveryEmail,
+        onPressed: _isLoading ? null : _sendRecoveryEmail,
 
         style: ElevatedButton.styleFrom(
           backgroundColor: _blue,
           foregroundColor: _cream,
 
-          disabledBackgroundColor:
-              _blue.withValues(alpha: 0.55),
+          disabledBackgroundColor: _blue.withValues(alpha: 0.55),
 
           disabledForegroundColor: _cream,
 
           elevation: 0,
           shadowColor: Colors.transparent,
 
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
 
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(11),
@@ -538,7 +479,6 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                   strokeWidth: 2.5,
                 ),
               )
-
             : const Row(
                 children: [
                   Expanded(
@@ -552,10 +492,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                     ),
                   ),
 
-                  Icon(
-                    Icons.north_east_rounded,
-                    size: 23,
-                  ),
+                  Icon(Icons.north_east_rounded, size: 23),
                 ],
               ),
       ),
@@ -570,30 +507,21 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
     return Container(
       width: double.infinity,
 
-      padding: const EdgeInsets.fromLTRB(
-        25,
-        27,
-        25,
-        24,
-      ),
+      padding: const EdgeInsets.fromLTRB(25, 27, 25, 24),
 
       decoration: const BoxDecoration(
         color: _paper,
 
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(30),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
 
       child: Form(
         key: _formKey,
 
-        autovalidateMode:
-            AutovalidateMode.onUserInteraction,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
 
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
 
           children: [
             // Indicador de recuperación.
@@ -620,11 +548,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               'a tu cuenta para solicitar un código '
               'de recuperación.',
 
-              style: TextStyle(
-                color: _muted,
-                fontSize: 14,
-                height: 1.5,
-              ),
+              style: TextStyle(color: _muted, fontSize: 14, height: 1.5),
             ),
 
             const SizedBox(height: 28),
@@ -632,7 +556,6 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             // ------------------------------------------------
             // CORREO PERSONAL
             // ------------------------------------------------
-
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
 
@@ -659,10 +582,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               autocorrect: false,
               enableSuggestions: false,
 
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 15,
-              ),
+              style: const TextStyle(color: _ink, fontSize: 15),
 
               decoration: _emailDecoration(),
 
@@ -671,14 +591,12 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
               },
 
               validator: (value) {
-                if (value == null ||
-                    value.trim().isEmpty) {
+                if (value == null || value.trim().isEmpty) {
                   return 'Ingresa tu correo electrónico';
                 }
 
-                if (!RegExp(
-                  r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                ).hasMatch(value.trim())) {
+                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                    .hasMatch(value.trim())) {
                   return 'Ingresa un correo válido';
                 }
 
@@ -695,7 +613,6 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             // ------------------------------------------------
             // ERRORES DEL BACKEND
             // ------------------------------------------------
-
             if (_error != null) ...[
               ApiErrorView(error: _error!),
 
@@ -705,7 +622,6 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             // ------------------------------------------------
             // ENVÍO DE CÓDIGO
             // ------------------------------------------------
-
             _buildSendButton(),
 
             const SizedBox(height: 20),
@@ -713,50 +629,33 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
             // ------------------------------------------------
             // REGRESAR AL LOGIN
             // ------------------------------------------------
-
             Center(
               child: TextButton.icon(
-                onPressed: _isLoading
-                    ? null
-                    : _goToLogin,
+                onPressed: _isLoading ? null : _goToLogin,
 
-                icon: const Icon(
-                  Icons.arrow_back_rounded,
-                  size: 18,
-                ),
+                icon: const Icon(Icons.arrow_back_rounded, size: 18),
 
                 label: const Text(
                   'Volver al inicio de sesión',
 
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
                 ),
 
-                style: TextButton.styleFrom(
-                  foregroundColor: _blue,
-                ),
+                style: TextButton.styleFrom(foregroundColor: _blue),
               ),
             ),
 
             const SizedBox(height: 16),
 
-            const Divider(
-              height: 1,
-              thickness: 1,
-              color: Color(0xFFDDDCD4),
-            ),
+            const Divider(height: 1, thickness: 1, color: Color(0xFFDCE3ED)),
 
             const SizedBox(height: 19),
 
             // ------------------------------------------------
             // PIE EDITORIAL
             // ------------------------------------------------
-
             const Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
               children: [
                 Flexible(
@@ -774,11 +673,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
                 SizedBox(width: 10),
 
-                Icon(
-                  Icons.auto_awesome_outlined,
-                  color: _blue,
-                  size: 20,
-                ),
+                Icon(Icons.auto_awesome_outlined, color: _blue, size: 20),
               ],
             ),
           ],
@@ -801,8 +696,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
         systemNavigationBarColor: _paper,
 
-        systemNavigationBarIconBrightness:
-            Brightness.dark,
+        systemNavigationBarIconBrightness: Brightness.dark,
 
         systemNavigationBarDividerColor: _paper,
 
@@ -820,13 +714,11 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final topInset =
-                  MediaQuery.of(context).padding.top;
+              final topInset = MediaQuery.of(context).padding.top;
 
               return SingleChildScrollView(
                 keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior
-                        .onDrag,
+                    ScrollViewKeyboardDismissBehavior.onDrag,
 
                 child: Center(
                   child: ConstrainedBox(
@@ -840,8 +732,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                       color: _paper,
 
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
 
                         children: [
                           // Encabezado azul.
@@ -850,9 +741,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
                             child: Column(
                               children: [
-                                SizedBox(
-                                  height: topInset,
-                                ),
+                                SizedBox(height: topInset),
 
                                 _buildHeader(),
                               ],
@@ -868,9 +757,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                                 right: 0,
                                 height: 32,
 
-                                child: ColoredBox(
-                                  color: _blue,
-                                ),
+                                child: ColoredBox(color: _blue),
                               ),
 
                               _buildForm(),
@@ -900,7 +787,7 @@ class _RecoveryEditorialPainter extends CustomPainter {
   const _RecoveryEditorialPainter();
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
+  static const Color _cream = Color(0xFFFFFFFF);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -908,17 +795,11 @@ class _RecoveryEditorialPainter extends CustomPainter {
     final h = size.height;
 
     // Fondo cobalto.
-    canvas.drawRect(
-      Offset.zero & size,
-
-      Paint()..color = _blue,
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = _blue);
 
     canvas.save();
 
-    canvas.clipRect(
-      Offset.zero & size,
-    );
+    canvas.clipRect(Offset.zero & size);
 
     final stroke = Paint()
       ..color = _cream
@@ -933,10 +814,7 @@ class _RecoveryEditorialPainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    final scale = math.min(
-      w / 390,
-      h / 255,
-    ).clamp(0.60, 1.10).toDouble();
+    final scale = math.min(w / 390, h / 255).clamp(0.60, 1.10).toDouble();
 
     // ========================================================
     // LLAVE DECORATIVA
@@ -944,19 +822,13 @@ class _RecoveryEditorialPainter extends CustomPainter {
 
     canvas.save();
 
-    canvas.translate(
-      w * 0.83,
-      h * 0.43,
-    );
+    canvas.translate(w * 0.83, h * 0.43);
 
     canvas.scale(scale);
 
     canvas.rotate(math.pi / 5);
 
-    _drawKey(
-      canvas,
-      stroke,
-    );
+    _drawKey(canvas, stroke);
 
     canvas.restore();
 
@@ -966,19 +838,13 @@ class _RecoveryEditorialPainter extends CustomPainter {
 
     canvas.save();
 
-    canvas.translate(
-      w * 0.88,
-      h * 0.83,
-    );
+    canvas.translate(w * 0.88, h * 0.83);
 
     canvas.scale(scale * 0.86);
 
     canvas.rotate(-math.pi / 12);
 
-    _drawLock(
-      canvas,
-      stroke,
-    );
+    _drawLock(canvas, stroke);
 
     canvas.restore();
 
@@ -986,45 +852,12 @@ class _RecoveryEditorialPainter extends CustomPainter {
     // ESTRELLA EDITORIAL
     // ========================================================
 
-    _drawStar(
-      canvas,
-
-      Offset(
-        w * 0.88,
-        h * 0.13,
-      ),
-
-      18 * scale,
-
-      stroke,
-    );
+    _drawStar(canvas, Offset(w * 0.88, h * 0.13), 18 * scale, stroke);
 
     // Cruces pequeñas.
-    _drawPlus(
-      canvas,
+    _drawPlus(canvas, Offset(w * 0.73, h * 0.59), 6 * scale, stroke);
 
-      Offset(
-        w * 0.73,
-        h * 0.59,
-      ),
-
-      6 * scale,
-
-      stroke,
-    );
-
-    _drawPlus(
-      canvas,
-
-      Offset(
-        w * 0.72,
-        h * 0.91,
-      ),
-
-      4 * scale,
-
-      stroke,
-    );
+    _drawPlus(canvas, Offset(w * 0.72, h * 0.91), 4 * scale, stroke);
 
     // Puntos decorativos.
     final dots = [
@@ -1035,11 +868,7 @@ class _RecoveryEditorialPainter extends CustomPainter {
     ];
 
     for (final dot in dots) {
-      canvas.drawCircle(
-        dot,
-        2.6 * scale,
-        fill,
-      );
+      canvas.drawCircle(dot, 2.6 * scale, fill);
     }
 
     canvas.restore();
@@ -1049,21 +878,10 @@ class _RecoveryEditorialPainter extends CustomPainter {
   // DIBUJO DE LLAVE
   // ==========================================================
 
-  void _drawKey(
-    Canvas canvas,
-    Paint paint,
-  ) {
-    canvas.drawCircle(
-      const Offset(0, -22),
-      22,
-      paint,
-    );
+  void _drawKey(Canvas canvas, Paint paint) {
+    canvas.drawCircle(const Offset(0, -22), 22, paint);
 
-    canvas.drawCircle(
-      const Offset(0, -22),
-      9,
-      paint,
-    );
+    canvas.drawCircle(const Offset(0, -22), 9, paint);
 
     final keyBody = Path()
       ..moveTo(-7, 0)
@@ -1075,81 +893,41 @@ class _RecoveryEditorialPainter extends CustomPainter {
       ..lineTo(8, 33)
       ..lineTo(8, 0);
 
-    canvas.drawPath(
-      keyBody,
-      paint,
-    );
+    canvas.drawPath(keyBody, paint);
   }
 
   // ==========================================================
   // DIBUJO DE CANDADO
   // ==========================================================
 
-  void _drawLock(
-    Canvas canvas,
-    Paint paint,
-  ) {
+  void _drawLock(Canvas canvas, Paint paint) {
     final body = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(
-        -25,
-        -8,
-        50,
-        41,
-      ),
+      const Rect.fromLTWH(-25, -8, 50, 41),
 
       const Radius.circular(6),
     );
 
-    canvas.drawRRect(
-      body,
-      paint,
-    );
+    canvas.drawRRect(body, paint);
 
     final shackle = Path()
       ..moveTo(-16, -8)
       ..lineTo(-16, -24)
-      ..quadraticBezierTo(
-        -16,
-        -41,
-        0,
-        -41,
-      )
-      ..quadraticBezierTo(
-        16,
-        -41,
-        16,
-        -24,
-      )
+      ..quadraticBezierTo(-16, -41, 0, -41)
+      ..quadraticBezierTo(16, -41, 16, -24)
       ..lineTo(16, -8);
 
-    canvas.drawPath(
-      shackle,
-      paint,
-    );
+    canvas.drawPath(shackle, paint);
 
-    canvas.drawCircle(
-      const Offset(0, 7),
-      4.5,
-      paint,
-    );
+    canvas.drawCircle(const Offset(0, 7), 4.5, paint);
 
-    canvas.drawLine(
-      const Offset(0, 12),
-      const Offset(0, 20),
-      paint,
-    );
+    canvas.drawLine(const Offset(0, 12), const Offset(0, 20), paint);
   }
 
   // ==========================================================
   // ESTRELLA GEOMÉTRICA
   // ==========================================================
 
-  void _drawStar(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
+  void _drawStar(Canvas canvas, Offset center, double radius, Paint paint) {
     for (int i = 0; i < 8; i++) {
       final angle = i * math.pi / 4;
 
@@ -1159,11 +937,7 @@ class _RecoveryEditorialPainter extends CustomPainter {
         center.dy + math.sin(angle) * radius,
       );
 
-      canvas.drawLine(
-        center,
-        end,
-        paint,
-      );
+      canvas.drawLine(center, end, paint);
     }
   }
 
@@ -1171,12 +945,7 @@ class _RecoveryEditorialPainter extends CustomPainter {
   // CRUCES DECORATIVAS
   // ==========================================================
 
-  void _drawPlus(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
+  void _drawPlus(Canvas canvas, Offset center, double radius, Paint paint) {
     canvas.drawLine(
       center + Offset(-radius, 0),
       center + Offset(radius, 0),
@@ -1191,9 +960,7 @@ class _RecoveryEditorialPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _RecoveryEditorialPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _RecoveryEditorialPainter oldDelegate) {
     return false;
   }
 }

@@ -1,3 +1,5 @@
+import '../../common/widgets/campus_animations.dart';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -133,9 +135,12 @@ class _MyPostulacionesScreenState extends State<MyPostulacionesScreen> {
                     ),
                   ] else
                     ...items.map(
-                      (item) => _ApplicationCard(
-                        application: item,
-                        onOpen: () => _openApplication(item),
+                      (item) => CampusEntrance(
+                        key: ValueKey(item.id),
+                        child: _ApplicationCard(
+                          application: item,
+                          onOpen: () => _openApplication(item),
+                        ),
                       ),
                     ),
                 ],
@@ -205,8 +210,8 @@ class _ApplicationCard extends StatelessWidget {
             icon: const Icon(Icons.description_outlined),
             label: Text(
               application.canEditDocuments
-                  ? 'Completar documentación'
-                  : 'Ver postulación',
+                  ? 'Adjuntar documentos'
+                  : 'Ver solicitud',
             ),
           ),
           const SizedBox(height: 8),

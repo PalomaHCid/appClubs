@@ -1,3 +1,6 @@
+import '../../common/widgets/private_pdf.dart';
+import '../../common/widgets/campus_animations.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:file_picker/file_picker.dart';
@@ -237,7 +240,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
         context: context,
         builder: (dialogContext) => AlertDialog(
           backgroundColor: CampusTheme.paper,
-          title: const Text('Enviar postulación'),
+          title: const Text('Enviar solicitud'),
           content: const Text(
             'El responsable revisará tus documentos. '
             'No podrás modificarlos mientras '
@@ -282,7 +285,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
       'PENDIENTE' => 'Pendiente de revisión',
       'APROBADO' => 'Aprobado',
       'RECHAZADO' => 'Rechazado',
-      _ => 'Sin documento adjunto',
+      _ => 'Pendiente de adjuntar',
     };
   }
 
@@ -377,6 +380,12 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           if (document != null) ...[
             const SizedBox(height: 8),
             Text(field(document, 'nombreArchivo'), style: CampusTheme.body),
+            const SizedBox(height: 8),
+            PrivatePdfButton(
+              applicationId: data.application.id,
+              documentId: field(document, 'id'),
+              enabled: !_busy,
+            ),
             Text(
               'Versión ${document['version'] ?? 1}',
               style: CampusTheme.caption,
@@ -392,7 +401,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
               onPressed: _busy ? null : () => _upload(id),
               icon: const Icon(Icons.upload_file),
               label: Text(
-                document == null ? 'Seleccionar PDF' : 'Sustituir documento',
+                document == null ? 'Adjuntar PDF' : 'Cambiar archivo',
               ),
             ),
             const SizedBox(height: 4),
@@ -450,7 +459,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
       children: [
         ManagementHeader(
           label: 'COMUNIDAD / SOLICITUDES',
-          title: 'Mi postulación',
+          title: 'Mi solicitud de ingreso',
           subtitle: application.clubName,
         ),
         PostulacionStatus(application: application),
@@ -481,10 +490,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Documentación requerida',
-                style: CampusTheme.cardTitle,
-              ),
+              const Text('Documentos requeridos', style: CampusTheme.cardTitle),
               const SizedBox(height: 8),
               Text(
                 '$completed de $required '
@@ -492,7 +498,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
                 style: CampusTheme.caption,
               ),
               const SizedBox(height: 12),
-              LinearProgressIndicator(
+              CampusAnimatedProgress(
                 value: required == 0 ? 1.0 : completed / required,
                 color: CampusTheme.blue,
               ),
@@ -514,8 +520,8 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
             icon: const Icon(Icons.send_rounded),
             label: Text(
               application.isCorrection
-                  ? 'Reenviar postulación'
-                  : 'Enviar postulación',
+                  ? 'Reenviar solicitud'
+                  : 'Enviar solicitud',
             ),
           ),
           if (!_canSend(data))
@@ -575,7 +581,7 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
                   await _refresh();
                 }
               },
-              child: _content(snapshot.requireData),
+              child: CampusEntrance(child: _content(snapshot.requireData)),
             );
           },
         ),

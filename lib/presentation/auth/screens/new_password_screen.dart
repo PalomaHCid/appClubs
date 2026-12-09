@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -18,30 +17,23 @@ import '../../providers/auth_provider.dart';
 // ============================================================
 
 class NewPasswordScreen extends StatefulWidget {
-  const NewPasswordScreen({
-    super.key,
-    required this.email,
-    required this.code,
-  });
+  const NewPasswordScreen({super.key, required this.email, required this.code});
 
   final String email;
   final String code;
 
   @override
-  State<NewPasswordScreen> createState() =>
-      _NewPasswordScreenState();
+  State<NewPasswordScreen> createState() => _NewPasswordScreenState();
 }
 
-class _NewPasswordScreenState
-    extends State<NewPasswordScreen> {
-
+class _NewPasswordScreenState extends State<NewPasswordScreen> {
   // ==========================================================
   // IDENTIDAD VISUAL
   // ==========================================================
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
-  static const Color _paper = Color(0xFFFFFDF6);
+  static const Color _cream = Color(0xFFFFFFFF);
+  static const Color _paper = Color(0xFFF5F7FC);
   static const Color _ink = Color(0xFF17213B);
   static const Color _muted = Color(0xFF62636C);
   static const Color _border = Color(0xFFCCCBC2);
@@ -53,11 +45,9 @@ class _NewPasswordScreenState
 
   final _formKey = GlobalKey<FormState>();
 
-  final _passwordController =
-      TextEditingController();
+  final _passwordController = TextEditingController();
 
-  final _confirmPasswordController =
-      TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -71,9 +61,7 @@ class _NewPasswordScreenState
   bool get _codeFailed =>
       _error != null &&
       !_error!.isConnectionError &&
-      !_error!.details.any(
-        (detail) => detail.contains('passwordNueva'),
-      );
+      !_error!.details.any((detail) => detail.contains('passwordNueva'));
 
   @override
   void dispose() {
@@ -122,13 +110,11 @@ class _NewPasswordScreenState
     });
 
     try {
-      final error = await context
-          .read<AuthProvider>()
-          .resetPassword(
-            email: widget.email,
-            code: widget.code,
-            newPassword: _passwordController.text,
-          );
+      final error = await context.read<AuthProvider>().resetPassword(
+        email: widget.email,
+        code: widget.code,
+        newPassword: _passwordController.text,
+      );
 
       if (!mounted) return;
 
@@ -177,7 +163,6 @@ class _NewPasswordScreenState
 
       // Conservamos la navegación original al login.
       context.go(AppRoutes.login);
-
     } on ApiException catch (error) {
       if (mounted) {
         setState(() {
@@ -218,21 +203,13 @@ class _NewPasswordScreenState
           fit: StackFit.expand,
 
           children: [
-            const CustomPaint(
-              painter: _PasswordEditorialPainter(),
-            ),
+            const CustomPaint(painter: _PasswordEditorialPainter()),
 
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                23,
-                7,
-                23,
-                20,
-              ),
+              padding: const EdgeInsets.fromLTRB(23, 7, 23, 20),
 
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
                   // Navegación y logotipo.
@@ -241,16 +218,12 @@ class _NewPasswordScreenState
                       IconButton(
                         tooltip: 'Regresar',
 
-                        onPressed:
-                            _isLoading ? null : _goBack,
+                        onPressed: _isLoading ? null : _goBack,
 
                         padding: EdgeInsets.zero,
                         color: _cream,
 
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 23,
-                        ),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 23),
                       ),
 
                       const SizedBox(width: 5),
@@ -281,8 +254,7 @@ class _NewPasswordScreenState
                         child: const FittedBox(
                           fit: BoxFit.scaleDown,
 
-                          alignment:
-                              Alignment.centerLeft,
+                          alignment: Alignment.centerLeft,
 
                           child: Text(
                             'Un\nnuevo\ncomienzo.',
@@ -350,10 +322,7 @@ class _NewPasswordScreenState
 
                 textAlign: TextAlign.right,
 
-                style: TextStyle(
-                  color: _muted,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: _muted, fontSize: 13),
               ),
             ),
           ],
@@ -365,9 +334,7 @@ class _NewPasswordScreenState
           children: List.generate(3, (index) {
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(
-                  right: index == 2 ? 0 : 6,
-                ),
+                padding: EdgeInsets.only(right: index == 2 ? 0 : 6),
 
                 child: Container(
                   height: 5,
@@ -375,8 +342,7 @@ class _NewPasswordScreenState
                   decoration: BoxDecoration(
                     color: _blue,
 
-                    borderRadius:
-                        BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
@@ -403,27 +369,19 @@ class _NewPasswordScreenState
 
       child: Row(
         children: [
-          const Icon(
-            Icons.mail_outline_rounded,
-            color: _blue,
-            size: 25,
-          ),
+          const Icon(Icons.mail_outline_rounded, color: _blue, size: 25),
 
           const SizedBox(width: 13),
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 const Text(
                   'Tu cuenta',
 
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: _muted, fontSize: 11),
                 ),
 
                 const SizedBox(height: 5),
@@ -449,25 +407,17 @@ class _NewPasswordScreenState
   // ESTILO DE LOS CAMPOS
   // ==========================================================
 
-  InputDecoration _decoration({
-    required String hint,
-    required Widget suffix,
-  }) {
+  InputDecoration _decoration({required String hint, required Widget suffix}) {
     final normalBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(11),
 
-      borderSide: const BorderSide(
-        color: _border,
-      ),
+      borderSide: const BorderSide(color: _border),
     );
 
     return InputDecoration(
       hintText: hint,
 
-      hintStyle: const TextStyle(
-        color: _muted,
-        fontSize: 14,
-      ),
+      hintStyle: const TextStyle(color: _muted, fontSize: 14),
 
       prefixIcon: const Icon(
         Icons.lock_outline_rounded,
@@ -480,10 +430,7 @@ class _NewPasswordScreenState
       filled: true,
       fillColor: _paper,
 
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
 
       border: normalBorder,
       enabledBorder: normalBorder,
@@ -492,27 +439,19 @@ class _NewPasswordScreenState
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _blue,
-          width: 1.6,
-        ),
+        borderSide: const BorderSide(color: _blue, width: 1.6),
       ),
 
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _errorColor,
-        ),
+        borderSide: const BorderSide(color: _errorColor),
       ),
 
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _errorColor,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: _errorColor, width: 1.5),
       ),
 
       errorMaxLines: 2,
@@ -539,19 +478,12 @@ class _NewPasswordScreenState
   // MOSTRAR Y OCULTAR CONTRASEÑA
   // ==========================================================
 
-  Widget _visibilityToggle(
-    bool obscure,
-    VoidCallback onPressed,
-  ) {
+  Widget _visibilityToggle(bool obscure, VoidCallback onPressed) {
     return IconButton(
-      tooltip: obscure
-          ? 'Mostrar contraseña'
-          : 'Ocultar contraseña',
+      tooltip: obscure ? 'Mostrar contraseña' : 'Ocultar contraseña',
 
       icon: Icon(
-        obscure
-            ? Icons.visibility_off_outlined
-            : Icons.visibility_outlined,
+        obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
 
         color: _blue,
         size: 21,
@@ -584,28 +516,18 @@ class _NewPasswordScreenState
 
           textInputAction: TextInputAction.next,
 
-          autofillHints: const [
-            AutofillHints.newPassword,
-          ],
+          autofillHints: const [AutofillHints.newPassword],
 
-          style: const TextStyle(
-            color: _ink,
-            fontSize: 15,
-          ),
+          style: const TextStyle(color: _ink, fontSize: 15),
 
           decoration: _decoration(
             hint: 'Crea una contraseña',
 
-            suffix: _visibilityToggle(
-              _obscurePassword,
-
-              () {
-                setState(() {
-                  _obscurePassword =
-                      !_obscurePassword;
-                });
-              },
-            ),
+            suffix: _visibilityToggle(_obscurePassword, () {
+              setState(() {
+                _obscurePassword = !_obscurePassword;
+              });
+            }),
           ),
 
           // Validaciones originales.
@@ -614,8 +536,7 @@ class _NewPasswordScreenState
               return 'Ingresa la nueva contraseña';
             }
 
-            if (value.length < 8 ||
-                value.length > 72) {
+            if (value.length < 8 || value.length > 72) {
               return 'Debe tener entre 8 y 72 caracteres';
             }
 
@@ -653,24 +574,16 @@ class _NewPasswordScreenState
             _submit();
           },
 
-          style: const TextStyle(
-            color: _ink,
-            fontSize: 15,
-          ),
+          style: const TextStyle(color: _ink, fontSize: 15),
 
           decoration: _decoration(
             hint: 'Repite tu contraseña',
 
-            suffix: _visibilityToggle(
-              _obscureConfirmPassword,
-
-              () {
-                setState(() {
-                  _obscureConfirmPassword =
-                      !_obscureConfirmPassword;
-                });
-              },
-            ),
+            suffix: _visibilityToggle(_obscureConfirmPassword, () {
+              setState(() {
+                _obscureConfirmPassword = !_obscureConfirmPassword;
+              });
+            }),
           ),
 
           // Validaciones originales.
@@ -708,18 +621,13 @@ class _NewPasswordScreenState
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          Icon(
-            Icons.verified_user_outlined,
-            color: _blue,
-            size: 25,
-          ),
+          Icon(Icons.verified_user_outlined, color: _blue, size: 25),
 
           SizedBox(width: 12),
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 Text(
@@ -739,11 +647,7 @@ class _NewPasswordScreenState
                   'Procura utilizar una contraseña única '
                   'y evita compartirla.',
 
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 12,
-                    height: 1.5,
-                  ),
+                  style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
                 ),
               ],
             ),
@@ -769,17 +673,14 @@ class _NewPasswordScreenState
           backgroundColor: _blue,
           foregroundColor: _cream,
 
-          disabledBackgroundColor:
-              _blue.withValues(alpha: 0.55),
+          disabledBackgroundColor: _blue.withValues(alpha: 0.55),
 
           disabledForegroundColor: _cream,
 
           elevation: 0,
           shadowColor: Colors.transparent,
 
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
 
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(11),
@@ -796,7 +697,6 @@ class _NewPasswordScreenState
                   strokeWidth: 2.5,
                 ),
               )
-
             : const Row(
                 children: [
                   Expanded(
@@ -810,10 +710,7 @@ class _NewPasswordScreenState
                     ),
                   ),
 
-                  Icon(
-                    Icons.north_east_rounded,
-                    size: 23,
-                  ),
+                  Icon(Icons.north_east_rounded, size: 23),
                 ],
               ),
       ),
@@ -835,9 +732,7 @@ class _NewPasswordScreenState
 
         borderRadius: BorderRadius.circular(11),
 
-        border: Border.all(
-          color: const Color(0xFFE8C6BA),
-        ),
+        border: Border.all(color: const Color(0xFFE8C6BA)),
       ),
 
       child: Column(
@@ -846,11 +741,7 @@ class _NewPasswordScreenState
         children: [
           const Row(
             children: [
-              Icon(
-                Icons.info_outline_rounded,
-                color: _errorColor,
-                size: 22,
-              ),
+              Icon(Icons.info_outline_rounded, color: _errorColor, size: 22),
 
               SizedBox(width: 10),
 
@@ -874,43 +765,27 @@ class _NewPasswordScreenState
             'Puedes regresar y solicitar un nuevo '
             'código de recuperación para continuar.',
 
-            style: TextStyle(
-              color: _muted,
-              fontSize: 12,
-              height: 1.5,
-            ),
+            style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
           ),
 
           const SizedBox(height: 12),
 
           OutlinedButton.icon(
-            onPressed:
-                _isLoading ? null : _requestNewCode,
+            onPressed: _isLoading ? null : _requestNewCode,
 
-            icon: const Icon(
-              Icons.refresh_rounded,
-              size: 20,
-            ),
+            icon: const Icon(Icons.refresh_rounded, size: 20),
 
-            label: const Text(
-              'Solicitar un código nuevo',
-            ),
+            label: const Text('Solicitar un código nuevo'),
 
             style: OutlinedButton.styleFrom(
               foregroundColor: _blue,
 
-              minimumSize: const Size(
-                double.infinity,
-                48,
-              ),
+              minimumSize: const Size(double.infinity, 48),
 
-              side: const BorderSide(
-                color: _blue,
-              ),
+              side: const BorderSide(color: _blue),
 
               shape: RoundedRectangleBorder(
-                borderRadius:
-                    BorderRadius.circular(11),
+                borderRadius: BorderRadius.circular(11),
               ),
             ),
           ),
@@ -927,30 +802,21 @@ class _NewPasswordScreenState
     return Container(
       width: double.infinity,
 
-      padding: const EdgeInsets.fromLTRB(
-        25,
-        27,
-        25,
-        24,
-      ),
+      padding: const EdgeInsets.fromLTRB(25, 27, 25, 24),
 
       decoration: const BoxDecoration(
         color: _paper,
 
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(30),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
 
       child: Form(
         key: _formKey,
 
-        autovalidateMode:
-            AutovalidateMode.onUserInteraction,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
 
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
 
           children: [
             // Progreso 03 / 03.
@@ -976,11 +842,7 @@ class _NewPasswordScreenState
               'Crea una nueva contraseña para volver '
               'a disfrutar de tu comunidad.',
 
-              style: TextStyle(
-                color: _muted,
-                fontSize: 14,
-                height: 1.5,
-              ),
+              style: TextStyle(color: _muted, fontSize: 14, height: 1.5),
             ),
 
             const SizedBox(height: 23),
@@ -1024,18 +886,13 @@ class _NewPasswordScreenState
 
             const SizedBox(height: 26),
 
-            const Divider(
-              height: 1,
-              thickness: 1,
-              color: Color(0xFFDDDCD4),
-            ),
+            const Divider(height: 1, thickness: 1, color: Color(0xFFDCE3ED)),
 
             const SizedBox(height: 19),
 
             // Pie de página editorial.
             const Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
               children: [
                 Flexible(
@@ -1053,11 +910,7 @@ class _NewPasswordScreenState
 
                 SizedBox(width: 10),
 
-                Icon(
-                  Icons.auto_awesome_outlined,
-                  color: _blue,
-                  size: 20,
-                ),
+                Icon(Icons.auto_awesome_outlined, color: _blue, size: 20),
               ],
             ),
           ],
@@ -1076,16 +929,13 @@ class _NewPasswordScreenState
       value: const SystemUiOverlayStyle(
         statusBarColor: _blue,
 
-        statusBarIconBrightness:
-            Brightness.light,
+        statusBarIconBrightness: Brightness.light,
 
-        statusBarBrightness:
-            Brightness.dark,
+        statusBarBrightness: Brightness.dark,
 
         systemNavigationBarColor: _paper,
 
-        systemNavigationBarIconBrightness:
-            Brightness.dark,
+        systemNavigationBarIconBrightness: Brightness.dark,
 
         systemNavigationBarDividerColor: _paper,
 
@@ -1103,29 +953,25 @@ class _NewPasswordScreenState
 
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final topInset =
-                  MediaQuery.of(context).padding.top;
+              final topInset = MediaQuery.of(context).padding.top;
 
               return SingleChildScrollView(
                 keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior
-                        .onDrag,
+                    ScrollViewKeyboardDismissBehavior.onDrag,
 
                 child: Center(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       maxWidth: 500,
 
-                      minHeight:
-                          constraints.maxHeight,
+                      minHeight: constraints.maxHeight,
                     ),
 
                     child: ColoredBox(
                       color: _paper,
 
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
 
                         children: [
                           // Encabezado azul.
@@ -1134,9 +980,7 @@ class _NewPasswordScreenState
 
                             child: Column(
                               children: [
-                                SizedBox(
-                                  height: topInset,
-                                ),
+                                SizedBox(height: topInset),
 
                                 _buildHeader(),
                               ],
@@ -1152,9 +996,7 @@ class _NewPasswordScreenState
                                 right: 0,
                                 height: 32,
 
-                                child: ColoredBox(
-                                  color: _blue,
-                                ),
+                                child: ColoredBox(color: _blue),
                               ),
 
                               _buildForm(),
@@ -1184,17 +1026,14 @@ class _PasswordEditorialPainter extends CustomPainter {
   const _PasswordEditorialPainter();
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
+  static const Color _cream = Color(0xFFFFFFFF);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = _blue,
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = _blue);
 
     canvas.save();
 
@@ -1213,10 +1052,7 @@ class _PasswordEditorialPainter extends CustomPainter {
       ..style = PaintingStyle.fill
       ..isAntiAlias = true;
 
-    final scale = math.min(
-      w / 390,
-      h / 255,
-    ).clamp(0.50, 1.10).toDouble();
+    final scale = math.min(w / 390, h / 255).clamp(0.50, 1.10).toDouble();
 
     // ========================================================
     // ESCUDO PRINCIPAL
@@ -1224,10 +1060,7 @@ class _PasswordEditorialPainter extends CustomPainter {
 
     canvas.save();
 
-    canvas.translate(
-      w * 0.83,
-      h * 0.57,
-    );
+    canvas.translate(w * 0.83, h * 0.57);
 
     canvas.scale(scale);
 
@@ -1241,48 +1074,15 @@ class _PasswordEditorialPainter extends CustomPainter {
     // ESTRELLA EDITORIAL
     // ========================================================
 
-    _drawStar(
-      canvas,
-
-      Offset(
-        w * 0.87,
-        h * 0.13,
-      ),
-
-      18 * scale,
-
-      stroke,
-    );
+    _drawStar(canvas, Offset(w * 0.87, h * 0.13), 18 * scale, stroke);
 
     // ========================================================
     // CRUCES DECORATIVAS
     // ========================================================
 
-    _drawPlus(
-      canvas,
+    _drawPlus(canvas, Offset(w * 0.69, h * 0.28), 5 * scale, stroke);
 
-      Offset(
-        w * 0.69,
-        h * 0.28,
-      ),
-
-      5 * scale,
-
-      stroke,
-    );
-
-    _drawPlus(
-      canvas,
-
-      Offset(
-        w * 0.91,
-        h * 0.91,
-      ),
-
-      5 * scale,
-
-      stroke,
-    );
+    _drawPlus(canvas, Offset(w * 0.91, h * 0.91), 5 * scale, stroke);
 
     // ========================================================
     // PUNTOS DECORATIVOS
@@ -1296,11 +1096,7 @@ class _PasswordEditorialPainter extends CustomPainter {
     ];
 
     for (final dot in dots) {
-      canvas.drawCircle(
-        dot,
-        2.6 * scale,
-        fill,
-      );
+      canvas.drawCircle(dot, 2.6 * scale, fill);
     }
 
     // ========================================================
@@ -1314,30 +1110,16 @@ class _PasswordEditorialPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final connection = Path()
-      ..moveTo(
-        w * 0.80,
-        h * 0.24,
-      )
-      ..quadraticBezierTo(
-        w * 0.96,
-        h * 0.23,
-        w * 0.97,
-        h * 0.39,
-      );
+      ..moveTo(w * 0.80, h * 0.24)
+      ..quadraticBezierTo(w * 0.96, h * 0.23, w * 0.97, h * 0.39);
 
     for (final metric in connection.computeMetrics()) {
       double distance = 0;
 
       while (distance < metric.length) {
-        final end = math.min(
-          distance + 4,
-          metric.length,
-        );
+        final end = math.min(distance + 4, metric.length);
 
-        canvas.drawPath(
-          metric.extractPath(distance, end),
-          connectionPaint,
-        );
+        canvas.drawPath(metric.extractPath(distance, end), connectionPaint);
 
         distance += 10;
       }
@@ -1350,51 +1132,18 @@ class _PasswordEditorialPainter extends CustomPainter {
   // DIBUJO DEL ESCUDO
   // ==========================================================
 
-  void _drawShield(
-    Canvas canvas,
-    Paint paint,
-  ) {
+  void _drawShield(Canvas canvas, Paint paint) {
     final shield = Path()
       ..moveTo(0, -54)
-
-      ..quadraticBezierTo(
-        22,
-        -36,
-        43,
-        -34,
-      )
-
+      ..quadraticBezierTo(22, -36, 43, -34)
       ..lineTo(43, 3)
-
-      ..quadraticBezierTo(
-        43,
-        35,
-        0,
-        59,
-      )
-
-      ..quadraticBezierTo(
-        -43,
-        35,
-        -43,
-        3,
-      )
-
+      ..quadraticBezierTo(43, 35, 0, 59)
+      ..quadraticBezierTo(-43, 35, -43, 3)
       ..lineTo(-43, -34)
-
-      ..quadraticBezierTo(
-        -22,
-        -36,
-        0,
-        -54,
-      )
-
+      ..quadraticBezierTo(-22, -36, 0, -54)
       ..close();
 
-    canvas.drawPath(
-      shield,
-      paint,
-    );
+    canvas.drawPath(shield, paint);
 
     // Símbolo interior de confirmación.
     final checkPaint = Paint()
@@ -1409,22 +1158,14 @@ class _PasswordEditorialPainter extends CustomPainter {
       ..lineTo(-6, 15)
       ..lineTo(22, -14);
 
-    canvas.drawPath(
-      check,
-      checkPaint,
-    );
+    canvas.drawPath(check, checkPaint);
   }
 
   // ==========================================================
   // ESTRELLA GEOMÉTRICA
   // ==========================================================
 
-  void _drawStar(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
+  void _drawStar(Canvas canvas, Offset center, double radius, Paint paint) {
     for (int i = 0; i < 8; i++) {
       final angle = i * math.pi / 4;
 
@@ -1434,11 +1175,7 @@ class _PasswordEditorialPainter extends CustomPainter {
         center.dy + math.sin(angle) * radius,
       );
 
-      canvas.drawLine(
-        center,
-        end,
-        paint,
-      );
+      canvas.drawLine(center, end, paint);
     }
   }
 
@@ -1446,12 +1183,7 @@ class _PasswordEditorialPainter extends CustomPainter {
   // CRUCES DECORATIVAS
   // ==========================================================
 
-  void _drawPlus(
-    Canvas canvas,
-    Offset center,
-    double radius,
-    Paint paint,
-  ) {
+  void _drawPlus(Canvas canvas, Offset center, double radius, Paint paint) {
     canvas.drawLine(
       center + Offset(-radius, 0),
       center + Offset(radius, 0),
@@ -1466,9 +1198,7 @@ class _PasswordEditorialPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _PasswordEditorialPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _PasswordEditorialPainter oldDelegate) {
     return false;
   }
 }

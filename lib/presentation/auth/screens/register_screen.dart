@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -21,8 +20,7 @@ class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
   @override
-  State<RegisterScreen> createState() =>
-      _RegisterScreenState();
+  State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
@@ -31,8 +29,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   // ==========================================================
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
-  static const Color _paper = Color(0xFFFFFDF6);
+  static const Color _cream = Color(0xFFFFFFFF);
+  static const Color _paper = Color(0xFFF5F7FC);
   static const Color _ink = Color(0xFF17213B);
   static const Color _muted = Color(0xFF62636C);
   static const Color _border = Color(0xFFCCCBC2);
@@ -42,34 +40,27 @@ class _RegisterScreenState extends State<RegisterScreen> {
   // VALIDACIONES Y CONTROLADORES
   // ==========================================================
 
-  static final _emailRegExp =
-      RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+  static final _emailRegExp = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
   static final _boletaRegExp = RegExp(r'^\d{10}$');
 
-  final _formKeys = List.generate(
-    3,
-    (_) => GlobalKey<FormState>(),
-  );
+  final _formKeys = List.generate(3, (_) => GlobalKey<FormState>());
 
   final _scrollController = ScrollController();
 
   final _firstNameController = TextEditingController();
   final _lastNameController = TextEditingController();
-  final _secondLastNameController =
-      TextEditingController();
+  final _secondLastNameController = TextEditingController();
 
   final _birthDateController = TextEditingController();
   final _boletaController = TextEditingController();
   final _emailController = TextEditingController();
 
-  final _institutionalEmailController =
-      TextEditingController();
+  final _institutionalEmailController = TextEditingController();
 
   final _passwordController = TextEditingController();
 
-  final _confirmPasswordController =
-      TextEditingController();
+  final _confirmPasswordController = TextEditingController();
 
   DateTime? _birthDate;
 
@@ -133,9 +124,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   void _nextStep() {
     if (_isLoading) return;
 
-    final valid =
-        _formKeys[_currentStep].currentState?.validate()
-            ?? false;
+    final valid = _formKeys[_currentStep].currentState?.validate() ?? false;
 
     if (!valid) return;
 
@@ -194,8 +183,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final picked = await showDatePicker(
       context: context,
 
-      initialDate:
-          _birthDate ?? DateTime(now.year - 20),
+      initialDate: _birthDate ?? DateTime(now.year - 20),
 
       firstDate: DateTime(1900),
       lastDate: now,
@@ -274,34 +262,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     try {
       // Se conserva el modelo RegisterData original.
-      final result = await context
-          .read<AuthProvider>()
-          .registerStudent(
-            RegisterData(
-              firstName:
-                  _firstNameController.text,
+      final result = await context.read<AuthProvider>().registerStudent(
+        RegisterData(
+          firstName: _firstNameController.text,
 
-              lastName:
-                  _lastNameController.text,
+          lastName: _lastNameController.text,
 
-              secondLastName:
-                  _secondLastNameController.text,
+          secondLastName: _secondLastNameController.text,
 
-              birthDate: _birthDate!,
+          birthDate: _birthDate!,
 
-              personalEmail:
-                  _emailController.text,
+          personalEmail: _emailController.text,
 
-              institutionalEmail:
-                  _institutionalEmailController.text,
+          institutionalEmail: _institutionalEmailController.text,
 
-              boleta:
-                  _boletaController.text,
+          boleta: _boletaController.text,
 
-              password:
-                  _passwordController.text,
-            ),
-          );
+          password: _passwordController.text,
+        ),
+      );
 
       // Cuenta creada correctamente.
       if (result.accountCreated && messenger.mounted) {
@@ -309,18 +288,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           SnackBar(
             content: const Row(
               children: [
-                Icon(
-                  Icons.check_circle_outline,
-                  color: Colors.white,
-                ),
+                Icon(Icons.check_circle_outline, color: Colors.white),
 
                 SizedBox(width: 12),
 
-                Expanded(
-                  child: Text(
-                    '¡Cuenta creada correctamente!',
-                  ),
-                ),
+                Expanded(child: Text('¡Cuenta creada correctamente!')),
               ],
             ),
 
@@ -404,8 +376,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       return 'Ingresa un correo válido';
     }
 
-    if (text.toLowerCase() ==
-        _emailController.text.trim().toLowerCase()) {
+    if (text.toLowerCase() == _emailController.text.trim().toLowerCase()) {
       return 'Debe ser distinto del correo personal';
     }
 
@@ -424,35 +395,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final normalBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(11),
 
-      borderSide: const BorderSide(
-        color: _border,
-        width: 1,
-      ),
+      borderSide: const BorderSide(color: _border, width: 1),
     );
 
     return InputDecoration(
       hintText: hint,
 
-      hintStyle: const TextStyle(
-        color: _muted,
-        fontSize: 14,
-      ),
+      hintStyle: const TextStyle(color: _muted, fontSize: 14),
 
-      prefixIcon: Icon(
-        icon,
-        color: _blue,
-        size: 21,
-      ),
+      prefixIcon: Icon(icon, color: _blue, size: 21),
 
       suffixIcon: suffix,
 
       filled: true,
       fillColor: _paper,
 
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
 
       border: normalBorder,
       enabledBorder: normalBorder,
@@ -461,27 +419,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _blue,
-          width: 1.6,
-        ),
+        borderSide: const BorderSide(color: _blue, width: 1.6),
       ),
 
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _errorColor,
-        ),
+        borderSide: const BorderSide(color: _errorColor),
       ),
 
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
 
-        borderSide: const BorderSide(
-          color: _errorColor,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: _errorColor, width: 1.5),
       ),
 
       errorMaxLines: 3,
@@ -489,10 +439,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   // Etiquetas superiores de los campos.
-  Widget _label(
-    String text, {
-    bool optional = false,
-  }) {
+  Widget _label(String text, {bool optional = false}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
 
@@ -516,10 +463,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const Text(
               '(Opcional)',
 
-              style: TextStyle(
-                color: _muted,
-                fontSize: 11,
-              ),
+              style: TextStyle(color: _muted, fontSize: 11),
             ),
         ],
       ),
@@ -540,21 +484,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
           fit: StackFit.expand,
 
           children: [
-            const CustomPaint(
-              painter: _RegisterEditorialPainter(),
-            ),
+            const CustomPaint(painter: _RegisterEditorialPainter()),
 
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                23,
-                7,
-                23,
-                19,
-              ),
+              padding: const EdgeInsets.fromLTRB(23, 7, 23, 19),
 
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
                   // Navegación superior y logotipo.
@@ -563,18 +499,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       IconButton(
                         tooltip: 'Regresar',
 
-                        onPressed: _isLoading
-                            ? null
-                            : _previousStep,
+                        onPressed: _isLoading ? null : _previousStep,
 
                         padding: EdgeInsets.zero,
 
                         color: _cream,
 
-                        icon: const Icon(
-                          Icons.arrow_back_rounded,
-                          size: 23,
-                        ),
+                        icon: const Icon(Icons.arrow_back_rounded, size: 23),
                       ),
 
                       const SizedBox(width: 5),
@@ -600,23 +531,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       alignment: Alignment.centerLeft,
 
                       child: AnimatedSwitcher(
-                        duration: const Duration(
-                          milliseconds: 250,
-                        ),
+                        duration: const Duration(milliseconds: 250),
 
-                        layoutBuilder: (
-                          currentChild,
-                          previousChildren,
-                        ) {
+                        layoutBuilder: (currentChild, previousChildren) {
                           return Stack(
-                            alignment:
-                                Alignment.centerLeft,
+                            alignment: Alignment.centerLeft,
 
-                            children: [
-                              ...previousChildren,
-
-                              ?currentChild,
-                            ],
+                            children: [...previousChildren, ?currentChild],
                           );
                         },
 
@@ -699,10 +620,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                 textAlign: TextAlign.right,
 
-                style: const TextStyle(
-                  color: _muted,
-                  fontSize: 13,
-                ),
+                style: const TextStyle(color: _muted, fontSize: 13),
               ),
             ),
           ],
@@ -714,14 +632,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
           children: List.generate(3, (index) {
             return Expanded(
               child: Padding(
-                padding: EdgeInsets.only(
-                  right: index == 2 ? 0 : 6,
-                ),
+                padding: EdgeInsets.only(right: index == 2 ? 0 : 6),
 
                 child: AnimatedContainer(
-                  duration: const Duration(
-                    milliseconds: 250,
-                  ),
+                  duration: const Duration(milliseconds: 250),
 
                   height: 5,
 
@@ -730,8 +644,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ? _blue
                         : const Color(0xFFD5D5CD),
 
-                    borderRadius:
-                        BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                 ),
               ),
@@ -761,8 +674,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             enabled: !_isLoading,
 
-            textCapitalization:
-                TextCapitalization.words,
+            textCapitalization: TextCapitalization.words,
 
             textInputAction: TextInputAction.next,
 
@@ -771,8 +683,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               icon: Icons.person_outline_rounded,
             ),
 
-            validator: (value) =>
-                _required(value, 'Ingresa tu nombre'),
+            validator: (value) => _required(value, 'Ingresa tu nombre'),
           ),
 
           const SizedBox(height: 18),
@@ -784,8 +695,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             enabled: !_isLoading,
 
-            textCapitalization:
-                TextCapitalization.words,
+            textCapitalization: TextCapitalization.words,
 
             textInputAction: TextInputAction.next,
 
@@ -794,26 +704,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
               icon: Icons.person_outline_rounded,
             ),
 
-            validator: (value) => _required(
-              value,
-              'Ingresa tu apellido paterno',
-            ),
+            validator: (value) =>
+                _required(value, 'Ingresa tu apellido paterno'),
           ),
 
           const SizedBox(height: 18),
 
-          _label(
-            'Apellido materno',
-            optional: true,
-          ),
+          _label('Apellido materno', optional: true),
 
           TextFormField(
             controller: _secondLastNameController,
 
             enabled: !_isLoading,
 
-            textCapitalization:
-                TextCapitalization.words,
+            textCapitalization: TextCapitalization.words,
 
             textInputAction: TextInputAction.next,
 
@@ -885,16 +789,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             maxLength: 10,
 
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-            ],
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
 
             decoration: _decoration(
               hint: 'Tu boleta de 10 dígitos',
               icon: Icons.badge_outlined,
-            ).copyWith(
-              counterText: '',
-            ),
+            ).copyWith(counterText: ''),
 
             validator: (value) {
               final text = value?.trim() ?? '';
@@ -949,10 +849,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
           const SizedBox(height: 18),
 
-          _label(
-            'Correo institucional',
-            optional: true,
-          ),
+          _label('Correo institucional', optional: true),
 
           TextFormField(
             controller: _institutionalEmailController,
@@ -994,11 +891,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  color: _blue,
-                  size: 20,
-                ),
+                Icon(Icons.info_outline_rounded, color: _blue, size: 20),
 
                 SizedBox(width: 10),
 
@@ -1007,11 +900,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     'Utilizarás tu correo personal '
                     'para iniciar sesión en ClubHub.',
 
-                    style: TextStyle(
-                      color: _muted,
-                      fontSize: 12,
-                      height: 1.5,
-                    ),
+                    style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
                   ),
                 ),
               ],
@@ -1061,8 +950,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ? null
                     : () {
                         setState(() {
-                          _obscurePassword =
-                              !_obscurePassword;
+                          _obscurePassword = !_obscurePassword;
                         });
                       },
 
@@ -1082,8 +970,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 return 'Ingresa una contraseña';
               }
 
-              if (value.length < 8 ||
-                  value.length > 72) {
+              if (value.length < 8 || value.length > 72) {
                 return 'Debe tener entre 8 y 72 caracteres';
               }
 
@@ -1095,11 +982,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
           const Row(
             children: [
-              Icon(
-                Icons.info_outline_rounded,
-                color: _muted,
-                size: 15,
-              ),
+              Icon(Icons.info_outline_rounded, color: _muted, size: 15),
 
               SizedBox(width: 7),
 
@@ -1107,10 +990,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Text(
                   'Utiliza entre 8 y 72 caracteres.',
 
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: _muted, fontSize: 12),
                 ),
               ),
             ],
@@ -1149,8 +1029,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ? null
                     : () {
                         setState(() {
-                          _obscureConfirmPassword =
-                              !_obscureConfirmPassword;
+                          _obscureConfirmPassword = !_obscureConfirmPassword;
                         });
                       },
 
@@ -1199,27 +1078,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         borderRadius: BorderRadius.circular(11),
 
-        border: Border.all(
-          color: const Color(0xFFD1DAF5),
-        ),
+        border: Border.all(color: const Color(0xFFD1DAF5)),
       ),
 
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
 
         children: [
-          Icon(
-            Icons.verified_user_outlined,
-            color: _blue,
-            size: 25,
-          ),
+          Icon(Icons.verified_user_outlined, color: _blue, size: 25),
 
           SizedBox(width: 12),
 
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 Text(
@@ -1238,11 +1110,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   'Al registrarte, tu cuenta tendrá '
                   'el rol de estudiante.',
 
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 12,
-                    height: 1.5,
-                  ),
+                  style: TextStyle(color: _muted, fontSize: 12, height: 1.5),
                 ),
               ],
             ),
@@ -1268,17 +1136,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           backgroundColor: _blue,
           foregroundColor: _cream,
 
-          disabledBackgroundColor:
-              _blue.withValues(alpha: 0.55),
+          disabledBackgroundColor: _blue.withValues(alpha: 0.55),
 
           disabledForegroundColor: _cream,
 
           elevation: 0,
           shadowColor: Colors.transparent,
 
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
 
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(11),
@@ -1295,14 +1160,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   strokeWidth: 2.5,
                 ),
               )
-
             : Row(
                 children: [
                   Expanded(
                     child: Text(
-                      _currentStep == 2
-                          ? 'Crear cuenta'
-                          : 'Continuar',
+                      _currentStep == 2 ? 'Crear cuenta' : 'Continuar',
 
                       style: const TextStyle(
                         fontSize: 16,
@@ -1311,10 +1173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                   ),
 
-                  const Icon(
-                    Icons.north_east_rounded,
-                    size: 23,
-                  ),
+                  const Icon(Icons.north_east_rounded, size: 23),
                 ],
               ),
       ),
@@ -1346,10 +1205,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: ExcludeFocus(
             excluding: !active,
 
-            child: TickerMode(
-              enabled: active,
-              child: forms[index],
-            ),
+            child: TickerMode(enabled: active, child: forms[index]),
           ),
         );
       }),
@@ -1364,19 +1220,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
     return Container(
       width: double.infinity,
 
-      padding: const EdgeInsets.fromLTRB(
-        25,
-        27,
-        25,
-        24,
-      ),
+      padding: const EdgeInsets.fromLTRB(25, 27, 25, 24),
 
       decoration: const BoxDecoration(
         color: _paper,
 
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(30),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
 
       child: Column(
@@ -1400,11 +1249,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const Text(
             'Forma parte de la comunidad ESCOM.',
 
-            style: TextStyle(
-              color: _muted,
-              fontSize: 14,
-              height: 1.5,
-            ),
+            style: TextStyle(color: _muted, fontSize: 14, height: 1.5),
           ),
 
           const SizedBox(height: 25),
@@ -1431,32 +1276,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
             const SizedBox(height: 12),
 
             OutlinedButton.icon(
-              onPressed: _isLoading
-                  ? null
-                  : _previousStep,
+              onPressed: _isLoading ? null : _previousStep,
 
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                size: 18,
-              ),
+              icon: const Icon(Icons.arrow_back_rounded, size: 18),
 
               label: const Text('Regresar'),
 
               style: OutlinedButton.styleFrom(
                 foregroundColor: _blue,
 
-                minimumSize: const Size(
-                  double.infinity,
-                  48,
-                ),
+                minimumSize: const Size(double.infinity, 48),
 
-                side: const BorderSide(
-                  color: _border,
-                ),
+                side: const BorderSide(color: _border),
 
                 shape: RoundedRectangleBorder(
-                  borderRadius:
-                      BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(11),
                 ),
               ),
             ),
@@ -1468,8 +1302,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           Wrap(
             alignment: WrapAlignment.center,
 
-            crossAxisAlignment:
-                WrapCrossAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
 
             spacing: 3,
 
@@ -1477,23 +1310,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
               const Text(
                 '¿Ya tienes cuenta?',
 
-                style: TextStyle(
-                  color: _muted,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: _muted, fontSize: 13),
               ),
 
               TextButton(
-                onPressed: _isLoading
-                    ? null
-                    : _goToLogin,
+                onPressed: _isLoading ? null : _goToLogin,
 
                 style: TextButton.styleFrom(
                   foregroundColor: _blue,
 
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                 ),
 
                 child: const Text(
@@ -1503,8 +1329,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
 
-                    decoration:
-                        TextDecoration.underline,
+                    decoration: TextDecoration.underline,
 
                     decorationColor: _blue,
                   ),
@@ -1515,18 +1340,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
           const SizedBox(height: 12),
 
-          const Divider(
-            height: 1,
-            thickness: 1,
-            color: Color(0xFFDDDCD4),
-          ),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFDCE3ED)),
 
           const SizedBox(height: 19),
 
           // Pie de página editorial.
           const Row(
-            mainAxisAlignment:
-                MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
             children: [
               Flexible(
@@ -1544,11 +1364,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               SizedBox(width: 10),
 
-              Icon(
-                Icons.auto_awesome_outlined,
-                color: _blue,
-                size: 20,
-              ),
+              Icon(Icons.auto_awesome_outlined, color: _blue, size: 20),
             ],
           ),
         ],
@@ -1570,8 +1386,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
         systemNavigationBarColor: _paper,
 
-        systemNavigationBarIconBrightness:
-            Brightness.dark,
+        systemNavigationBarIconBrightness: Brightness.dark,
 
         systemNavigationBarDividerColor: _paper,
 
@@ -1589,15 +1404,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final topInset =
-                  MediaQuery.of(context).padding.top;
+              final topInset = MediaQuery.of(context).padding.top;
 
               return SingleChildScrollView(
                 controller: _scrollController,
 
                 keyboardDismissBehavior:
-                    ScrollViewKeyboardDismissBehavior
-                        .onDrag,
+                    ScrollViewKeyboardDismissBehavior.onDrag,
 
                 child: Center(
                   child: ConstrainedBox(
@@ -1611,8 +1424,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       color: _paper,
 
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
 
                         children: [
                           // Encabezado editorial.
@@ -1621,9 +1433,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                             child: Column(
                               children: [
-                                SizedBox(
-                                  height: topInset,
-                                ),
+                                SizedBox(height: topInset),
 
                                 _buildHeader(),
                               ],
@@ -1639,9 +1449,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 right: 0,
                                 height: 32,
 
-                                child: ColoredBox(
-                                  color: _blue,
-                                ),
+                                child: ColoredBox(color: _blue),
                               ),
 
                               _buildForm(),
@@ -1671,18 +1479,14 @@ class _RegisterEditorialPainter extends CustomPainter {
   const _RegisterEditorialPainter();
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
+  static const Color _cream = Color(0xFFFFFFFF);
 
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    canvas.drawRect(
-      Offset.zero & size,
-
-      Paint()..color = _blue,
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = _blue);
 
     canvas.save();
 
@@ -1700,10 +1504,7 @@ class _RegisterEditorialPainter extends CustomPainter {
 
     canvas.save();
 
-    canvas.translate(
-      w * 1.02,
-      h * 0.80,
-    );
+    canvas.translate(w * 1.02, h * 0.80);
 
     canvas.rotate(-math.pi / 5);
 
@@ -1726,10 +1527,7 @@ class _RegisterEditorialPainter extends CustomPainter {
     canvas.restore();
 
     // Estrella geométrica de ocho puntas.
-    final starCenter = Offset(
-      w * 0.86,
-      h * 0.17,
-    );
+    final starCenter = Offset(w * 0.86, h * 0.17);
 
     final starRadius = 23.0;
 
@@ -1743,39 +1541,22 @@ class _RegisterEditorialPainter extends CustomPainter {
       final angle = i * math.pi / 4;
 
       final end = Offset(
-        starCenter.dx +
-            math.cos(angle) * starRadius,
+        starCenter.dx + math.cos(angle) * starRadius,
 
-        starCenter.dy +
-            math.sin(angle) * starRadius,
+        starCenter.dy + math.sin(angle) * starRadius,
       );
 
-      canvas.drawLine(
-        starCenter,
-        end,
-        starPaint,
-      );
+      canvas.drawLine(starCenter, end, starPaint);
     }
 
     // Pequeño detalle gráfico.
-    canvas.drawCircle(
-      Offset(
-        w * 0.73,
-        h * 0.12,
-      ),
-
-      2.5,
-
-      Paint()..color = _cream,
-    );
+    canvas.drawCircle(Offset(w * 0.73, h * 0.12), 2.5, Paint()..color = _cream);
 
     canvas.restore();
   }
 
   @override
-  bool shouldRepaint(
-    covariant _RegisterEditorialPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _RegisterEditorialPainter oldDelegate) {
     return false;
   }
 }

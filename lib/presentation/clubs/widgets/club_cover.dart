@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -7,19 +6,14 @@ import '../../../data/models/club_model.dart';
 import '../../common/theme/campus_theme.dart';
 
 class ClubCover extends StatelessWidget {
-  const ClubCover({
-    super.key,
-    required this.club,
-  });
+  const ClubCover({super.key, required this.club});
 
   final ClubModel club;
 
   IconData get _clubIcon {
-    final text = '${club.name} ${club.category} ${club.code}'
-        .toLowerCase();
+    final text = '${club.name} ${club.category} ${club.code}'.toLowerCase();
 
-    if (text.contains('automotr') ||
-        text.contains('vehículo')) {
+    if (text.contains('automotr') || text.contains('vehículo')) {
       return Icons.directions_car_outlined;
     }
 
@@ -29,8 +23,7 @@ class ClubCover extends StatelessWidget {
       return Icons.smart_toy_outlined;
     }
 
-    if (text.contains('seguridad') ||
-        text.contains('hacking')) {
+    if (text.contains('seguridad') || text.contains('hacking')) {
       return Icons.security_rounded;
     }
 
@@ -49,23 +42,19 @@ class ClubCover extends StatelessWidget {
       return Icons.psychology_outlined;
     }
 
-    if (text.contains('deport') ||
-        text.contains('fútbol')) {
+    if (text.contains('deport') || text.contains('fútbol')) {
       return Icons.sports_soccer_outlined;
     }
 
-    if (text.contains('música') ||
-        text.contains('musica')) {
+    if (text.contains('música') || text.contains('musica')) {
       return Icons.music_note_outlined;
     }
 
-    if (text.contains('arte') ||
-        text.contains('cultura')) {
+    if (text.contains('arte') || text.contains('cultura')) {
       return Icons.palette_outlined;
     }
 
-    if (text.contains('ingeniería') ||
-        text.contains('tecnología')) {
+    if (text.contains('ingeniería') || text.contains('tecnología')) {
       return Icons.memory_rounded;
     }
 
@@ -73,10 +62,8 @@ class ClubCover extends StatelessWidget {
   }
 
   int get _colorIndex {
-    return club.code.codeUnits.fold<int>(
-      0,
-      (total, value) => total + value,
-    ) % 4;
+    return club.code.codeUnits.fold<int>(0, (total, value) => total + value) %
+        4;
   }
 
   @override
@@ -90,10 +77,9 @@ class ClubCover extends StatelessWidget {
 
     final background = backgrounds[_colorIndex];
 
-    final foreground =
-        _colorIndex == 0 || _colorIndex == 2
-            ? CampusTheme.cream
-            : CampusTheme.blue;
+    final foreground = _colorIndex == 0 || _colorIndex == 2
+        ? CampusTheme.cream
+        : CampusTheme.blue;
 
     return AspectRatio(
       aspectRatio: 1.35,
@@ -102,19 +88,9 @@ class ClubCover extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            CustomPaint(
-              painter: _ClubCoverPainter(
-                color: foreground,
-              ),
-            ),
+            CustomPaint(painter: _ClubCoverPainter(color: foreground)),
 
-            Center(
-              child: Icon(
-                _clubIcon,
-                size: 65,
-                color: foreground,
-              ),
-            ),
+            Center(child: Icon(_clubIcon, size: 65, color: foreground)),
 
             Positioned(
               top: 12,
@@ -151,9 +127,7 @@ class ClubCover extends StatelessWidget {
 }
 
 class _ClubCoverPainter extends CustomPainter {
-  const _ClubCoverPainter({
-    required this.color,
-  });
+  const _ClubCoverPainter({required this.color});
 
   final Color color;
 
@@ -167,22 +141,12 @@ class _ClubCoverPainter extends CustomPainter {
     canvas.save();
     canvas.clipRect(Offset.zero & size);
 
-    final center = Offset(
-      size.width * 0.50,
-      size.height * 0.50,
-    );
+    final center = Offset(size.width * 0.50, size.height * 0.50);
 
-    final radius = math.min(
-      size.width,
-      size.height,
-    );
+    final radius = math.min(size.width, size.height);
 
     for (int i = 0; i < 4; i++) {
-      canvas.drawCircle(
-        center,
-        radius * (0.31 + i * 0.09),
-        paint,
-      );
+      canvas.drawCircle(center, radius * (0.31 + i * 0.09), paint);
     }
 
     final detailPaint = Paint()
@@ -213,9 +177,7 @@ class _ClubCoverPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _ClubCoverPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _ClubCoverPainter oldDelegate) {
     return oldDelegate.color != color;
   }
 }

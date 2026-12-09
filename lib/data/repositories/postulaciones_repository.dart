@@ -1,4 +1,3 @@
-
 import 'dart:typed_data';
 
 import '../../core/network/api_client.dart';
@@ -11,32 +10,22 @@ class PostulacionesRepository {
 
   /// Consultar las postulaciones del estudiante autenticado.
   Future<List<PostulacionModel>> fetchMine() async {
-    final data = await _api.get<List<dynamic>>(
-      '/postulaciones',
-    );
+    final data = await _api.get<List<dynamic>>('/postulaciones');
 
     return data
-        .map(
-          (item) => PostulacionModel.fromApi(
-            item as Map<String, dynamic>,
-          ),
-        )
+        .map((item) => PostulacionModel.fromApi(item as Map<String, dynamic>))
         .toList(growable: false);
   }
 
   /// Consultar el detalle de una postulación.
   Future<PostulacionModel> fetchDetail(String id) async {
-    final data = await _api.get<Map<String, dynamic>>(
-      '/postulaciones/$id',
-    );
+    final data = await _api.get<Map<String, dynamic>>('/postulaciones/$id');
 
     return PostulacionModel.fromApi(data);
   }
 
   /// Consultar los requisitos documentales activos de un club.
-  Future<List<Map<String, dynamic>>> fetchRequirements(
-    String clubId,
-  ) async {
+  Future<List<Map<String, dynamic>>> fetchRequirements(String clubId) async {
     final data = await _api.get<List<dynamic>>(
       '/postulaciones/requisitos/$clubId',
     );
@@ -50,9 +39,7 @@ class PostulacionesRepository {
   Future<PostulacionModel> createDraft(String clubId) async {
     final data = await _api.post<Map<String, dynamic>>(
       '/postulaciones',
-      body: {
-        'clubId': clubId,
-      },
+      body: {'clubId': clubId},
     );
 
     return PostulacionModel.fromApi(data);
@@ -78,9 +65,7 @@ class PostulacionesRepository {
     required String applicationId,
     required String documentId,
   }) {
-    return _api.getPdf(
-      '/postulaciones/$applicationId/documentos/$documentId',
-    );
+    return _api.getPdf('/postulaciones/$applicationId/documentos/$documentId');
   }
 
   /// Enviar o reenviar una postulación al responsable.

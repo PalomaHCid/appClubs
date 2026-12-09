@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../data/models/club_model.dart';
@@ -6,11 +5,7 @@ import '../../common/theme/campus_theme.dart';
 import 'club_cover.dart';
 
 class CampusClubCard extends StatelessWidget {
-  const CampusClubCard({
-    super.key,
-    required this.club,
-    required this.onTap,
-  });
+  const CampusClubCard({super.key, required this.club, required this.onTap});
 
   final ClubModel club;
   final VoidCallback onTap;
@@ -30,8 +25,7 @@ class CampusClubCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
               ClubCover(club: club),
@@ -39,8 +33,7 @@ class CampusClubCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(
-                  crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       club.category.toUpperCase(),
@@ -76,8 +69,7 @@ class CampusClubCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: CampusTheme.paper
-                            .withValues(alpha: 0.75),
+                        color: CampusTheme.paper.withValues(alpha: 0.75),
                         fontSize: 11,
                         height: 1.4,
                       ),

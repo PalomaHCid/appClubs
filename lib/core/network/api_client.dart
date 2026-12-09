@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
+
 import 'package:http_parser/http_parser.dart';
 
 import 'package:http/http.dart' as http;
@@ -33,9 +34,9 @@ class ApiClient {
     http.Client? httpClient,
     String? baseUrl,
     Duration? timeout,
-  })  : _http = httpClient ?? http.Client(),
-        _baseUrl = baseUrl ?? ApiConfig.baseUrl,
-        _timeout = timeout ?? ApiConfig.timeout;
+  }) : _http = httpClient ?? http.Client(),
+       _baseUrl = baseUrl ?? ApiConfig.baseUrl,
+       _timeout = timeout ?? ApiConfig.timeout;
 
   final TokenProvider? _tokenProvider;
   final http.Client _http;
@@ -47,57 +48,54 @@ class ApiClient {
   /// Emite cuando una petición **con token** responde 401
   /// (token vencido, sesión reemplazada o cuenta desactivada).
   /// La sesión debe escucharlo para borrar el token y mandar al login.
-  Stream<ApiException> get unauthorizedEvents =>
-      _unauthorizedController.stream;
+  Stream<ApiException> get unauthorizedEvents => _unauthorizedController.stream;
 
   Future<T> get<T>(
     String path, {
     Map<String, dynamic>? query,
     bool auth = true,
-  }) =>
-      _send<T>('GET', path, query: query, auth: auth);
+  }) => _send<T>('GET', path, query: query, auth: auth);
 
   Future<T> post<T>(
     String path, {
     Object? body,
     Map<String, dynamic>? query,
     bool auth = true,
-  }) =>
-      _send<T>('POST', path, body: body, query: query, auth: auth);
+  }) => _send<T>('POST', path, body: body, query: query, auth: auth);
 
   Future<T> patch<T>(
     String path, {
     Object? body,
     Map<String, dynamic>? query,
     bool auth = true,
-  }) =>
-      _send<T>('PATCH', path, body: body, query: query, auth: auth);
+  }) => _send<T>('PATCH', path, body: body, query: query, auth: auth);
 
   Future<T> put<T>(
     String path, {
     Object? body,
     Map<String, dynamic>? query,
     bool auth = true,
-  }) =>
-      _send<T>('PUT', path, body: body, query: query, auth: auth);
+  }) => _send<T>('PUT', path, body: body, query: query, auth: auth);
 
   Future<T> delete<T>(
     String path, {
     Object? body,
     Map<String, dynamic>? query,
     bool auth = true,
-  }) =>
-      _send<T>('DELETE', path, body: body, query: query, auth: auth);
+  }) => _send<T>('DELETE', path, body: body, query: query, auth: auth);
 
   /// Envía un archivo multipart conservando el manejo de sesión y errores.
-  Future<T> putFile<T>(String path, {
+  Future<T> putFile<T>(
+    String path, {
     required String field,
     required List<int> bytes,
     required String filename,
   }) {
     final request = http.MultipartRequest('PUT', _buildUri(path, null))
       ..headers['Accept'] = 'application/json'
-      ..files.add(http.MultipartFile.fromBytes(field, bytes, filename: filename));
+      ..files.add(
+        http.MultipartFile.fromBytes(field, bytes, filename: filename),
+      );
     return _execute<T>(request, auth: true);
   }
 
@@ -108,10 +106,7 @@ class ApiClient {
     required List<int> bytes,
     required String filename,
   }) {
-    final request = http.MultipartRequest(
-      'POST',
-      _buildUri(path, null),
-    )
+    final request = http.MultipartRequest('POST', _buildUri(path, null))
       ..headers['Accept'] = 'application/json'
       ..files.add(
         http.MultipartFile.fromBytes(
@@ -122,26 +117,52 @@ class ApiClient {
         ),
       );
 
-    return _execute<T>(
-      request,
-      auth: true,
-    );
+    return _execute<T>(request, auth: true);
   }
 
   /// Descarga un PDF privado utilizando la sesión actual.
   Future<Uint8List> getPdf(String path) {
-    final request = http.Request(
-      'GET',
-      _buildUri(path, null),
-    )..headers['Accept'] = 'application/pdf';
+    final request = http.Request('GET', _buildUri(path, null))
+      ..headers['Accept'] = 'application/pdf';
 
-    return _execute<Uint8List>(
-      request,
-      auth: true,
-      binaryPdf: true,
-    );
+    return _execute<Uint8List>(request, auth: true, binaryPdf: true);
   }
 
+  Future<List<int>> downloadPrivatePdf(String path) async {
+    final token = await _tokenProvider?.call();
+    if (token == null || token.isEmpty) {
+      throw StateError('Inicia sesión para consultar el documento.');
+    }
+    final request = http.Request('GET', _buildUri(path, null))
+      ..followRedirects = false
+      ..headers['Authorization'] = 'Bearer $token'
+      ..headers['Accept'] = 'application/pdf';
+    final http.Response response;
+    try {
+      response = await http.Response.fromStream(
+        await _http.send(request).timeout(_timeout),
+      ).timeout(_timeout);
+    } on TimeoutException {
+      throw const ApiException.timeout();
+    } on http.ClientException {
+      throw const ApiException.network();
+    }
+    if (response.statusCode != 200) {
+      final error = ApiException.fromResponse(
+        response.statusCode,
+        _decodeBody(response),
+      );
+      if (error.isUnauthorized) _unauthorizedController.add(error);
+      throw error;
+    }
+    final bytes = response.bodyBytes;
+    if (bytes.length < 5 ||
+        bytes.length > 5 * 1024 * 1024 ||
+        String.fromCharCodes(bytes.take(5)) != '%PDF-') {
+      throw StateError('El servidor no devolvió un PDF válido.');
+    }
+    return bytes;
+  }
 
   Future<T> _send<T>(
     String method,
@@ -185,18 +206,16 @@ class ApiClient {
       throw const ApiException.network();
     }
 
-
     final status = response.statusCode;
 
     // Los documentos PDF se reciben como bytes,
     // no como respuestas JSON.
     if (binaryPdf && status >= 200 && status < 300) {
-      final contentType =
-          response.headers['content-type']
-              ?.split(';')
-              .first
-              .trim()
-              .toLowerCase();
+      final contentType = response.headers['content-type']
+          ?.split(';')
+          .first
+          .trim()
+          .toLowerCase();
 
       if (contentType != 'application/pdf') {
         throw ApiException.invalidResponse(status);
@@ -206,10 +225,7 @@ class ApiClient {
 
       // Comprobar la firma básica de un PDF: %PDF-
       if (bytes.length < 5 ||
-          ascii.decode(
-            bytes.sublist(0, 5),
-            allowInvalid: true,
-          ) != '%PDF-') {
+          ascii.decode(bytes.sublist(0, 5), allowInvalid: true) != '%PDF-') {
         throw ApiException.invalidResponse(status);
       }
 
@@ -221,7 +237,6 @@ class ApiClient {
     }
 
     final decoded = _decodeBody(response);
-
 
     if (status < 200 || status >= 300) {
       final error = ApiException.fromResponse(status, decoded);

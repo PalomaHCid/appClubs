@@ -1,3 +1,6 @@
+import 'management_action_card.dart';
+import '../common/widgets/campus_animations.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -286,7 +289,7 @@ class _RequirementsScreenState extends State<RequirementsScreen> {
       children: [
         ManagementHeader(
           label: 'CAMPUS / MI GESTIÓN',
-          title: 'Requisitos documentales',
+          title: 'Documentos requeridos',
           subtitle: widget.clubName,
         ),
         ManagementCard(
@@ -324,7 +327,7 @@ class _RequirementsScreenState extends State<RequirementsScreen> {
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Edición bloqueada',
+                        'Requisitos temporalmente bloqueados',
                         style: CampusTheme.cardTitle,
                       ),
                     ),
@@ -341,11 +344,12 @@ class _RequirementsScreenState extends State<RequirementsScreen> {
               ],
             ),
           ),
-        ElevatedButton.icon(
-          style: CampusTheme.primaryButton,
-          onPressed: _busy || locked ? null : () => _edit(),
-          icon: const Icon(Icons.add),
-          label: const Text('Nuevo requisito'),
+        ManagementActionCard(
+          icon: Icons.add,
+          title: 'Agregar documento',
+          subtitle: 'Define un documento obligatorio u opcional.',
+          primary: true,
+          onTap: _busy || locked ? null : () => _edit(),
         ),
         const SizedBox(height: 16),
         if (_busy) const LinearProgressIndicator(color: CampusTheme.blue),
@@ -397,7 +401,7 @@ class _RequirementsScreenState extends State<RequirementsScreen> {
                   await _refresh();
                 }
               },
-              child: _content(snapshot.requireData),
+              child: CampusEntrance(child: _content(snapshot.requireData)),
             );
           },
         ),
@@ -472,7 +476,7 @@ class _RequirementFormState extends State<_RequirementForm> {
       appBar: AppBar(
         backgroundColor: CampusTheme.paper,
         foregroundColor: CampusTheme.ink,
-        title: Text(editing ? 'Editar requisito' : 'Nuevo requisito'),
+        title: Text(editing ? 'Editar requisito' : 'Agregar documento'),
       ),
       body: SafeArea(
         child: Form(
@@ -482,7 +486,7 @@ class _RequirementFormState extends State<_RequirementForm> {
             children: [
               ManagementHeader(
                 label: 'CAMPUS / DOCUMENTACIÓN',
-                title: editing ? 'Editar requisito' : 'Nuevo requisito',
+                title: editing ? 'Editar requisito' : 'Agregar documento',
                 subtitle: 'Configura la documentación de ingreso.',
               ),
               TextFormField(
@@ -544,7 +548,7 @@ class _RequirementFormState extends State<_RequirementForm> {
                 style: CampusTheme.primaryButton,
                 onPressed: _save,
                 icon: const Icon(Icons.save_outlined),
-                label: const Text('Guardar requisito'),
+                label: const Text('Guardar'),
               ),
             ],
           ),

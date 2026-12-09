@@ -1,3 +1,6 @@
+import '../common/widgets/campus_animations.dart';
+import 'management_action_card.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -212,7 +215,10 @@ class _ManagerScreenState extends State<ManagerScreen> {
               style: CampusTheme.caption,
             ),
           const SizedBox(height: 12),
-          PostulacionStatus(application: application),
+          CampusAnimatedStatus(
+            status: field(row, 'estado'),
+            child: PostulacionStatus(application: application),
+          ),
           const SizedBox(height: 12),
           Text(
             '${documents.length} documentos adjuntos',
@@ -255,7 +261,7 @@ class _ManagerScreenState extends State<ManagerScreen> {
             label: Text(
               application.isUnderReview
                   ? 'Revisar documentación'
-                  : 'Consultar postulación',
+                  : 'Ver solicitud',
             ),
           ),
         ],
@@ -301,15 +307,19 @@ class _ManagerScreenState extends State<ManagerScreen> {
                 '$pending solicitudes por resolver · '
                 '${data.members.length} integrantes',
           ),
-          ElevatedButton.icon(
-            style: CampusTheme.primaryButton,
-            onPressed: () => _openRequirements(club),
-            icon: const Icon(Icons.assignment_outlined),
-            label: const Text('Gestionar requisitos documentales'),
+          ManagementActionCard(
+            icon: Icons.assignment_outlined,
+            title: 'Documentos requeridos',
+            subtitle: 'Configura los documentos de ingreso.',
+            primary: true,
+            onTap: () => _openRequirements(club),
           ),
           const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(
+          ManagementActionCard(
+            icon: Icons.campaign_outlined,
+            title: 'Anuncios y eventos',
+            subtitle: 'Publica y administra actividades.',
+            onTap: () => Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (_) => ExtrasScreen(
                   clubId: field(club, 'id'),
@@ -318,10 +328,17 @@ class _ManagerScreenState extends State<ManagerScreen> {
                 ),
               ),
             ),
-            icon: const Icon(Icons.campaign_outlined),
-            label: const Text('Gestionar anuncios y eventos'),
           ),
           const SizedBox(height: 24),
+          Builder(
+            builder: (tabContext) => ManagementActionCard(
+              icon: Icons.groups_outlined,
+              title: 'Integrantes',
+              subtitle: '${data.members.length} estudiantes inscritos',
+              onTap: () => DefaultTabController.of(tabContext).animateTo(1),
+            ),
+          ),
+          const SizedBox(height: 20),
           const Text('Solicitudes de ingreso', style: CampusTheme.sectionTitle),
           const SizedBox(height: 12),
           _filterBar(),

@@ -30,15 +30,16 @@ class ClubModel {
 
     String? manager;
     if (responsable is Map<String, dynamic>) {
-      manager = [
-        responsable['nombre'],
-        responsable['apellidoPaterno'],
-        responsable['apellidoMaterno'],
-      ]
-          .whereType<String>()
-          .map((part) => part.trim())
-          .where((part) => part.isNotEmpty)
-          .join(' ');
+      manager =
+          [
+                responsable['nombre'],
+                responsable['apellidoPaterno'],
+                responsable['apellidoMaterno'],
+              ]
+              .whereType<String>()
+              .map((part) => part.trim())
+              .where((part) => part.isNotEmpty)
+              .join(' ');
     }
 
     return ClubModel(

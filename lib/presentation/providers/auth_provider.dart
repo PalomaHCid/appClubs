@@ -15,12 +15,10 @@ enum AuthStatus { unknown, authenticated, unauthenticated }
 class AuthProvider extends ChangeNotifier {
   /// [unauthorizedEvents] viene de `ApiClient.unauthorizedEvents`: cualquier
   /// 401 con token cierra la sesión local y el router manda al login.
-  AuthProvider(
-    this._repository, {
-    Stream<ApiException>? unauthorizedEvents,
-  }) {
-    _unauthorizedSubscription =
-        unauthorizedEvents?.listen((_) => _expireSession());
+  AuthProvider(this._repository, {Stream<ApiException>? unauthorizedEvents}) {
+    _unauthorizedSubscription = unauthorizedEvents?.listen(
+      (_) => _expireSession(),
+    );
     _restoreSession();
   }
 
@@ -50,8 +48,9 @@ class AuthProvider extends ChangeNotifier {
 
   void _setSession(UserModel? user) {
     _profile = user;
-    _status =
-        user == null ? AuthStatus.unauthenticated : AuthStatus.authenticated;
+    _status = user == null
+        ? AuthStatus.unauthenticated
+        : AuthStatus.authenticated;
     notifyListeners();
   }
 
@@ -87,12 +86,16 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> editProfile(Map<String,dynamic> data) async {
+  Future<void> editProfile(Map<String, dynamic> data) async {
     final currentUid = uid;
     final user = await _repository.editProfile(data);
-    if (uid == currentUid && isAuthenticated && user.uid == currentUid) _setSession(user);
+    if (uid == currentUid && isAuthenticated && user.uid == currentUid) {
+      _setSession(user);
+    }
   }
-  Future<void> changePassword(String current, String next) => _repository.changePassword(current,next);
+
+  Future<void> changePassword(String current, String next) =>
+      _repository.changePassword(current, next);
 
   /// Devuelve `null` si el inicio de sesión fue exitoso o el error del back
   /// (mensaje y detalles) para mostrarlo en pantalla.
@@ -174,6 +177,15 @@ class AuthProvider extends ChangeNotifier {
   ///
   /// Si la API falla (sin red o token ya vencido) la sesión local se cierra
   /// igual: el token del back queda invalidado en el siguiente login.
+  Future<void> deleteAccount() async {
+    final currentUid = uid;
+    await _repository.deleteAccount();
+
+    if (uid == currentUid) {
+      _setSession(null);
+    }
+  }
+
   Future<void> logout() async {
     try {
       await _repository.logout();

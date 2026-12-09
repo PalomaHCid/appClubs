@@ -11,10 +11,7 @@ void showApiErrorSnackBar(BuildContext context, Object error) {
 
 /// Igual que [showApiErrorSnackBar], pero con un [ScaffoldMessengerState]
 /// obtenido antes de un `await` (cuando el widget puede desmontarse).
-void showApiErrorWithMessenger(
-  ScaffoldMessengerState messenger,
-  Object error,
-) {
+void showApiErrorWithMessenger(ScaffoldMessengerState messenger, Object error) {
   final apiError = ApiException.from(error);
   messenger
     ..hideCurrentSnackBar()

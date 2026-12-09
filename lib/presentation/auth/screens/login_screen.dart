@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -12,7 +11,6 @@ import '../../common/widgets/api_error_view.dart';
 import '../../providers/auth_provider.dart';
 
 // CLUBHUB — CAMPUS EDITION
-
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -33,11 +31,11 @@ class _LoginScreenState extends State<LoginScreen> {
   ApiException? _error;
 
   // IDENTIDAD VISUAL
-  // 
+  //
 
   static const Color _blue = Color(0xFF193CC6);
-  static const Color _cream = Color(0xFFFFF1CF);
-  static const Color _paper = Color(0xFFFFFDF6);
+  static const Color _cream = Color(0xFFFFFFFF);
+  static const Color _paper = Color(0xFFF5F7FC);
   static const Color _ink = Color(0xFF17213B);
   static const Color _muted = Color(0xFF62636C);
   static const Color _border = Color(0xFFCCCBC2);
@@ -50,9 +48,9 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  // 
+  //
   // AUTENTICACIÓN
-  // 
+  //
 
   Future<void> _login() async {
     if (_isLoading) return;
@@ -67,9 +65,9 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     final error = await context.read<AuthProvider>().login(
-          email: _emailController.text,
-          password: _passwordController.text,
-        );
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
 
     // GoRouter realiza la redirección automáticamente
     // cuando el inicio de sesión es exitoso.
@@ -82,9 +80,9 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  // 
+  //
   // ESTILO DE LOS CAMPOS
-  // 
+  //
 
   InputDecoration _decoration({
     required String hint,
@@ -93,10 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }) {
     final normalBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(11),
-      borderSide: const BorderSide(
-        color: _border,
-        width: 1,
-      ),
+      borderSide: const BorderSide(color: _border, width: 1),
     );
 
     return InputDecoration(
@@ -108,21 +103,14 @@ class _LoginScreenState extends State<LoginScreen> {
         fontWeight: FontWeight.w400,
       ),
 
-      prefixIcon: Icon(
-        icon,
-        color: _blue,
-        size: 21,
-      ),
+      prefixIcon: Icon(icon, color: _blue, size: 21),
 
       suffixIcon: suffix,
 
       filled: true,
       fillColor: _paper,
 
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 18,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
 
       border: normalBorder,
       enabledBorder: normalBorder,
@@ -130,25 +118,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(
-          color: _blue,
-          width: 1.6,
-        ),
+        borderSide: const BorderSide(color: _blue, width: 1.6),
       ),
 
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(
-          color: _errorColor,
-        ),
+        borderSide: const BorderSide(color: _errorColor),
       ),
 
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(11),
-        borderSide: const BorderSide(
-          color: _errorColor,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: _errorColor, width: 1.5),
       ),
 
       errorMaxLines: 2,
@@ -169,9 +149,9 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // 
+  //
   // ENCABEZADO CAMPUS EDITION
-  // 
+  //
 
   Widget _buildHeader(double height) {
     return SizedBox(
@@ -184,16 +164,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
           children: [
             // Patrón universitario.
-            const CustomPaint(
-              painter: _CampusPatternPainter(),
-            ),
+            const CustomPaint(painter: _CampusPatternPainter()),
 
             // Logotipo central.
             Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 32),
 
                 child: SizedBox(
                   width: double.infinity,
@@ -257,102 +233,85 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // 
+  //
   // BOTÓN DE INICIO DE SESIÓN
-  // 
+  //
 
   Widget _buildLoginButton() {
     return SizedBox(
       width: double.infinity,
       height: 57,
-
       child: ElevatedButton(
         onPressed: _isLoading ? null : _login,
-
         style: ElevatedButton.styleFrom(
           backgroundColor: _blue,
           foregroundColor: _cream,
-
-          disabledBackgroundColor:
-              _blue.withValues(alpha: 0.55),
-
+          disabledBackgroundColor: _blue.withValues(alpha: 0.55),
           disabledForegroundColor: _cream,
-
           elevation: 0,
           shadowColor: Colors.transparent,
-
-          padding: const EdgeInsets.symmetric(
-            horizontal: 20,
-          ),
-
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(11),
           ),
         ),
-
-        child: _isLoading
-            ? const SizedBox(
-                width: 23,
-                height: 23,
-
-                child: CircularProgressIndicator(
-                  color: _cream,
-                  strokeWidth: 2.5,
-                ),
-              )
-
-            : const Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Iniciar sesión',
-
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.1,
+        child: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          child: _isLoading
+              ? const SizedBox(
+                  key: ValueKey('loading'),
+                  width: 23,
+                  height: 23,
+                  child: CircularProgressIndicator(
+                    color: _cream,
+                    strokeWidth: 2.5,
+                  ),
+                )
+              : const Row(
+                  key: ValueKey('login'),
+                  children: [
+                    SizedBox(width: 23),
+                    Expanded(
+                      child: Text(
+                        'Iniciar sesión',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.1,
+                        ),
                       ),
                     ),
-                  ),
-
-                  Icon(
-                    Icons.north_east_rounded,
-                    size: 23,
-                  ),
-                ],
-              ),
+                    Icon(Icons.north_east_rounded, size: 23),
+                  ],
+                ),
+        ),
       ),
     );
   }
 
-  // 
+  //
   // FORMULARIO
-  // 
+  //
 
   Widget _buildForm() {
     return Container(
       width: double.infinity,
 
-      padding: const EdgeInsets.fromLTRB(
-        25,
-        27,
-        25,
-        23,
-      ),
+      padding: const EdgeInsets.fromLTRB(25, 27, 25, 23),
 
       decoration: const BoxDecoration(
         color: _paper,
 
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(30),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
 
       child: Form(
         key: _formKey,
 
-        autovalidateMode:
-            AutovalidateMode.onUserInteraction,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
 
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -392,11 +351,7 @@ class _LoginScreenState extends State<LoginScreen> {
             const Text(
               'Vuelve a conectar con lo que te apasiona.',
 
-              style: TextStyle(
-                color: _muted,
-                fontSize: 14,
-                height: 1.5,
-              ),
+              style: TextStyle(color: _muted, fontSize: 14, height: 1.5),
             ),
 
             const SizedBox(height: 25),
@@ -404,7 +359,6 @@ class _LoginScreenState extends State<LoginScreen> {
             // ------------------------------------------------
             // CORREO PERSONAL
             // ------------------------------------------------
-
             _label('Correo personal'),
 
             TextFormField(
@@ -419,10 +373,7 @@ class _LoginScreenState extends State<LoginScreen> {
               autocorrect: false,
               enableSuggestions: false,
 
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 15,
-              ),
+              style: const TextStyle(color: _ink, fontSize: 15),
 
               decoration: _decoration(
                 hint: 'Ingresa tu correo',
@@ -430,14 +381,11 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
 
               validator: (value) {
-                if (value == null ||
-                    value.trim().isEmpty) {
+                if (value == null || value.trim().isEmpty) {
                   return 'Ingresa tu correo electrónico';
                 }
 
-                if (!RegExp(
-                  r'^[^@]+@[^@]+\.[^@]+$',
-                ).hasMatch(value.trim())) {
+                if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(value.trim())) {
                   return 'Ingresa un correo válido';
                 }
 
@@ -450,7 +398,6 @@ class _LoginScreenState extends State<LoginScreen> {
             // ------------------------------------------------
             // CONTRASEÑA
             // ------------------------------------------------
-
             _label('Contraseña'),
 
             TextFormField(
@@ -466,10 +413,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
               onFieldSubmitted: (_) => _login(),
 
-              style: const TextStyle(
-                color: _ink,
-                fontSize: 15,
-              ),
+              style: const TextStyle(color: _ink, fontSize: 15),
 
               decoration: _decoration(
                 hint: 'Tu contraseña',
@@ -494,8 +438,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ? null
                       : () {
                           setState(() {
-                            _obscurePassword =
-                                !_obscurePassword;
+                            _obscurePassword = !_obscurePassword;
                           });
                         },
                 ),
@@ -515,7 +458,6 @@ class _LoginScreenState extends State<LoginScreen> {
             // ------------------------------------------------
             // RECUPERAR CONTRASEÑA
             // ------------------------------------------------
-
             Align(
               alignment: Alignment.centerRight,
 
@@ -534,10 +476,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: const Text(
                   '¿Olvidaste tu contraseña?',
 
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -547,7 +486,6 @@ class _LoginScreenState extends State<LoginScreen> {
             // ------------------------------------------------
             // ERRORES DE LA API
             // ------------------------------------------------
-
             if (_error != null) ...[
               ApiErrorView(error: _error!),
               const SizedBox(height: 16),
@@ -556,7 +494,6 @@ class _LoginScreenState extends State<LoginScreen> {
             // ------------------------------------------------
             // BOTÓN PRINCIPAL
             // ------------------------------------------------
-
             _buildLoginButton(),
 
             const SizedBox(height: 18),
@@ -564,12 +501,10 @@ class _LoginScreenState extends State<LoginScreen> {
             // ------------------------------------------------
             // REGISTRO
             // ------------------------------------------------
-
             Wrap(
               alignment: WrapAlignment.center,
 
-              crossAxisAlignment:
-                  WrapCrossAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
 
               spacing: 3,
 
@@ -577,10 +512,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const Text(
                   '¿Eres nuevo aquí?',
 
-                  style: TextStyle(
-                    color: _muted,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: _muted, fontSize: 13),
                 ),
 
                 TextButton(
@@ -593,9 +525,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   style: TextButton.styleFrom(
                     foregroundColor: _blue,
 
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                   ),
 
                   child: const Text(
@@ -605,8 +535,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
 
-                      decoration:
-                          TextDecoration.underline,
+                      decoration: TextDecoration.underline,
 
                       decorationColor: _blue,
                     ),
@@ -617,21 +546,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
             const SizedBox(height: 12),
 
-            const Divider(
-              height: 1,
-              thickness: 1,
-              color: Color(0xFFDDDCD4),
-            ),
+            const Divider(height: 1, thickness: 1, color: Color(0xFFDCE3ED)),
 
             const SizedBox(height: 19),
 
             // ------------------------------------------------
             // PIE DE PÁGINA
             // ------------------------------------------------
-
             const Row(
-              mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
               children: [
                 Flexible(
@@ -649,11 +572,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 SizedBox(width: 10),
 
-                Icon(
-                  Icons.auto_awesome_outlined,
-                  color: _blue,
-                  size: 20,
-                ),
+                Icon(Icons.auto_awesome_outlined, color: _blue, size: 20),
               ],
             ),
           ],
@@ -662,9 +581,9 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // 
+  //
   // ESTRUCTURA PRINCIPAL
-  // 
+  //
 
   @override
   Widget build(BuildContext context) {
@@ -692,8 +611,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final topInset =
-                  MediaQuery.of(context).padding.top;
+              final topInset = MediaQuery.of(context).padding.top;
 
               final keyboardVisible =
                   MediaQuery.of(context).viewInsets.bottom > 0;
@@ -701,8 +619,8 @@ class _LoginScreenState extends State<LoginScreen> {
               final headerHeight = keyboardVisible
                   ? 230.0
                   : (constraints.maxHeight * 0.32)
-                      .clamp(230.0, 310.0)
-                      .toDouble();
+                        .clamp(230.0, 310.0)
+                        .toDouble();
 
               return SingleChildScrollView(
                 keyboardDismissBehavior:
@@ -719,8 +637,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: _paper,
 
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
 
                         children: [
                           // Encabezado azul.
@@ -746,9 +663,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 right: 0,
                                 height: 32,
 
-                                child: ColoredBox(
-                                  color: _blue,
-                                ),
+                                child: ColoredBox(color: _blue),
                               ),
 
                               _buildForm(),
@@ -768,12 +683,12 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-// 
+//
 
 class _CampusPatternPainter extends CustomPainter {
   const _CampusPatternPainter();
 
-  static const Color cream = Color(0xFFFFF1CF);
+  static const Color cream = Color(0xFFFFFFFF);
   static const Color blue = Color(0xFF193CC6);
 
   @override
@@ -782,10 +697,7 @@ class _CampusPatternPainter extends CustomPainter {
     final h = size.height;
 
     // Fondo principal.
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()..color = blue,
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = blue);
 
     // Estilo de las figuras.
     final stroke = Paint()
@@ -802,10 +714,7 @@ class _CampusPatternPainter extends CustomPainter {
       ..isAntiAlias = true;
 
     // Escala adaptable a las dimensiones del teléfono.
-    final scale = math.min(
-      w / 390,
-      h / 270,
-    ).clamp(0.50, 1.15).toDouble();
+    final scale = math.min(w / 390, h / 270).clamp(0.50, 1.15).toDouble();
 
     // Distribución controlada de las figuras.
     // Se reserva el espacio central para el logotipo.
@@ -850,10 +759,7 @@ class _CampusPatternPainter extends CustomPainter {
     for (int i = 0; i < positions.length; i++) {
       canvas.save();
 
-      canvas.translate(
-        positions[i].dx,
-        positions[i].dy,
-      );
+      canvas.translate(positions[i].dx, positions[i].dy);
 
       canvas.scale(scale);
 
@@ -914,17 +820,13 @@ class _CampusPatternPainter extends CustomPainter {
     ];
 
     for (final position in dotPositions) {
-      canvas.drawCircle(
-        position,
-        2.5,
-        fill,
-      );
+      canvas.drawCircle(position, 2.5, fill);
     }
   }
 
-  // 
+  //
   // SÍMBOLO DE PROGRAMACIÓN
-  // 
+  //
 
   void _drawCode(Canvas canvas, Paint paint) {
     final left = Path()
@@ -940,29 +842,16 @@ class _CampusPatternPainter extends CustomPainter {
     canvas.drawPath(left, paint);
     canvas.drawPath(right, paint);
 
-    canvas.drawLine(
-      const Offset(5, -16),
-      const Offset(-5, 16),
-      paint,
-    );
+    canvas.drawLine(const Offset(5, -16), const Offset(-5, 16), paint);
   }
 
-  // 
+  //
   // ROBOT
-  // 
+  //
 
-  void _drawRobot(
-    Canvas canvas,
-    Paint stroke,
-    Paint fill,
-  ) {
+  void _drawRobot(Canvas canvas, Paint stroke, Paint fill) {
     final head = RRect.fromRectAndRadius(
-      const Rect.fromLTWH(
-        -19,
-        -13,
-        38,
-        28,
-      ),
+      const Rect.fromLTWH(-19, -13, 38, 28),
 
       const Radius.circular(6),
     );
@@ -970,69 +859,33 @@ class _CampusPatternPainter extends CustomPainter {
     canvas.drawRRect(head, stroke);
 
     // Antena.
-    canvas.drawLine(
-      const Offset(0, -13),
-      const Offset(0, -21),
-      stroke,
-    );
+    canvas.drawLine(const Offset(0, -13), const Offset(0, -21), stroke);
 
-    canvas.drawCircle(
-      const Offset(0, -23),
-      2.5,
-      fill,
-    );
+    canvas.drawCircle(const Offset(0, -23), 2.5, fill);
 
     // Ojo izquierdo.
-    canvas.drawCircle(
-      const Offset(-8, -2),
-      2.8,
-      fill,
-    );
+    canvas.drawCircle(const Offset(-8, -2), 2.8, fill);
 
     // Ojo derecho.
-    canvas.drawCircle(
-      const Offset(8, -2),
-      2.8,
-      fill,
-    );
+    canvas.drawCircle(const Offset(8, -2), 2.8, fill);
 
     // Boca.
-    canvas.drawLine(
-      const Offset(-7, 8),
-      const Offset(7, 8),
-      stroke,
-    );
+    canvas.drawLine(const Offset(-7, 8), const Offset(7, 8), stroke);
 
     // Orejas izquierdas.
-    canvas.drawLine(
-      const Offset(-24, -5),
-      const Offset(-19, -5),
-      stroke,
-    );
+    canvas.drawLine(const Offset(-24, -5), const Offset(-19, -5), stroke);
 
-    canvas.drawLine(
-      const Offset(-24, 6),
-      const Offset(-19, 6),
-      stroke,
-    );
+    canvas.drawLine(const Offset(-24, 6), const Offset(-19, 6), stroke);
 
     // Orejas derechas.
-    canvas.drawLine(
-      const Offset(19, -5),
-      const Offset(24, -5),
-      stroke,
-    );
+    canvas.drawLine(const Offset(19, -5), const Offset(24, -5), stroke);
 
-    canvas.drawLine(
-      const Offset(19, 6),
-      const Offset(24, 6),
-      stroke,
-    );
+    canvas.drawLine(const Offset(19, 6), const Offset(24, 6), stroke);
   }
 
-  // 
+  //
   // LIBRO ABIERTO
-  // 
+  //
 
   void _drawBook(Canvas canvas, Paint paint) {
     final book = Path()
@@ -1050,29 +903,16 @@ class _CampusPatternPainter extends CustomPainter {
 
   // ==========================================================
   // PLANETA
-  // 
+  //
 
   void _drawPlanet(Canvas canvas, Paint paint) {
-    canvas.drawCircle(
-      Offset.zero,
-      15,
-      paint,
-    );
+    canvas.drawCircle(Offset.zero, 15, paint);
 
     canvas.save();
 
     canvas.rotate(-math.pi / 4);
 
-    canvas.drawOval(
-      const Rect.fromLTWH(
-        -26,
-        -8,
-        52,
-        16,
-      ),
-
-      paint,
-    );
+    canvas.drawOval(const Rect.fromLTWH(-26, -8, 52, 16), paint);
 
     canvas.restore();
   }
@@ -1081,11 +921,7 @@ class _CampusPatternPainter extends CustomPainter {
   // SÍMBOLOS PEQUEÑOS
   // ==========================================================
 
-  void _drawPlus(
-    Canvas canvas,
-    Offset center,
-    Paint paint,
-  ) {
+  void _drawPlus(Canvas canvas, Offset center, Paint paint) {
     canvas.drawLine(
       center + const Offset(-4, 0),
       center + const Offset(4, 0),
@@ -1100,9 +936,7 @@ class _CampusPatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _CampusPatternPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant _CampusPatternPainter oldDelegate) {
     return false;
   }
 }

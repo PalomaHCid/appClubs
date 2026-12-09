@@ -37,12 +37,18 @@ class RemindersProvider extends ChangeNotifier {
   Future<void> _init() async {
     if (_initialized) return;
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
-      throw StateError('Los recordatorios de esta versión están disponibles en Android.');
+      throw StateError(
+        'Los recordatorios de esta versión están disponibles en Android.',
+      );
     }
-    final result = await _plugin.initialize(settings: const InitializationSettings(
-      android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-    ));
-    if (result != true) throw StateError('No se pudieron iniciar las notificaciones.');
+    final result = await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      ),
+    );
+    if (result != true) {
+      throw StateError('No se pudieron iniciar las notificaciones.');
+    }
     _initialized = true;
   }
 
@@ -54,7 +60,9 @@ class RemindersProvider extends ChangeNotifier {
         if (data['uid'] == uid && data['event'] is String) {
           result[data['event'] as String] = item.id;
         }
-      } catch (_) { /* No es un recordatorio de ClubHub. */ }
+      } catch (_) {
+        /* No es un recordatorio de ClubHub. */
+      }
     }
     if (_uid == uid) _pending = result;
   }
@@ -91,7 +99,9 @@ class RemindersProvider extends ChangeNotifier {
           await _refreshPending(uid);
         }
       } catch (_) {
-        if (generation == _generation) _error = 'No se pudieron cargar los recordatorios.';
+        if (generation == _generation) {
+          _error = 'No se pudieron cargar los recordatorios.';
+        }
       } finally {
         if (generation == _generation) {
           _busy = false;
@@ -126,7 +136,9 @@ class RemindersProvider extends ChangeNotifier {
         }
       } catch (e) {
         if (generation == _generation) {
-          _error = e is StateError ? e.message.toString() : 'No se pudo completar la operación de notificaciones.';
+          _error = e is StateError
+              ? e.message.toString()
+              : 'No se pudo completar la operación de notificaciones.';
         }
       } finally {
         if (generation == _generation) {
@@ -140,10 +152,17 @@ class RemindersProvider extends ChangeNotifier {
   }
 
   Future<void> _permission() async {
-    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
     if (android == null) throw StateError('Notificaciones no disponibles.');
     final granted = await android.requestNotificationsPermission();
-    if (granted != true) throw StateError('Permite las notificaciones de ClubHub en los ajustes de Android.');
+    if (granted != true) {
+      throw StateError(
+        'Permite las notificaciones de ClubHub en los ajustes de Android.',
+      );
+    }
   }
 
   Future<bool> setEnabled(bool value) => _run((uid) async {
@@ -157,7 +176,9 @@ class RemindersProvider extends ChangeNotifier {
   });
 
   Future<bool> setMinutes(int value) => _run((uid) async {
-    if (![15, 30, 60].contains(value)) throw StateError('Anticipación no válida.');
+    if (![15, 30, 60].contains(value)) {
+      throw StateError('Anticipación no válida.');
+    }
     await _prefs.setInt(_key(uid, 'minutes'), value);
     if (_uid == uid) _minutes = value;
   });
@@ -169,26 +190,38 @@ class RemindersProvider extends ChangeNotifier {
   });
 
   Future<bool> schedule({
-    required String eventId, required String title,
+    required String eventId,
+    required String title,
     required DateTime eventTime,
   }) => _run((uid) async {
-    if (!_enabled) throw StateError('Activa los recordatorios en Preferencias.');
+    if (!_enabled) {
+      throw StateError('Activa los recordatorios en Preferencias.');
+    }
     final when = eventTime.subtract(Duration(minutes: _minutes));
     if (!when.isAfter(DateTime.now())) {
-      throw StateError('La hora del aviso ya pasó. Elige una anticipación menor o un evento posterior.');
+      throw StateError(
+        'La hora del aviso ya pasó. Elige una anticipación menor o un evento posterior.',
+      );
     }
     await _permission();
     await _refreshPending(uid);
     // Usar un identificador libre, sin depender del hash de Dart.
     final existing = _pending[eventId];
-    final used = (await _plugin.pendingNotificationRequests()).map((r) => r.id).toSet();
+    final used = (await _plugin.pendingNotificationRequests())
+        .map((r) => r.id)
+        .toSet();
     var id = existing ?? 1000;
     if (existing == null) {
-      while (used.contains(id)) { id++; }
+      while (used.contains(id)) {
+        id++;
+      }
     }
-    if (!when.isAfter(DateTime.now())) throw StateError('La hora del aviso ya pasó.');
+    if (!when.isAfter(DateTime.now())) {
+      throw StateError('La hora del aviso ya pasó.');
+    }
     await _plugin.zonedSchedule(
-      id: id, title: 'ClubHub · Próximo evento',
+      id: id,
+      title: 'ClubHub · Próximo evento',
       body: '$title comienza pronto.',
       scheduledDate: tz.TZDateTime.from(when.toUtc(), tz.UTC),
       notificationDetails: _details,
@@ -197,16 +230,24 @@ class RemindersProvider extends ChangeNotifier {
     );
   });
 
-  static const _details = NotificationDetails(android: AndroidNotificationDetails(
-    'clubhub_events', 'Recordatorios de eventos',
-    channelDescription: 'Avisos locales de próximos eventos de clubes',
-    importance: Importance.high, priority: Priority.high,
-  ));
+  static const _details = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'clubhub_events',
+      'Recordatorios de eventos',
+      channelDescription: 'Avisos locales de próximos eventos de clubes',
+      importance: Importance.high,
+      priority: Priority.high,
+    ),
+  );
 
   Future<bool> testNotification() => _run((uid) async {
     await _permission();
-    await _plugin.show(id: 1, title: 'ClubHub', body: 'Las notificaciones están funcionando.',
-      notificationDetails: _details);
+    await _plugin.show(
+      id: 1,
+      title: 'ClubHub',
+      body: 'Las notificaciones están funcionando.',
+      notificationDetails: _details,
+    );
   });
 
   @override

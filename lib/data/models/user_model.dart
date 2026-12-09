@@ -36,21 +36,22 @@ class UserModel {
     required this.role,
     this.clubId,
     this.avatarUrl,
-    this.firstName = "", this.lastName = "", this.secondLastName = "", this.institutionalEmail = "", this.birthDate,
+    this.firstName = "",
+    this.lastName = "",
+    this.secondLastName = "",
+    this.institutionalEmail = "",
+    this.birthDate,
   });
 
   /// Construye el usuario a partir del objeto `usuario` de la API
   /// (login y `/auth/me`).
   factory UserModel.fromApi(Map<String, dynamic> json) {
-    final fullName = [
-      json['nombre'],
-      json['apellidoPaterno'],
-      json['apellidoMaterno'],
-    ]
-        .whereType<String>()
-        .map((part) => part.trim())
-        .where((part) => part.isNotEmpty)
-        .join(' ');
+    final fullName =
+        [json['nombre'], json['apellidoPaterno'], json['apellidoMaterno']]
+            .whereType<String>()
+            .map((part) => part.trim())
+            .where((part) => part.isNotEmpty)
+            .join(' ');
 
     final club = json['club'];
 

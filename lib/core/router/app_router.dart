@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -36,8 +35,7 @@ abstract final class AppRoutes {
 
   static const String recoveryCode = '/recovery/code';
 
-  static const String recoveryNewPassword =
-      '/recovery/new-password';
+  static const String recoveryNewPassword = '/recovery/new-password';
 
   static const String catalog = '/';
 
@@ -49,8 +47,7 @@ abstract final class AppRoutes {
   static const String myClubs = '/my-clubs';
   static const String myPostulaciones = '/my-postulaciones';
 
-  static String clubDetail(String clubId) =>
-      '/clubs/$clubId';
+  static String clubDetail(String clubId) => '/clubs/$clubId';
 
   /// Rutas disponibles sin iniciar sesión.
   static const Set<String> publicRoutes = {
@@ -62,10 +59,7 @@ abstract final class AppRoutes {
   };
 
   /// Rutas exclusivas para estudiantes.
-  static const Set<String> studentRoutes = {
-    myClubs,
-    myPostulaciones,
-  };
+  static const Set<String> studentRoutes = {myClubs, myPostulaciones};
 }
 
 // ============================================================
@@ -81,42 +75,39 @@ GoRouter createAppRouter(AuthProvider auth) {
     // ========================================================
     // AUTENTICACIÓN Y CONTROL DE ACCESO
     // ========================================================
-
     redirect: (context, state) {
       final location = state.matchedLocation;
 
-      final isPublic =
-          AppRoutes.publicRoutes.contains(location);
+      final isPublic = AppRoutes.publicRoutes.contains(location);
 
       switch (auth.status) {
         case AuthStatus.unknown:
-          return location == AppRoutes.splash
-              ? null
-              : AppRoutes.splash;
+          return location == AppRoutes.splash ? null : AppRoutes.splash;
 
         case AuthStatus.unauthenticated:
-          return isPublic
-              ? null
-              : AppRoutes.login;
+          return isPublic ? null : AppRoutes.login;
 
         case AuthStatus.authenticated:
           // Evita regresar al login con sesión activa.
-          if (isPublic ||
-              location == AppRoutes.splash) {
+          if (isPublic || location == AppRoutes.splash) {
             return AppRoutes.catalog;
           }
 
           // Restringe las rutas exclusivas de estudiantes.
-          final isStudent =
-              auth.profile?.isStudent ?? false;
+          final isStudent = auth.profile?.isStudent ?? false;
 
-          if (AppRoutes.studentRoutes.contains(location) &&
-              !isStudent) {
+          if (AppRoutes.studentRoutes.contains(location) && !isStudent) {
             return AppRoutes.catalog;
           }
 
-          if (location == AppRoutes.admin && !(auth.profile?.isAdmin ?? false)) return AppRoutes.catalog;
-          if (location == AppRoutes.manager && !(auth.profile?.isClubManager ?? false)) return AppRoutes.catalog;
+          if (location == AppRoutes.admin &&
+              !(auth.profile?.isAdmin ?? false)) {
+            return AppRoutes.catalog;
+          }
+          if (location == AppRoutes.manager &&
+              !(auth.profile?.isClubManager ?? false)) {
+            return AppRoutes.catalog;
+          }
           return null;
       }
     },
@@ -129,55 +120,42 @@ GoRouter createAppRouter(AuthProvider auth) {
       GoRoute(
         path: AppRoutes.splash,
 
-        builder: (context, state) => const Scaffold(
-          body: Center(
-            child: CircularProgressIndicator(),
-          ),
-        ),
+        builder: (context, state) =>
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
 
       // ======================================================
       // AUTENTICACIÓN
       // ======================================================
-
       GoRoute(
         path: AppRoutes.login,
 
-        builder: (context, state) =>
-            const LoginScreen(),
+        builder: (context, state) => const LoginScreen(),
       ),
 
       GoRoute(
         path: AppRoutes.register,
 
-        builder: (context, state) =>
-            const RegisterScreen(),
+        builder: (context, state) => const RegisterScreen(),
       ),
 
       // ======================================================
       // RECUPERACIÓN DE CONTRASEÑA
       // ======================================================
-
       GoRoute(
         path: AppRoutes.recovery,
 
-        builder: (context, state) =>
-            const RecoveryScreen(),
+        builder: (context, state) => const RecoveryScreen(),
       ),
 
       GoRoute(
         path: AppRoutes.recoveryCode,
 
         redirect: (context, state) =>
-            state.extra is PasswordResetArgs
-                ? null
-                : AppRoutes.recovery,
+            state.extra is PasswordResetArgs ? null : AppRoutes.recovery,
 
         builder: (context, state) =>
-            VerifyCodeScreen(
-          email: (state.extra! as PasswordResetArgs)
-              .email,
-        ),
+            VerifyCodeScreen(email: (state.extra! as PasswordResetArgs).email),
       ),
 
       GoRoute(
@@ -186,74 +164,67 @@ GoRouter createAppRouter(AuthProvider auth) {
         redirect: (context, state) {
           final args = state.extra;
 
-          return args is PasswordResetArgs &&
-                  args.code != null
+          return args is PasswordResetArgs && args.code != null
               ? null
               : AppRoutes.recovery;
         },
 
         builder: (context, state) {
-          final args =
-              state.extra! as PasswordResetArgs;
+          final args = state.extra! as PasswordResetArgs;
 
-          return NewPasswordScreen(
-            email: args.email,
-            code: args.code!,
-          );
+          return NewPasswordScreen(email: args.email, code: args.code!);
         },
       ),
 
       // ======================================================
       // HOME Y CATÁLOGO
       // ======================================================
-
       GoRoute(
         path: AppRoutes.catalog,
 
-        builder: (context, state) =>
-            const ClubCatalogScreen(),
+        builder: (context, state) => const ClubCatalogScreen(),
       ),
 
       // ======================================================
       // DETALLES DEL CLUB
       // ======================================================
-
       GoRoute(
         path: '/clubs/:clubId',
 
         builder: (context, state) =>
-            ClubDetailScreen(
-          clubId: state.pathParameters['clubId']!,
-        ),
+            ClubDetailScreen(clubId: state.pathParameters['clubId']!),
       ),
 
       // ======================================================
       // MIS CLUBES — SOLO ESTUDIANTES
       // ======================================================
-
       GoRoute(
         path: AppRoutes.myClubs,
 
-        builder: (context, state) =>
-            const MyClubsScreen(),
+        builder: (context, state) => const MyClubsScreen(),
       ),
 
       GoRoute(
         path: AppRoutes.myPostulaciones,
-        builder: (context, state) => MyPostulacionesScreen(key: ValueKey(auth.uid)),
+        builder: (context, state) =>
+            MyPostulacionesScreen(key: ValueKey(auth.uid)),
       ),
 
       // ======================================================
       // PERFIL DE USUARIO
       // ======================================================
-
-      GoRoute(path: AppRoutes.admin, builder: (context, state) => AdminScreen(key: ValueKey(auth.uid))),
-      GoRoute(path: AppRoutes.manager, builder: (context, state) => ManagerScreen(key: ValueKey(auth.uid))),
+      GoRoute(
+        path: AppRoutes.admin,
+        builder: (context, state) => AdminScreen(key: ValueKey(auth.uid)),
+      ),
+      GoRoute(
+        path: AppRoutes.manager,
+        builder: (context, state) => ManagerScreen(key: ValueKey(auth.uid)),
+      ),
       GoRoute(
         path: AppRoutes.profile,
 
-        builder: (context, state) =>
-            const ProfileScreen(),
+        builder: (context, state) => const ProfileScreen(),
       ),
     ],
   );

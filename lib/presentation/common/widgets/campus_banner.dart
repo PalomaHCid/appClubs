@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,10 +5,7 @@ import 'package:flutter/material.dart';
 import '../theme/campus_theme.dart';
 
 class CampusBanner extends StatelessWidget {
-  const CampusBanner({
-    super.key,
-    required this.onExplore,
-  });
+  const CampusBanner({super.key, required this.onExplore});
 
   final VoidCallback onExplore;
 
@@ -22,9 +18,7 @@ class CampusBanner extends StatelessWidget {
         child: Stack(
           children: [
             const Positioned.fill(
-              child: CustomPaint(
-                painter: _CampusBannerPainter(),
-              ),
+              child: CustomPaint(painter: _CampusBannerPainter()),
             ),
 
             InkWell(
@@ -34,8 +28,7 @@ class CampusBanner extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(22),
                   child: Column(
-                    crossAxisAlignment:
-                        CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
                         '01 / VIDA UNIVERSITARIA',
@@ -117,10 +110,7 @@ class _CampusBannerPainter extends CustomPainter {
     // Composición de círculos editoriales.
     canvas.save();
 
-    canvas.translate(
-      size.width * 1.08,
-      size.height * 0.72,
-    );
+    canvas.translate(size.width * 1.08, size.height * 0.72);
 
     canvas.rotate(-math.pi / 5);
 
@@ -140,10 +130,7 @@ class _CampusBannerPainter extends CustomPainter {
     canvas.restore();
 
     // Estrella decorativa.
-    final center = Offset(
-      size.width * 0.88,
-      size.height * 0.16,
-    );
+    final center = Offset(size.width * 0.88, size.height * 0.16);
 
     final starPaint = Paint()
       ..color = CampusTheme.cream
@@ -167,7 +154,5 @@ class _CampusBannerPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _CampusBannerPainter oldDelegate,
-  ) => false;
+  bool shouldRepaint(covariant _CampusBannerPainter oldDelegate) => false;
 }

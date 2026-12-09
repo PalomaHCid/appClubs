@@ -1,3 +1,5 @@
+import '../../common/widgets/campus_animations.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -28,13 +30,10 @@ class ClubCatalogScreen extends StatefulWidget {
   const ClubCatalogScreen({super.key});
 
   @override
-  State<ClubCatalogScreen> createState() =>
-      _ClubCatalogScreenState();
+  State<ClubCatalogScreen> createState() => _ClubCatalogScreenState();
 }
 
-class _ClubCatalogScreenState
-    extends State<ClubCatalogScreen> {
-
+class _ClubCatalogScreenState extends State<ClubCatalogScreen> {
   // ==========================================================
   // CONTROLADORES Y ESTADO
   // ==========================================================
@@ -86,9 +85,7 @@ class _ClubCatalogScreenState
 
     provider.setSearchQuery('');
 
-    provider.selectCategory(
-      ClubsProvider.allCategories,
-    );
+    provider.selectCategory(ClubsProvider.allCategories);
 
     FocusScope.of(context).unfocus();
   }
@@ -162,9 +159,7 @@ class _ClubCatalogScreenState
     FocusScope.of(context).unfocus();
 
     // Abrir la pantalla de Mis clubes.
-    final destination = await context.push<String>(
-      AppRoutes.myClubs,
-    );
+    final destination = await context.push<String>(AppRoutes.myClubs);
 
     if (!mounted) return;
 
@@ -217,9 +212,7 @@ class _ClubCatalogScreenState
   void _openClub(ClubModel club) {
     FocusScope.of(context).unfocus();
 
-    context.push(
-      AppRoutes.clubDetail(club.id),
-    );
+    context.push(AppRoutes.clubDetail(club.id));
   }
 
   // ==========================================================
@@ -261,9 +254,7 @@ class _ClubCatalogScreenState
                 Navigator.pop(dialogContext, false);
               },
 
-              style: TextButton.styleFrom(
-                foregroundColor: CampusTheme.muted,
-              ),
+              style: TextButton.styleFrom(foregroundColor: CampusTheme.muted),
 
               child: const Text('Cancelar'),
             ),
@@ -313,8 +304,7 @@ class _ClubCatalogScreenState
 
     final first = name.split(RegExp(r'\s+')).first;
 
-    return first.substring(0, 1).toUpperCase() +
-        first.substring(1);
+    return first.substring(0, 1).toUpperCase() + first.substring(1);
   }
 
   String _initials(String? fullName) {
@@ -337,22 +327,16 @@ class _ClubCatalogScreenState
 
   Widget _buildTopBar(String? fullName) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        24, 15, 24, 17,
-      ),
+      padding: const EdgeInsets.fromLTRB(24, 15, 24, 17),
 
       child: Row(
         children: [
           const Expanded(
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
-                Text(
-                  'clubhub.',
-                  style: CampusTheme.logo,
-                ),
+                Text('clubhub.', style: CampusTheme.logo),
 
                 SizedBox(height: 6),
 
@@ -400,10 +384,7 @@ class _ClubCatalogScreenState
 
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.person_outline_rounded,
-                      color: CampusTheme.blue,
-                    ),
+                    Icon(Icons.person_outline_rounded, color: CampusTheme.blue),
 
                     SizedBox(width: 12),
 
@@ -419,10 +400,7 @@ class _ClubCatalogScreenState
 
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.logout_rounded,
-                      color: CampusTheme.error,
-                    ),
+                    Icon(Icons.logout_rounded, color: CampusTheme.error),
 
                     SizedBox(width: 12),
 
@@ -494,15 +472,10 @@ class _ClubCatalogScreenState
           children: [
             Expanded(
               child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.start,
 
                 children: [
-                  Text(
-                    'Hola, $name.',
-
-                    style: CampusTheme.headline,
-                  ),
+                  Text('Hola, $name.', style: CampusTheme.headline),
 
                   const SizedBox(height: 4),
 
@@ -523,9 +496,7 @@ class _ClubCatalogScreenState
               width: 35,
               height: 35,
 
-              child: CustomPaint(
-                painter: _CampusStarPainter(),
-              ),
+              child: CustomPaint(painter: _CampusStarPainter()),
             ),
           ],
         ),
@@ -558,10 +529,7 @@ class _ClubCatalogScreenState
         _exploreClubs();
       },
 
-      style: const TextStyle(
-        color: CampusTheme.ink,
-        fontSize: 14,
-      ),
+      style: const TextStyle(color: CampusTheme.ink, fontSize: 14),
 
       decoration: CampusTheme.inputDecoration(
         hint: 'Busca clubes o responsables...',
@@ -595,8 +563,7 @@ class _ClubCatalogScreenState
 
       child: Row(
         children: provider.categories.map((category) {
-          final selected =
-              provider.selectedCategory == category;
+          final selected = provider.selectedCategory == category;
 
           return Padding(
             padding: const EdgeInsets.only(right: 8),
@@ -617,26 +584,17 @@ class _ClubCatalogScreenState
               selectedColor: CampusTheme.blue,
 
               labelStyle: TextStyle(
-                color: selected
-                    ? CampusTheme.cream
-                    : CampusTheme.ink,
+                color: selected ? CampusTheme.cream : CampusTheme.ink,
 
                 fontSize: 12,
 
-                fontWeight: selected
-                    ? FontWeight.w700
-                    : FontWeight.w500,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
 
-              padding: const EdgeInsets.symmetric(
-                horizontal: 9,
-                vertical: 10,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
 
               side: BorderSide(
-                color: selected
-                    ? CampusTheme.blue
-                    : CampusTheme.border,
+                color: selected ? CampusTheme.blue : CampusTheme.border,
               ),
 
               shape: RoundedRectangleBorder(
@@ -673,11 +631,7 @@ class _ClubCatalogScreenState
 
       child: Column(
         children: [
-          Icon(
-            icon,
-            size: 42,
-            color: CampusTheme.blue,
-          ),
+          Icon(icon, size: 42, color: CampusTheme.blue),
 
           const SizedBox(height: 17),
 
@@ -699,8 +653,7 @@ class _ClubCatalogScreenState
             style: CampusTheme.body,
           ),
 
-          if (actionLabel != null &&
-              onAction != null) ...[
+          if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 18),
 
             ElevatedButton(
@@ -728,15 +681,15 @@ class _ClubCatalogScreenState
 
         final width = constraints.maxWidth;
 
-        final columns = view == ClubView.list ? 1 : width >= 760
+        final columns = view == ClubView.list
+            ? 1
+            : width >= 760
             ? 3
             : width >= 280
-                ? 2
-                : 1;
+            ? 2
+            : 1;
 
-        final cardWidth =
-            (width - spacing * (columns - 1)) /
-                columns;
+        final cardWidth = (width - spacing * (columns - 1)) / columns;
 
         return Wrap(
           spacing: spacing,
@@ -747,11 +700,7 @@ class _ClubCatalogScreenState
             return SizedBox(
               width: cardWidth,
 
-              child: CampusClubCard(
-                club: club,
-
-                onTap: () => _openClub(club),
-              ),
+              child: CampusClubCard(club: club, onTap: () => _openClub(club)),
             );
           }).toList(),
         );
@@ -764,19 +713,32 @@ class _ClubCatalogScreenState
   // ==========================================================
 
   String _sortKey(String value) {
-    return value.trim().toLowerCase().replaceAll('á', 'a').replaceAll('é', 'e')
-        .replaceAll('í', 'i').replaceAll('ó', 'o').replaceAll('ú', 'u')
-        .replaceAll('ü', 'u').replaceAll('ñ', 'n\uFFFF');
+    return value
+        .trim()
+        .toLowerCase()
+        .replaceAll('á', 'a')
+        .replaceAll('é', 'e')
+        .replaceAll('í', 'i')
+        .replaceAll('ó', 'o')
+        .replaceAll('ú', 'u')
+        .replaceAll('ü', 'u')
+        .replaceAll('ñ', 'n\uFFFF');
   }
 
   Widget _buildCatalog(ClubsProvider provider) {
     final prefs = context.watch<PreferencesProvider>();
     final clubs = List<ClubModel>.of(provider.visibleClubs);
-    int byName(ClubModel a, ClubModel b) => _sortKey(a.name).compareTo(_sortKey(b.name));
+    int byName(ClubModel a, ClubModel b) =>
+        _sortKey(a.name).compareTo(_sortKey(b.name));
     switch (prefs.value.sort) {
-      case ClubSort.original: break;
-      case ClubSort.az: clubs.sort(byName); break;
-      case ClubSort.za: clubs.sort((a, b) => byName(b, a)); break;
+      case ClubSort.original:
+        break;
+      case ClubSort.az:
+        clubs.sort(byName);
+        break;
+      case ClubSort.za:
+        clubs.sort((a, b) => byName(b, a));
+        break;
       case ClubSort.category:
         clubs.sort((a, b) {
           final result = _sortKey(a.category).compareTo(_sortKey(b.category));
@@ -791,10 +753,7 @@ class _ClubCatalogScreenState
       crossAxisAlignment: CrossAxisAlignment.stretch,
 
       children: [
-        const Divider(
-          height: 1,
-          color: CampusTheme.divider,
-        ),
+        const Divider(height: 1, color: CampusTheme.divider),
 
         const SizedBox(height: 25),
 
@@ -825,10 +784,7 @@ class _ClubCatalogScreenState
                       provider.refresh();
                     },
 
-              icon: const Icon(
-                Icons.refresh_rounded,
-                color: CampusTheme.blue,
-              ),
+              icon: const Icon(Icons.refresh_rounded, color: CampusTheme.blue),
             ),
           ],
         ),
@@ -846,47 +802,72 @@ class _ClubCatalogScreenState
         // Categorías disponibles desde la API.
         _buildCategories(provider),
         const SizedBox(height: 8),
-        Wrap(spacing: 8, runSpacing: 4, children: [
-          PopupMenuButton<ClubSort>(
-            enabled: !prefs.busy, initialValue: prefs.value.sort,
-            tooltip: 'Ordenar clubes',
-            onSelected: (value) async {
-              final ok = await prefs.setSort(value);
-              if (!ok && mounted && prefs.error != null) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(prefs.error!)));
-              }
-            },
-            itemBuilder: (_) => ClubSort.values.map((v) => PopupMenuItem(value: v, child: Text(v.label))).toList(),
-            child: Chip(avatar: const Icon(Icons.sort, size: 18, color: CampusTheme.blue), label: Text(prefs.value.sort.label), backgroundColor: CampusTheme.paper),
-          ),
-          IconButton(
-            tooltip: prefs.value.view == ClubView.grid ? 'Ver lista' : 'Ver cuadrícula',
-            onPressed: prefs.busy ? null : () async {
-              final ok = await prefs.setView(prefs.value.view == ClubView.grid ? ClubView.list : ClubView.grid);
-              if (!ok && mounted && prefs.error != null) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(prefs.error!)));
-              }
-            },
-            icon: Icon(prefs.value.view == ClubView.grid ? Icons.view_list_outlined : Icons.grid_view, color: CampusTheme.blue),
-          ),
-        ]),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            PopupMenuButton<ClubSort>(
+              enabled: !prefs.busy,
+              initialValue: prefs.value.sort,
+              tooltip: 'Ordenar clubes',
+              onSelected: (value) async {
+                final ok = await prefs.setSort(value);
+                if (!ok && mounted && prefs.error != null) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(prefs.error!)));
+                }
+              },
+              itemBuilder: (_) => ClubSort.values
+                  .map((v) => PopupMenuItem(value: v, child: Text(v.label)))
+                  .toList(),
+              child: Chip(
+                avatar: const Icon(
+                  Icons.sort,
+                  size: 18,
+                  color: CampusTheme.blue,
+                ),
+                label: Text(prefs.value.sort.label),
+                backgroundColor: CampusTheme.paper,
+              ),
+            ),
+            IconButton(
+              tooltip: prefs.value.view == ClubView.grid
+                  ? 'Ver lista'
+                  : 'Ver cuadrícula',
+              onPressed: prefs.busy
+                  ? null
+                  : () async {
+                      final ok = await prefs.setView(
+                        prefs.value.view == ClubView.grid
+                            ? ClubView.list
+                            : ClubView.grid,
+                      );
+                      if (!ok && mounted && prefs.error != null) {
+                        ScaffoldMessenger.of(
+                          context,
+                        ).showSnackBar(SnackBar(content: Text(prefs.error!)));
+                      }
+                    },
+              icon: Icon(
+                prefs.value.view == ClubView.grid
+                    ? Icons.view_list_outlined
+                    : Icons.grid_view,
+                color: CampusTheme.blue,
+              ),
+            ),
+          ],
+        ),
 
         const SizedBox(height: 23),
 
         Row(
           children: [
             const Expanded(
-              child: Text(
-                'Clubes registrados',
-
-                style: CampusTheme.cardTitle,
-              ),
+              child: Text('Clubes registrados', style: CampusTheme.cardTitle),
             ),
 
             Text(
-              clubs.length == 1
-                  ? '1 club'
-                  : '${clubs.length} clubes',
+              clubs.length == 1 ? '1 club' : '${clubs.length} clubes',
 
               style: CampusTheme.caption,
             ),
@@ -898,31 +879,23 @@ class _ClubCatalogScreenState
         // ----------------------------------------------------
         // ESTADO DE CARGA
         // ----------------------------------------------------
-
         if (provider.isLoading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 45),
 
             child: Center(
-              child: CircularProgressIndicator(
-                color: CampusTheme.blue,
-              ),
+              child: CircularProgressIndicator(color: CampusTheme.blue),
             ),
           )
-
         // ----------------------------------------------------
         // ERROR DEL BACKEND
         // ----------------------------------------------------
-
         else if (provider.error != null)
           Column(
-            crossAxisAlignment:
-                CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
 
             children: [
-              ApiErrorView(
-                error: provider.error!,
-              ),
+              ApiErrorView(error: provider.error!),
 
               const SizedBox(height: 15),
 
@@ -933,19 +906,15 @@ class _ClubCatalogScreenState
 
                 style: CampusTheme.primaryButton,
 
-                icon: const Icon(
-                  Icons.refresh_rounded,
-                ),
+                icon: const Icon(Icons.refresh_rounded),
 
                 label: const Text('Reintentar'),
               ),
             ],
           )
-
         // ----------------------------------------------------
         // NO EXISTEN CLUBES
         // ----------------------------------------------------
-
         else if (provider.clubs.isEmpty)
           _buildMessage(
             icon: Icons.groups_outlined,
@@ -962,11 +931,9 @@ class _ClubCatalogScreenState
               provider.refresh();
             },
           )
-
         // ----------------------------------------------------
         // BÚSQUEDA SIN RESULTADOS
         // ----------------------------------------------------
-
         else if (clubs.isEmpty)
           _buildMessage(
             icon: Icons.search_off_rounded,
@@ -981,11 +948,9 @@ class _ClubCatalogScreenState
 
             onAction: _clearFilters,
           )
-
         // ----------------------------------------------------
         // CLUBES DISPONIBLES
         // ----------------------------------------------------
-
         else
           _buildClubGrid(clubs, prefs.value.view),
       ],
@@ -999,9 +964,7 @@ class _ClubCatalogScreenState
   Widget _buildFooter() {
     return const Column(
       children: [
-        Divider(
-          color: CampusTheme.divider,
-        ),
+        Divider(color: CampusTheme.divider),
 
         SizedBox(height: 15),
 
@@ -1056,11 +1019,9 @@ class _ClubCatalogScreenState
 
         systemNavigationBarColor: CampusTheme.paper,
 
-        systemNavigationBarIconBrightness:
-            Brightness.dark,
+        systemNavigationBarIconBrightness: Brightness.dark,
 
-        systemNavigationBarDividerColor:
-            CampusTheme.paper,
+        systemNavigationBarDividerColor: CampusTheme.paper,
 
         systemNavigationBarContrastEnforced: false,
       ),
@@ -1071,7 +1032,6 @@ class _ClubCatalogScreenState
         // ====================================================
         // MENÚ INFERIOR SEGÚN EL ROL
         // ====================================================
-
         bottomNavigationBar: CampusBottomNav(
           selectedIndex: _selectedIndex,
 
@@ -1079,7 +1039,11 @@ class _ClubCatalogScreenState
 
           // Solo los estudiantes visualizan Mis clubes.
           showMyClubs: isStudent,
-          managementLabel: (auth.profile?.isAdmin ?? false) ? 'Gestionar' : (auth.profile?.isClubManager ?? false) ? 'Mi gestión' : null,
+          managementLabel: (auth.profile?.isAdmin ?? false)
+              ? 'Gestionar'
+              : (auth.profile?.isClubManager ?? false)
+              ? 'Mi gestión'
+              : null,
         ),
 
         body: SafeArea(
@@ -1090,25 +1054,18 @@ class _ClubCatalogScreenState
               // Encabezado fijo.
               Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: 950,
-                  ),
+                  constraints: const BoxConstraints(maxWidth: 950),
 
                   child: _buildTopBar(fullName),
                 ),
               ),
 
-              const Divider(
-                height: 1,
-                color: CampusTheme.divider,
-              ),
+              const Divider(height: 1, color: CampusTheme.divider),
 
               Expanded(
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: 950,
-                    ),
+                    constraints: const BoxConstraints(maxWidth: 950),
 
                     child: RefreshIndicator(
                       color: CampusTheme.blue,
@@ -1120,37 +1077,31 @@ class _ClubCatalogScreenState
                       child: ListView(
                         controller: _scrollController,
 
-                        physics:
-                            const AlwaysScrollableScrollPhysics(),
+                        physics: const AlwaysScrollableScrollPhysics(),
 
                         keyboardDismissBehavior:
-                            ScrollViewKeyboardDismissBehavior
-                                .onDrag,
+                            ScrollViewKeyboardDismissBehavior.onDrag,
 
-                        padding: const EdgeInsets.fromLTRB(
-                          24, 25, 24, 30,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(24, 25, 24, 30),
 
                         children: [
                           // Bienvenida personalizada.
-                          _buildWelcome(fullName),
+                          CampusEntrance(child: _buildWelcome(fullName)),
 
                           const SizedBox(height: 24),
 
                           // Buscador.
-                          _buildSearch(provider),
+                          CampusEntrance(child: _buildSearch(provider)),
 
                           const SizedBox(height: 22),
 
                           // Banner Campus Edition.
-                          CampusBanner(
-                            onExplore: _exploreClubs,
-                          ),
+                          CampusBanner(onExplore: _exploreClubs),
 
                           const SizedBox(height: 28),
 
                           // Catálogo dinámico.
-                          _buildCatalog(provider),
+                          CampusEntrance(child: _buildCatalog(provider)),
 
                           const SizedBox(height: 25),
 
@@ -1179,10 +1130,7 @@ class _CampusStarPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(
-      size.width / 2,
-      size.height / 2,
-    );
+    final center = Offset(size.width / 2, size.height / 2);
 
     final radius = size.width * 0.42;
 
@@ -1223,7 +1171,5 @@ class _CampusStarPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(
-    covariant _CampusStarPainter oldDelegate,
-  ) => false;
+  bool shouldRepaint(covariant _CampusStarPainter oldDelegate) => false;
 }
