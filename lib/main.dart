@@ -7,6 +7,7 @@ import 'core/router/app_router.dart';
 import 'core/storage/token_storage.dart';
 import 'core/storage/preferences_storage.dart';
 import 'presentation/providers/preferences_provider.dart';
+import 'presentation/providers/reminders_provider.dart';
 
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/club_repository.dart';
@@ -83,6 +84,13 @@ class MyApp extends StatelessWidget {
         // ==================================================
         // CATÁLOGO GENERAL DE CLUBES
         // ==================================================
+
+        ChangeNotifierProxyProvider<AuthProvider, RemindersProvider>(
+          lazy: false,
+          create: (_) => RemindersProvider(),
+          update: (_, auth, reminders) =>
+              reminders!..updateUser(auth.uid, ready: auth.status != AuthStatus.unknown),
+        ),
 
         ChangeNotifierProxyProvider<AuthProvider, PreferencesProvider>(
           create: (_) => PreferencesProvider(PreferencesStorage()),
