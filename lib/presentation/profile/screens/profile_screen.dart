@@ -74,7 +74,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _remove() async {
     if (_busy) return;
     if (!await _confirm('Eliminar fotografía',
-        'Tu perfil volverá a mostrar tus iniciales.', 'Eliminar') || !mounted) return;
+        'Tu perfil volverá a mostrar tus iniciales.', 'Eliminar') || !mounted) {
+      return;
+    }
     await _run(() async {
       final auth = context.read<AuthProvider>();
       final uid = auth.uid;
@@ -88,7 +90,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _logout() async {
     if (_busy) return;
     if (!await _confirm('Cerrar sesión', '¿Deseas salir de ClubHub?',
-        'Cerrar sesión') || !mounted) return;
+        'Cerrar sesión') || !mounted) {
+      return;
+    }
     await _run(() async {
       await context.read<AuthProvider>().logout();
       if (mounted) context.go(AppRoutes.login);

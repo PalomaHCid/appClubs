@@ -65,7 +65,7 @@ class ManagementRepository {
   }) async {
     await _api.patch<Map<String, dynamic>>(
       '/postulaciones/$id/$action',
-      body: {if (reason != null) 'observacion': reason},
+      body: {'observacion': ?reason},
     );
   }
 }

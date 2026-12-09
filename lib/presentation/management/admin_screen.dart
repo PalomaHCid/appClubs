@@ -244,10 +244,10 @@ class _ClubFormState extends State<_ClubForm> {
           validator: (v) => (v ?? '').trim().isEmpty ? 'Campo obligatorio' : null),
         const SizedBox(height: 12), TextFormField(controller: _description, enabled: !_busy, decoration: managementInput('Descripción'), maxLines: 4, maxLength: 1000,
           validator: (v) => (v ?? '').trim().isEmpty ? 'Campo obligatorio' : null),
-        const SizedBox(height: 12), DropdownButtonFormField<String>(value: _category, isExpanded: true,
+        const SizedBox(height: 12), DropdownButtonFormField<String>(initialValue: _category, isExpanded: true,
           decoration: managementInput('Categoría'), items: widget.categories.map((c) => DropdownMenuItem(value: field(c, 'id'), child: Text(field(c, 'nombre'), overflow: TextOverflow.ellipsis))).toList(),
           onChanged: _busy ? null : (v) => setState(() => _category = v), validator: (v) => v == null ? 'Selecciona una categoría' : null),
-        const SizedBox(height: 16), DropdownButtonFormField<String>(value: _manager, isExpanded: true,
+        const SizedBox(height: 16), DropdownButtonFormField<String>(initialValue: _manager, isExpanded: true,
           decoration: managementInput('Responsable'), items: [const DropdownMenuItem(value: '', child: Text('Sin asignar')),
             if (current.isNotEmpty && !optionIds.contains(current)) DropdownMenuItem(value: current, child: Text(personName(nested(widget.club!, 'responsable')), overflow: TextOverflow.ellipsis)),
             ...options.map((m) => DropdownMenuItem(value: field(m, 'id'), child: Text(personName(m), overflow: TextOverflow.ellipsis)))],
@@ -313,7 +313,7 @@ class _ManagerFormState extends State<_ManagerForm> {
       const SizedBox(height: 12), _input('correoPersonal','Correo personal',keyboard:TextInputType.emailAddress),
       _input('correoInstitucional','Correo institucional (opcional)',optional:true,keyboard:TextInputType.emailAddress),
       _input('boleta','Boleta (10 dígitos)',max:10,keyboard:TextInputType.number), _input('password','Contraseña',password:true),
-      DropdownButtonFormField<String>(value: _club, isExpanded: true, decoration: managementInput('Club asignado'), items: [
+      DropdownButtonFormField<String>(initialValue: _club, isExpanded: true, decoration: managementInput('Club asignado'), items: [
         const DropdownMenuItem(value: '', child: Text('Asignar después')),
         ...widget.clubs.where((c) => nested(c, 'responsable') == null).map((c) => DropdownMenuItem(value: field(c, 'id'), child: Text(field(c, 'nombre'), overflow: TextOverflow.ellipsis))),
       ], onChanged: _busy ? null : (v) => setState(() => _club = v ?? '')),

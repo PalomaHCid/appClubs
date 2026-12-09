@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 import '.env.dart';
 
 /// Configuración de la conexión con la API, calculada a partir de [Env].

@@ -179,10 +179,12 @@ Future<void> _act(
       if (snapshot.connectionState != ConnectionState.done) return const Center(child: CircularProgressIndicator(color: CampusTheme.blue));
       if (snapshot.hasError) return Padding(padding: const EdgeInsets.all(24), child: ManagementError(error: snapshot.error!, retry: _refresh));
       final data = snapshot.requireData;
-      if (data.club == null) return ListView(padding: const EdgeInsets.all(24), children: [
+      if (data.club == null) {
+        return ListView(padding: const EdgeInsets.all(24), children: [
         const ManagementHeader(label: 'CAMPUS / RESPONSABLE', title: 'Mi gestión', subtitle: 'Todavía no tienes un club asignado. Contacta al administrador.'),
         ElevatedButton(style: CampusTheme.primaryButton, onPressed: _refresh, child: const Text('Actualizar')),
       ]);
+      }
       final name = field(data.club, 'nombre');
       final pending = data.applications.where((a) => a['estado'] == 'ENVIADA' || a['estado'] == 'PENDIENTE').length;
       return TabBarView(children: [

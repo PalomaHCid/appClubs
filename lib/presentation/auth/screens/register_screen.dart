@@ -615,8 +615,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             children: [
                               ...previousChildren,
 
-                              if (currentChild != null)
-                                currentChild,
+                              ?currentChild,
                             ],
                           );
                         },

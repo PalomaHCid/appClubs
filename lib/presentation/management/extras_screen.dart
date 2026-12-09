@@ -111,7 +111,7 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
           const SizedBox(height:8), Text(field(row,categories ? 'descripcion' : 'contenido'), style: CampusTheme.body),
           if (categories) Text('${field(row,'totalClubs')} clubes', style: CampusTheme.caption),
           if (!categories) ...[
-            if (field(row,'imagenUrl').isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical:8), child: Image.network(field(row,'imagenUrl'), height: 160, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_,__,___) => const Text('Imagen no disponible'))),
+            if (field(row,'imagenUrl').isNotEmpty) Padding(padding: const EdgeInsets.symmetric(vertical:8), child: Image.network(field(row,'imagenUrl'), height: 160, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_,_,_) => const Text('Imagen no disponible'))),
             if (row['fechaEvento'] != null) Text('Evento: ${_date(row['fechaEvento'])}', style: CampusTheme.caption),
             if (field(row,'lugar').isNotEmpty) Text('Lugar: ${field(row,'lugar')}', style: CampusTheme.caption),
             if (row['expiraEn'] != null) Text('Vence: ${_date(row['expiraEn'])}', style: CampusTheme.caption),
@@ -174,7 +174,7 @@ class _ExtraFormState extends State<_ExtraForm> {
   @override Widget build(BuildContext context) => Scaffold(backgroundColor: CampusTheme.paper, appBar: AppBar(title: Text(widget.row == null ? 'Nuevo registro' : 'Editar registro')), body: Form(key:_form, child: ListView(padding: const EdgeInsets.all(24), children:[
     TextFormField(controller:_title, enabled:!_busy, maxLength:widget.categories ? 60 : 150, decoration:managementInput(widget.categories ? 'Nombre' : 'Título'), validator:_required), const SizedBox(height:12),
     TextFormField(controller:_body, enabled:!_busy, maxLength:widget.categories ? 1000 : 5000, maxLines:5, decoration:managementInput(widget.categories ? 'Descripción' : 'Contenido'), validator:_required),
-    if(!widget.categories) ...[const SizedBox(height:12), DropdownButtonFormField<String>(value:_type, isExpanded:true, decoration:managementInput('Tipo de evento'), items:widget.types.map((t) => DropdownMenuItem(value:field(t,'id'),child:Text(field(t,'nombre'),overflow:TextOverflow.ellipsis))).toList(),onChanged:_busy ? null : (v)=>setState(()=>_type=v),validator:(v)=>v == null ? 'Selecciona un tipo' : null), const SizedBox(height:12), TextFormField(controller:_place, enabled:!_busy,maxLength:150,decoration:managementInput('Lugar (opcional)')), _dateField(true), _dateField(false)],
+    if(!widget.categories) ...[const SizedBox(height:12), DropdownButtonFormField<String>(initialValue:_type, isExpanded:true, decoration:managementInput('Tipo de evento'), items:widget.types.map((t) => DropdownMenuItem(value:field(t,'id'),child:Text(field(t,'nombre'),overflow:TextOverflow.ellipsis))).toList(),onChanged:_busy ? null : (v)=>setState(()=>_type=v),validator:(v)=>v == null ? 'Selecciona un tipo' : null), const SizedBox(height:12), TextFormField(controller:_place, enabled:!_busy,maxLength:150,decoration:managementInput('Lugar (opcional)')), _dateField(true), _dateField(false)],
     if(_error != null) Text(_error!,style:const TextStyle(color:CampusTheme.error)), const SizedBox(height:16), ElevatedButton(style:CampusTheme.primaryButton,onPressed:_busy ? null : _save,child:Text(_busy ? 'Guardando…' : 'Guardar')),
   ])));
 }
