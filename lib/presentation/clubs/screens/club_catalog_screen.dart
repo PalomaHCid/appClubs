@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +13,8 @@ import '../../common/widgets/campus_bottom_nav.dart';
 
 import '../../providers/auth_provider.dart';
 import '../../providers/clubs_provider.dart';
+import '../../providers/preferences_provider.dart';
+import '../../../core/storage/preferences_storage.dart';
 
 import '../widgets/campus_club_card.dart';
 
@@ -720,14 +721,14 @@ class _ClubCatalogScreenState
   // Distribución adaptable al ancho de la pantalla.
   // ==========================================================
 
-  Widget _buildClubGrid(List<ClubModel> clubs) {
+  Widget _buildClubGrid(List<ClubModel> clubs, ClubView view) {
     return LayoutBuilder(
       builder: (context, constraints) {
         const spacing = 12.0;
 
         final width = constraints.maxWidth;
 
-        final columns = width >= 760
+        final columns = view == ClubView.list ? 1 : width >= 760
             ? 3
             : width >= 280
                 ? 2
@@ -762,8 +763,27 @@ class _ClubCatalogScreenState
   // SECCIÓN DEL CATÁLOGO
   // ==========================================================
 
+  String _sortKey(String value) {
+    return value.trim().toLowerCase().replaceAll('á', 'a').replaceAll('é', 'e')
+        .replaceAll('í', 'i').replaceAll('ó', 'o').replaceAll('ú', 'u')
+        .replaceAll('ü', 'u').replaceAll('ñ', 'n\uFFFF');
+  }
+
   Widget _buildCatalog(ClubsProvider provider) {
-    final clubs = provider.visibleClubs;
+    final prefs = context.watch<PreferencesProvider>();
+    final clubs = List<ClubModel>.of(provider.visibleClubs);
+    int byName(ClubModel a, ClubModel b) => _sortKey(a.name).compareTo(_sortKey(b.name));
+    switch (prefs.value.sort) {
+      case ClubSort.original: break;
+      case ClubSort.az: clubs.sort(byName); break;
+      case ClubSort.za: clubs.sort((a, b) => byName(b, a)); break;
+      case ClubSort.category:
+        clubs.sort((a, b) {
+          final result = _sortKey(a.category).compareTo(_sortKey(b.category));
+          return result == 0 ? byName(a, b) : result;
+        });
+        break;
+    }
 
     return Column(
       key: _catalogKey,
@@ -825,6 +845,31 @@ class _ClubCatalogScreenState
 
         // Categorías disponibles desde la API.
         _buildCategories(provider),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 4, children: [
+          PopupMenuButton<ClubSort>(
+            enabled: !prefs.busy, initialValue: prefs.value.sort,
+            tooltip: 'Ordenar clubes',
+            onSelected: (value) async {
+              final ok = await prefs.setSort(value);
+              if (!ok && mounted && prefs.error != null) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(prefs.error!)));
+              }
+            },
+            itemBuilder: (_) => ClubSort.values.map((v) => PopupMenuItem(value: v, child: Text(v.label))).toList(),
+            child: Chip(avatar: const Icon(Icons.sort, size: 18, color: CampusTheme.blue), label: Text(prefs.value.sort.label), backgroundColor: CampusTheme.paper),
+          ),
+          IconButton(
+            tooltip: prefs.value.view == ClubView.grid ? 'Ver lista' : 'Ver cuadrícula',
+            onPressed: prefs.busy ? null : () async {
+              final ok = await prefs.setView(prefs.value.view == ClubView.grid ? ClubView.list : ClubView.grid);
+              if (!ok && mounted && prefs.error != null) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(prefs.error!)));
+              }
+            },
+            icon: Icon(prefs.value.view == ClubView.grid ? Icons.view_list_outlined : Icons.grid_view, color: CampusTheme.blue),
+          ),
+        ]),
 
         const SizedBox(height: 23),
 
@@ -942,7 +987,7 @@ class _ClubCatalogScreenState
         // ----------------------------------------------------
 
         else
-          _buildClubGrid(clubs),
+          _buildClubGrid(clubs, prefs.value.view),
       ],
     );
   }

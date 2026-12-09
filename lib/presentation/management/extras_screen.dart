@@ -5,6 +5,7 @@ import '../../core/network/api_exception.dart';
 import '../common/theme/campus_theme.dart';
 import '../providers/auth_provider.dart';
 import '../providers/clubs_provider.dart';
+import '../providers/reminders_provider.dart';
 import 'management_widgets.dart';
 
 // Consultas y formularios de los catálogos ya disponibles en la API.
@@ -63,6 +64,31 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
     } catch(e) { if (mounted) managementMessage(context, ApiException.from(e).fullMessage); }
     finally { if (mounted) setState(() => _busy = false); }
   }
+  Widget _reminder(Map<String, dynamic> row) {
+    return Consumer<RemindersProvider>(builder: (context, reminders, _) {
+    final id = field(row, 'id');
+    final date = DateTime.tryParse(field(row, 'fechaEvento'));
+    if (id.isEmpty) return const SizedBox.shrink();
+    final active = reminders.hasReminder(id);
+    if (!active && (date == null || !date.isAfter(DateTime.now()))) {
+      return const SizedBox.shrink();
+    }
+    return TextButton.icon(
+      onPressed: reminders.busy || (!active && !reminders.enabled) ? null : () async {
+        final ok = active ? await reminders.cancel(id) : await reminders.schedule(
+          eventId: id, title: field(row, 'titulo'), eventTime: date!,
+        );
+        if (!mounted || !context.mounted) return;
+        managementMessage(context, ok
+          ? (active ? 'Recordatorio cancelado.' : 'Recordatorio programado (${reminders.minutes} min antes).')
+          : (reminders.error ?? 'No se pudo completar la operación.'));
+      },
+      icon: Icon(active ? Icons.notifications_off_outlined : Icons.notifications_active_outlined),
+      label: Text(active ? 'Cancelar recordatorio' : 'Recordarme (${reminders.minutes} min antes)'),
+    );
+    });
+  }
+
   String _date(Object? value) {
     final d = DateTime.tryParse(value?.toString() ?? '')?.toLocal();
     if (d == null) return '';
@@ -90,6 +116,7 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
             if (field(row,'lugar').isNotEmpty) Text('Lugar: ${field(row,'lugar')}', style: CampusTheme.caption),
             if (row['expiraEn'] != null) Text('Vence: ${_date(row['expiraEn'])}', style: CampusTheme.caption),
             if (widget.manage) Text(row['vigente'] == true ? 'Vigente' : 'Expirado', style: CampusTheme.caption),
+            if (!widget.manage && context.read<AuthProvider>().profile?.isStudent == true) _reminder(row),
           ],
           if (canEdit) Wrap(spacing: 8, children: [TextButton.icon(onPressed: _busy ? null : () => _edit(row), icon: const Icon(Icons.edit_outlined), label: const Text('Editar')), TextButton.icon(onPressed: _busy ? null : () => _delete(row), icon: const Icon(Icons.delete_outline, color: CampusTheme.error), label: const Text('Eliminar', style: TextStyle(color: CampusTheme.error)))]),
         ])),
