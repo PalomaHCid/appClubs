@@ -64,3 +64,8 @@ node_modules/
 .env.*
 # Plantilla de configuración del front (sí se sube; el .env.dart real no)
 !.env.example.dart
+
+# Android release signing
+android/key.properties
+*.jks
+*.keystore
