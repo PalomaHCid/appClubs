@@ -18,6 +18,8 @@ class AdminScreen extends StatefulWidget {
 class _AdminScreenState extends State<AdminScreen> {
   late final ManagementRepository _repo;
   late Future<List<List<Map<String, dynamic>>>> _future;
+  bool _deletingClub = false;
+
   @override
   void initState() {
     super.initState();
@@ -29,9 +31,18 @@ class _AdminScreenState extends State<AdminScreen> {
   ]);
   Future<void> _refresh() async {
     if (!mounted) return;
+
     final next = _load();
-    setState(() => _future = next);
-    try { await next; } catch (_) { /* FutureBuilder muestra el error. */ }
+
+    setState(() {
+      _future = next;
+    });
+
+    try {
+      await next;
+    } catch (_) {
+      /* FutureBuilder muestra el error. */
+    }
   }
   Future<void> _open(Widget screen) async {
     final saved = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => screen));
@@ -40,6 +51,78 @@ class _AdminScreenState extends State<AdminScreen> {
     await context.read<ClubsProvider>().refresh();
     if (mounted) await _refresh();
   }
+  Future<void> _deleteClub(Map<String, dynamic> club) async {
+    if (_deletingClub) return;
+
+    final id = field(club, 'id');
+    final name = field(club, 'nombre');
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar club'),
+        content: Text(
+          '¿Estás seguro de que deseas eliminar $name?\n\n'
+          'También se eliminarán sus integrantes y anuncios asociados. '
+          'Esta acción no se puede deshacer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(dialogContext).pop(false);
+            },
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: Colors.red,
+            ),
+            onPressed: () {
+              Navigator.of(dialogContext).pop(true);
+            },
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (!mounted || confirmed != true || _deletingClub) return;
+
+    setState(() {
+      _deletingClub = true;
+    });
+
+    try {
+      await _repo.deleteClub(id);
+
+      if (!mounted) return;
+
+      managementMessage(
+        context,
+        'Club eliminado correctamente.',
+      );
+
+      await context.read<ClubsProvider>().refresh();
+
+      if (mounted) {
+        await _refresh();
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      managementMessage(
+        context,
+        ApiException.from(e).fullMessage,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _deletingClub = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) => DefaultTabController(length: 2, child: Scaffold(
     backgroundColor: CampusTheme.paper,
@@ -71,6 +154,16 @@ class _AdminScreenState extends State<AdminScreen> {
             Align(alignment: Alignment.centerRight, child: OutlinedButton.icon(icon: const Icon(Icons.edit_outlined), label: const Text('Editar / asignar'),
               onPressed: () => _open(_ClubForm(repo: _repo, categories: categories, managers: managers, club: club)))),
             TextButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExtrasScreen(clubId: field(club,'id'), clubName: field(club,'nombre'), manage: true))), icon: const Icon(Icons.campaign_outlined), label: const Text('Anuncios')),
+            TextButton.icon(
+              onPressed: _deletingClub
+                  ? null
+                  : () => _deleteClub(club),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Eliminar'),
+            ),
           ])),
         ])),
         RefreshIndicator(onRefresh: _refresh, child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(24), children: [

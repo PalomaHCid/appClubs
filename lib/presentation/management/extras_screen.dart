@@ -31,7 +31,10 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
   }
   Future<void> _refresh() async {
     if (!mounted) return;
-    final f = _load(); setState(() => _future = f);
+    final f = _load();
+    setState(() {
+      _future = f;
+    });
     try { await f; } catch (_) { /* FutureBuilder muestra el error. */ }
   }
   Future<void> _edit([Map<String, dynamic>? row]) async {

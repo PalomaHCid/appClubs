@@ -42,8 +42,15 @@ class _ClubApplicationPanelState extends State<ClubApplicationPanel> {
     }
     return (enrolled: memberships.any((item) => item.id == id), application: application);
   }
+  void _reload() {
+    if (!mounted) return;
 
-  void _reload() => setState(() => _future = _load());
+    final next = _load();
+
+    setState(() {
+      _future = next;
+    });
+  }
 
   Future<void> _submit() async {
     if (_busy) return;

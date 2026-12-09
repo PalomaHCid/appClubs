@@ -47,7 +47,9 @@ class _ManagerScreenState extends State<ManagerScreen> {
   Future<void> _refresh() async {
     if (!mounted) return;
     final next = _load();
-    setState(() => _future = next);
+    setState(() {
+      _future = next;
+    });
     try { await next; } catch (_) { /* FutureBuilder muestra el error. */ }
   }
 

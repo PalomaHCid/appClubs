@@ -26,7 +26,9 @@ class _MyPostulacionesScreenState extends State<MyPostulacionesScreen> {
 
   Future<void> _refresh() async {
     final next = context.read<PostulacionesRepository>().fetchMine();
-    setState(() => _future = next);
+    setState(() {
+      _future = next;
+    });
     try { await next; } catch (_) { /* FutureBuilder muestra el error. */ }
   }
 
