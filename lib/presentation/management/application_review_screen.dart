@@ -70,7 +70,9 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
 
     final application = PostulacionModel.fromApi(row);
 
-    final requirements = await _repo.requirements(application.clubId);
+    final requirements = application.isResolved
+        ? <Map<String, dynamic>>[]
+        : await _repo.requirements(application.clubId);
 
     return _ReviewData(
       application: application,
@@ -794,7 +796,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
           const SizedBox(height: 12),
         ],
         _studentCard(data),
-        _summary(data),
+        if (!data.application.isResolved) _summary(data),
         _observations(data),
         const SizedBox(height: 12),
         const Text(
@@ -809,7 +811,7 @@ class _ApplicationReviewScreenState extends State<ApplicationReviewScreen> {
               style: CampusTheme.body,
             ),
           ),
-        _missingRequirements(data),
+        if (!data.application.isResolved) _missingRequirements(data),
         for (final document in documents) _documentCard(data, document),
         const SizedBox(height: 16),
         _resolution(data),

@@ -30,6 +30,10 @@ class ManagementRepository {
   Future<List<Map<String, dynamic>>> members(String id) =>
       _list('/clubs/$id/alumnos');
 
+  Future<void> removeMember(String clubId, String memberId) async {
+    await _api.delete<Map<String, dynamic>>('/clubs/$clubId/alumnos/$memberId');
+  }
+
   Future<void> saveClub(String? id, Map<String, dynamic> data) async {
     if (id == null) {
       await _api.post<Map<String, dynamic>>('/clubs', body: data);

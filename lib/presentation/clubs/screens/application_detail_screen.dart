@@ -42,9 +42,9 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
   Future<_ApplicationData> _load() async {
     final application = await _repository.fetchDetail(widget.applicationId);
 
-    final requirements = await _repository.fetchRequirements(
-      application.clubId,
-    );
+    final requirements = application.isResolved
+        ? <Map<String, dynamic>>[]
+        : await _repository.fetchRequirements(application.clubId);
 
     return _ApplicationData(
       application: application,
@@ -448,6 +448,42 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
     );
   }
 
+  Widget _historicalDocuments(PostulacionModel application) {
+    return ManagementCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Historial documental', style: CampusTheme.cardTitle),
+          const SizedBox(height: 8),
+          const Text(
+            'Esta solicitud ya fue resuelta. Los requisitos actuales del club no modifican este historial.',
+            style: CampusTheme.caption,
+          ),
+          if (application.documents.isEmpty)
+            const Text(
+              'No se adjuntaron documentos en esta solicitud.',
+              style: CampusTheme.body,
+            ),
+          for (final document in application.documents) ...[
+            const Divider(),
+            Text(field(document, 'nombreArchivo'), style: CampusTheme.body),
+            Text(
+              'Versión ${document['version'] ?? 1} · ${_documentLabel(document['estado']?.toString())}',
+              style: CampusTheme.caption,
+            ),
+            if (field(document, 'observacion').isNotEmpty)
+              Text(field(document, 'observacion'), style: CampusTheme.body),
+            PrivatePdfButton(
+              applicationId: application.id,
+              documentId: field(document, 'id'),
+              enabled: !_busy,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _content(_ApplicationData data) {
     final application = data.application;
     final required = _requiredCount(data);
@@ -486,32 +522,39 @@ class _ApplicationDetailScreenState extends State<ApplicationDetailScreen> {
           ),
         ],
         const SizedBox(height: 20),
-        ManagementCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('Documentos requeridos', style: CampusTheme.cardTitle),
-              const SizedBox(height: 8),
-              Text(
-                '$completed de $required '
-                'documentos obligatorios',
-                style: CampusTheme.caption,
-              ),
-              const SizedBox(height: 12),
-              CampusAnimatedProgress(
-                value: required == 0 ? 1.0 : completed / required,
-                color: CampusTheme.blue,
-              ),
-            ],
+        if (application.isResolved)
+          _historicalDocuments(application)
+        else ...[
+          ManagementCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Documentos requeridos',
+                  style: CampusTheme.cardTitle,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '$completed de $required '
+                  'documentos obligatorios',
+                  style: CampusTheme.caption,
+                ),
+                const SizedBox(height: 12),
+                CampusAnimatedProgress(
+                  value: required == 0 ? 1.0 : completed / required,
+                  color: CampusTheme.blue,
+                ),
+              ],
+            ),
           ),
-        ),
-        if (data.requirements.isEmpty)
-          const Text(
-            'Este club no tiene requisitos activos.',
-            style: CampusTheme.body,
-          ),
-        for (final requirement in data.requirements)
-          _requirementCard(data, requirement),
+          if (data.requirements.isEmpty)
+            const Text(
+              'Este club no tiene requisitos activos.',
+              style: CampusTheme.body,
+            ),
+          for (final requirement in data.requirements)
+            _requirementCard(data, requirement),
+        ],
         if (application.canSubmit) ...[
           const SizedBox(height: 12),
           ElevatedButton.icon(

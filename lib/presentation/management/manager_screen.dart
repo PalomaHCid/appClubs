@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/network/api_exception.dart';
 import '../../data/models/postulacion_model.dart';
 import '../../data/repositories/management_repository.dart';
 
@@ -39,6 +40,7 @@ class _ManagerScreenState extends State<ManagerScreen> {
   late Future<_ManagerData> _future;
 
   String _filter = 'TODAS';
+  bool _removingMember = false;
 
   @override
   void initState() {
@@ -356,6 +358,66 @@ class _ManagerScreenState extends State<ManagerScreen> {
     );
   }
 
+  Future<void> _removeMember(
+    _ManagerData data,
+    Map<String, dynamic> member,
+  ) async {
+    if (_removingMember ||
+        !mounted ||
+        _uid == null ||
+        context.read<AuthProvider>().uid != _uid) {
+      return;
+    }
+    final clubId = field(data.club, 'id');
+    final memberId = field(member, 'id');
+    if (clubId.isEmpty || memberId.isEmpty) return;
+    setState(() => _removingMember = true);
+    try {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Dar de baja al integrante'),
+          content: Text(
+            '¿Dar de baja a ${personName(member)}? Su cuenta y sus postulaciones se conservarán.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Confirmar baja'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted ||
+          context.read<AuthProvider>().uid != _uid ||
+          confirmed != true) {
+        return;
+      }
+      await _repo.removeMember(clubId, memberId);
+      if (!mounted || context.read<AuthProvider>().uid != _uid) return;
+      managementMessage(context, 'Integrante dado de baja.');
+      await _refresh();
+      if (mounted && context.read<AuthProvider>().uid == _uid) {
+        try {
+          await context.read<ClubsProvider>().refresh();
+        } catch (_) {
+          // La baja ya se registró; el catálogo puede actualizarse después.
+        }
+      }
+    } catch (error) {
+      if (mounted && context.read<AuthProvider>().uid == _uid) {
+        managementMessage(context, ApiException.from(error).fullMessage);
+        await _refresh();
+      }
+    } finally {
+      if (mounted) setState(() => _removingMember = false);
+    }
+  }
+
   Widget _membersTab(_ManagerData data) {
     final name = field(data.club, 'nombre');
 
@@ -390,6 +452,17 @@ class _ManagerScreenState extends State<ManagerScreen> {
                       field(member, 'correoInstitucional'),
                       style: CampusTheme.caption,
                     ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: _removingMember
+                        ? null
+                        : () => _removeMember(data, member),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: CampusTheme.error,
+                    ),
+                    icon: const Icon(Icons.person_remove_outlined),
+                    label: const Text('Dar de baja'),
+                  ),
                 ],
               ),
             ),

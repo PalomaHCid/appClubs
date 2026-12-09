@@ -173,7 +173,7 @@ class _ClubApplicationPanelState extends State<ClubApplicationPanel> {
         builder: (ctx) => AlertDialog(
           title: const Text('Darse de baja'),
           content: const Text(
-            'Dejarás de pertenecer al club. En esta versión todavía no se permite volver a postularse tras la baja. ¿Deseas continuar?',
+            'Dejarás de pertenecer al club. Tu historial se conservará y podrás solicitar el ingreso nuevamente. ¿Deseas continuar?',
           ),
           actions: [
             TextButton(
@@ -332,7 +332,7 @@ class _ClubApplicationPanelState extends State<ClubApplicationPanel> {
                               : 'Ver solicitud',
                         ),
                       ),
-                      if (application.isRejected) ...[
+                      if (application.isResolved) ...[
                         const SizedBox(height: 16),
                         ManagementActionCard(
                           icon: Icons.assignment_add,
