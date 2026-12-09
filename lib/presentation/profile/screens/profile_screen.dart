@@ -9,6 +9,7 @@ import '../../../data/models/user_model.dart';
 import '../../common/theme/campus_theme.dart';
 import '../../providers/auth_provider.dart';
 import 'profile_edit_screen.dart';
+import 'preferences_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -208,7 +209,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 10),
               _card([_action(Icons.edit_outlined, 'Editar información personal', () => _edit()),
                 const Divider(color: _border),
-                _action(Icons.lock_outline, 'Cambiar contraseña', () => _edit(password: true))]),
+                _action(Icons.lock_outline, 'Cambiar contraseña', () => _edit(password: true)),
+                const Divider(color: _border),
+                _action(Icons.settings_outlined, 'Preferencias', () {
+                  Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => const PreferencesScreen()));
+                })]),
               const SizedBox(height: 18),
               OutlinedButton.icon(onPressed: _busy ? null : _logout,
                 style: OutlinedButton.styleFrom(foregroundColor: CampusTheme.error,
