@@ -7,6 +7,7 @@ import '../common/theme/campus_theme.dart';
 import '../providers/auth_provider.dart';
 import '../providers/clubs_provider.dart';
 import '../providers/reminders_provider.dart';
+import '../providers/my_clubs_provider.dart';
 import 'management_widgets.dart';
 
 // Consultas y formularios de los catálogos ya disponibles en la API.
@@ -51,6 +52,9 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
       path,
       query: !categories && !widget.manage ? {'vigentes': true} : null,
     );
+    if (mounted && !categories && !widget.manage) {
+      context.read<RemindersProvider>().synchronize();
+    }
     return data.cast<Map<String, dynamic>>();
   }
 
@@ -141,6 +145,9 @@ class _ExtrasScreenState extends State<ExtrasScreen> {
   }
 
   Widget _reminder(Map<String, dynamic> row) {
+    if (!context.watch<MyClubsProvider>().isEnrolled(widget.clubId ?? '')) {
+      return const SizedBox.shrink();
+    }
     return Consumer<RemindersProvider>(
       builder: (context, reminders, _) {
         final id = field(row, 'id');

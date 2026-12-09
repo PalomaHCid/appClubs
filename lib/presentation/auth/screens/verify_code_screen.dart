@@ -847,8 +847,9 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
             const SizedBox(height: 12),
 
             const Text(
-              'Ingresa el código de 6 dígitos para '
-              'continuar con la recuperación de tu cuenta.',
+              'Si el correo pertenece a una cuenta activa, recibirás un '
+              'código de 6 dígitos. Si no llega, verifica el correo '
+              'o revisa la carpeta de correo no deseado.',
 
               style: TextStyle(color: _muted, fontSize: 14, height: 1.5),
             ),

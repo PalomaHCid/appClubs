@@ -333,6 +333,19 @@ class _AdminScreenState extends State<AdminScreen> {
                                   : 'Cuenta inactiva',
                               style: CampusTheme.caption,
                             ),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: OutlinedButton.icon(
+                                icon: const Icon(Icons.edit_outlined),
+                                label: const Text('Editar responsable'),
+                                onPressed: () => _open(
+                                  _EditManagerForm(
+                                    repo: _repo,
+                                    manager: manager,
+                                  ),
+                                ),
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -746,6 +759,216 @@ class _ManagerFormState extends State<_ManagerForm> {
               style: CampusTheme.primaryButton,
               onPressed: _busy ? null : _save,
               child: Text(_busy ? 'Registrando…' : 'Registrar responsable'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _EditManagerForm extends StatefulWidget {
+  const _EditManagerForm({required this.repo, required this.manager});
+  final ManagementRepository repo;
+  final Map<String, dynamic> manager;
+  @override
+  State<_EditManagerForm> createState() => _EditManagerFormState();
+}
+
+class _EditManagerFormState extends State<_EditManagerForm> {
+  final _form = GlobalKey<FormState>();
+  late final Map<String, TextEditingController> _fields;
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _fields = {
+      for (final key in [
+        'nombre',
+        'apellidoPaterno',
+        'apellidoMaterno',
+        'fechaNacimiento',
+        'correoPersonal',
+        'correoInstitucional',
+        'boleta',
+      ])
+        key: TextEditingController(
+          text: key == 'fechaNacimiento'
+              ? field(widget.manager, key).split('T').first
+              : field(widget.manager, key),
+        ),
+    };
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _fields.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  Widget _input(
+    String key,
+    String label, {
+    bool optional = false,
+    bool email = false,
+    int max = 80,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextFormField(
+      controller: _fields[key],
+      enabled: !_busy,
+      maxLength: max,
+      keyboardType: email
+          ? TextInputType.emailAddress
+          : key == 'boleta'
+          ? TextInputType.number
+          : TextInputType.text,
+      decoration: managementInput(label),
+      validator: (value) {
+        final text = value?.trim() ?? '';
+        if (text.isEmpty) return optional ? null : 'Campo obligatorio';
+        if (email && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(text)) {
+          return 'Correo inválido';
+        }
+        if (key == 'boleta' && !RegExp(r'^\d{10}$').hasMatch(text)) {
+          return 'Escribe 10 dígitos';
+        }
+        return null;
+      },
+    ),
+  );
+
+  Future<void> _pickDate() async {
+    final now = DateTime.now();
+    final date = await showDatePicker(
+      context: context,
+      initialDate:
+          DateTime.tryParse(_fields['fechaNacimiento']!.text) ??
+          DateTime(now.year - 20),
+      firstDate: DateTime(1900),
+      lastDate: now,
+    );
+    if (mounted && date != null) {
+      _fields['fechaNacimiento']!.text = date.toIso8601String().substring(
+        0,
+        10,
+      );
+    }
+  }
+
+  Future<void> _save() async {
+    if (_busy || !_form.currentState!.validate()) return;
+    final data = <String, dynamic>{
+      for (final e in _fields.entries) e.key: e.value.text.trim(),
+    };
+    for (final key in ['apellidoMaterno', 'correoInstitucional']) {
+      if (data[key] == '') data[key] = null;
+    }
+    if ((data['correoPersonal'] as String).toLowerCase() !=
+        field(widget.manager, 'correoPersonal').toLowerCase()) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('Cambiar correo de acceso'),
+          content: const Text(
+            'El responsable deberá iniciar sesión con el nuevo correo. Se invalidará su sesión y cualquier código de recuperación pendiente. Verifica que el correo le pertenezca.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Confirmar'),
+            ),
+          ],
+        ),
+      );
+      if (!mounted || confirmed != true || _busy) return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.repo.updateManager(field(widget.manager, 'id'), data);
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = ApiException.from(e).fullMessage;
+          _busy = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: CampusTheme.paper,
+    appBar: AppBar(
+      backgroundColor: CampusTheme.paper,
+      title: const Text('Editar responsable'),
+    ),
+    body: SafeArea(
+      child: Form(
+        key: _form,
+        child: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            const ManagementHeader(
+              label: 'CAMPUS / ADMINISTRACIÓN',
+              title: 'Datos del responsable',
+              subtitle: 'Actualiza la información de la cuenta.',
+            ),
+            _input('nombre', 'Nombre'),
+            _input('apellidoPaterno', 'Apellido paterno'),
+            _input(
+              'apellidoMaterno',
+              'Apellido materno (opcional)',
+              optional: true,
+            ),
+            TextFormField(
+              controller: _fields['fechaNacimiento'],
+              readOnly: true,
+              enabled: !_busy,
+              onTap: _pickDate,
+              decoration: managementInput('Fecha de nacimiento'),
+              validator: (v) =>
+                  (v ?? '').isEmpty ? 'Selecciona una fecha' : null,
+            ),
+            const SizedBox(height: 12),
+            _input('correoPersonal', 'Correo personal', email: true, max: 120),
+            _input(
+              'correoInstitucional',
+              'Correo institucional (opcional)',
+              optional: true,
+              email: true,
+              max: 120,
+            ),
+            _input('boleta', 'Boleta', max: 10),
+            Text(
+              'Club: ${nested(widget.manager, 'club') == null ? 'Sin asignar' : field(nested(widget.manager, 'club'), 'nombre')}',
+              style: CampusTheme.body,
+            ),
+            const Text(
+              'Para cambiar el club asignado, utiliza la sección Clubes.',
+              style: CampusTheme.caption,
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 12),
+              Text(_error!, style: const TextStyle(color: CampusTheme.error)),
+            ],
+            const SizedBox(height: 24),
+            ElevatedButton(
+              style: CampusTheme.primaryButton,
+              onPressed: _busy ? null : _save,
+              child: Text(_busy ? 'Guardando…' : 'Guardar cambios'),
             ),
           ],
         ),

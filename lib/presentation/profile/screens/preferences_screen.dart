@@ -122,9 +122,9 @@ class PreferencesScreen extends StatelessWidget {
                           Icons.notifications_outlined,
                           color: CampusTheme.blue,
                         ),
-                        title: const Text('Permitir recordatorios'),
+                        title: const Text('Recordatorios automáticos'),
                         subtitle: const Text(
-                          'Desactivar cancela los avisos programados.',
+                          'Programa avisos de tus clubes al sincronizar. Desactivar cancela los avisos.',
                         ),
                         value: reminders.enabled,
                         onChanged: reminders.busy
@@ -153,7 +153,7 @@ class PreferencesScreen extends StatelessWidget {
                             Icons.schedule,
                             color: CampusTheme.blue,
                           ),
-                          title: const Text('Anticipación de nuevos avisos'),
+                          title: const Text('Anticipación de los avisos'),
                           subtitle: Text('${reminders.minutes} minutos antes'),
                           trailing: const Icon(Icons.expand_more),
                         ),

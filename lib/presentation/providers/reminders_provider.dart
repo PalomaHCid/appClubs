@@ -1,5 +1,8 @@
 import 'dart:convert';
 
+import '../../core/network/api_client.dart';
+import '../../data/repositories/club_repository.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +10,13 @@ import 'package:timezone/timezone.dart' as tz;
 
 /// Recordatorios locales. Los horarios de la API representan instantes UTC.
 class RemindersProvider extends ChangeNotifier {
+  RemindersProvider(this._api, this._clubs);
+
+  final ApiClient _api;
+  final ClubRepository _clubs;
+  bool _isStudent = false;
+  bool _syncQueued = false;
+
   final _plugin = FlutterLocalNotificationsPlugin();
   final _prefs = SharedPreferencesAsync();
   Future<void> _queue = Future.value();
@@ -67,7 +77,9 @@ class RemindersProvider extends ChangeNotifier {
     if (_uid == uid) _pending = result;
   }
 
-  void updateUser(String? uid, {required bool ready}) {
+  void updateUser(String? uid, {required bool ready, required bool isStudent}) {
+    if (!ready) return;
+    _isStudent = isStudent;
     if (!ready || (_known && uid == _uid)) return;
     _known = true;
     _uid = uid;
@@ -97,6 +109,7 @@ class RemindersProvider extends ChangeNotifier {
           _enabled = enabled;
           _minutes = [15, 30, 60].contains(minutes) ? minutes : 30;
           await _refreshPending(uid);
+          if (_isStudent && _enabled) await _sync(uid, generation);
         }
       } catch (_) {
         if (generation == _generation) {
@@ -173,6 +186,7 @@ class RemindersProvider extends ChangeNotifier {
     }
     await _prefs.setBool(_key(uid, 'enabled'), value);
     if (_uid == uid) _enabled = value;
+    if (value && _isStudent) await _sync(uid, _generation);
   });
 
   Future<bool> setMinutes(int value) => _run((uid) async {
@@ -181,12 +195,16 @@ class RemindersProvider extends ChangeNotifier {
     }
     await _prefs.setInt(_key(uid, 'minutes'), value);
     if (_uid == uid) _minutes = value;
+    if (_enabled && _isStudent) await _sync(uid, _generation);
   });
 
   Future<bool> cancel(String eventId) => _run((uid) async {
     await _refreshPending(uid);
     final id = _pending[eventId];
     if (id != null) await _plugin.cancel(id: id);
+    final excluded = await _excluded(uid);
+    excluded.add(eventId);
+    await _prefs.setStringList(_key(uid, 'excluded'), excluded.toList());
   });
 
   Future<bool> schedule({
@@ -226,9 +244,141 @@ class RemindersProvider extends ChangeNotifier {
       scheduledDate: tz.TZDateTime.from(when.toUtc(), tz.UTC),
       notificationDetails: _details,
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      payload: jsonEncode({'uid': uid, 'event': eventId}),
+      payload: jsonEncode({
+        'uid': uid,
+        'event': eventId,
+        'when': when.toUtc().toIso8601String(),
+        'title': title,
+      }),
     );
+    final excluded = await _excluded(uid);
+    excluded.remove(eventId);
+    await _prefs.setStringList(_key(uid, 'excluded'), excluded.toList());
   });
+
+  Future<Set<String>> _excluded(String uid) async =>
+      (await _prefs.getStringList(_key(uid, 'excluded')) ?? <String>[]).toSet();
+
+  // Encola sincronizaciones sin competir con los cambios de preferencias.
+  void synchronize() {
+    final uid = _uid;
+    if (uid == null || !_isStudent || _disposed || _syncQueued) return;
+    final generation = _generation;
+    _syncQueued = true;
+    _queue = _queue.then((_) async {
+      _syncQueued = false;
+      if (_disposed || generation != _generation || !_enabled) return;
+      try {
+        await _init();
+        if (await _prefs.getString(_ownerKey) != uid) return;
+        await _sync(uid, generation);
+        if (generation == _generation) {
+          _error = null;
+        }
+      } catch (_) {
+        if (generation == _generation) {
+          _error = 'No se pudieron sincronizar los recordatorios.';
+        }
+      } finally {
+        if (generation == _generation) {
+          _notify();
+        }
+      }
+    });
+  }
+
+  Future<void> _sync(String uid, int generation) async {
+    bool current() =>
+        !_disposed && generation == _generation && _uid == uid && _enabled;
+    if (!current()) return;
+    // Si alguna consulta falla, no cancelar avisos por una lista incompleta.
+    final memberships = await _clubs.fetchMyClubs();
+    if (!current()) return;
+    final desired = <String, ({String title, DateTime when})>{};
+    final excluded = await _excluded(uid);
+    for (final club in memberships) {
+      if (!current()) return;
+      final rows = await _api.get<List<dynamic>>(
+        '/clubs/${club.id}/anuncios',
+        query: {'vigentes': true},
+      );
+      for (final row in rows.cast<Map<String, dynamic>>()) {
+        final id = row['id'] as String?;
+        final date = DateTime.tryParse(row['fechaEvento']?.toString() ?? '');
+        final expiry = DateTime.tryParse(row['expiraEn']?.toString() ?? '');
+        if (id == null || id.isEmpty || date == null || excluded.contains(id)) {
+          continue;
+        }
+        final when = date.subtract(Duration(minutes: _minutes));
+        if (!when.isAfter(DateTime.now()) ||
+            (expiry != null && !expiry.isAfter(when))) {
+          continue;
+        }
+        desired[id] = (
+          title: row['titulo']?.toString() ?? 'Evento',
+          when: when,
+        );
+      }
+    }
+    if (!current()) return;
+    final pending = await _plugin.pendingNotificationRequests();
+    final used = pending.map((r) => r.id).toSet();
+    for (final item in pending) {
+      if (!current()) return;
+      Map<String, dynamic> data;
+      try {
+        data = jsonDecode(item.payload ?? '') as Map<String, dynamic>;
+      } catch (_) {
+        continue;
+      }
+      if (data['uid'] != uid || data['event'] is! String) continue;
+      final event = data['event'] as String;
+      final target = desired[event];
+      if (target != null &&
+          data['when'] == target.when.toUtc().toIso8601String() &&
+          data['title'] == target.title) {
+        desired.remove(event);
+      } else {
+        await _plugin.cancel(id: item.id);
+        used.remove(item.id);
+      }
+    }
+    if (!current()) return;
+    if (desired.isNotEmpty) {
+      final android = _plugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (await android?.areNotificationsEnabled() != true) {
+        throw StateError('Permite las notificaciones de ClubHub en Android.');
+      }
+    }
+    for (final entry in desired.entries) {
+      if (!current()) return;
+      final target = entry.value;
+      if (!target.when.isAfter(DateTime.now())) continue;
+      var id = 1000;
+      while (used.contains(id)) {
+        id++;
+      }
+      await _plugin.zonedSchedule(
+        id: id,
+        title: 'ClubHub · Próximo evento',
+        body: '${target.title} comienza pronto.',
+        scheduledDate: tz.TZDateTime.from(target.when.toUtc(), tz.UTC),
+        notificationDetails: _details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        payload: jsonEncode({
+          'uid': uid,
+          'event': entry.key,
+          'when': target.when.toUtc().toIso8601String(),
+          'title': target.title,
+        }),
+      );
+      used.add(id);
+    }
+    if (current()) await _refreshPending(uid);
+  }
 
   static const _details = NotificationDetails(
     android: AndroidNotificationDetails(

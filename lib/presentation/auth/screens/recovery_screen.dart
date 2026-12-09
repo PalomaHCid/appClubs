@@ -413,7 +413,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
 
               children: [
                 Text(
-                  'Revisa tu bandeja de entrada.',
+                  'Verifica tu correo personal.',
 
                   style: TextStyle(
                     color: _ink,
@@ -483,7 +483,7 @@ class _RecoveryScreenState extends State<RecoveryScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Enviar código',
+                      'Solicitar código',
 
                       style: TextStyle(
                         fontSize: 16,

@@ -42,6 +42,10 @@ class ManagementRepository {
     await _api.delete<Map<String, dynamic>>('/clubs/$id');
   }
 
+  Future<void> updateManager(String id, Map<String, dynamic> data) async {
+    await _api.patch<Map<String, dynamic>>('/responsables/$id', body: data);
+  }
+
   Future<void> registerManager(Map<String, dynamic> data) async {
     await _api.post<Map<String, dynamic>>(
       '/auth/registro/responsable',

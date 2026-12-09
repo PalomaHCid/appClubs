@@ -76,9 +76,16 @@ class MyApp extends StatelessWidget {
         // ==================================================
         ChangeNotifierProxyProvider<AuthProvider, RemindersProvider>(
           lazy: false,
-          create: (_) => RemindersProvider(),
+          create: (context) => RemindersProvider(
+            context.read<ApiClient>(),
+            context.read<ClubRepository>(),
+          ),
           update: (_, auth, reminders) => reminders!
-            ..updateUser(auth.uid, ready: auth.status != AuthStatus.unknown),
+            ..updateUser(
+              auth.uid,
+              ready: auth.status != AuthStatus.unknown,
+              isStudent: auth.profile?.isStudent ?? false,
+            ),
         ),
 
         ChangeNotifierProxyProvider<AuthProvider, PreferencesProvider>(
@@ -122,11 +129,41 @@ class _AppView extends StatefulWidget {
   State<_AppView> createState() => _AppViewState();
 }
 
-class _AppViewState extends State<_AppView> {
+class _AppViewState extends State<_AppView> with WidgetsBindingObserver {
+  late final MyClubsProvider _memberships;
+  late final RemindersProvider _reminders;
+
+  @override
+  void initState() {
+    super.initState();
+    _memberships = context.read<MyClubsProvider>();
+    _reminders = context.read<RemindersProvider>();
+    _memberships.addListener(_membershipChanged);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  void _membershipChanged() {
+    if (_memberships.hasLoaded &&
+        !_memberships.isLoading &&
+        !_memberships.hasError &&
+        !_memberships.isProcessing) {
+      _reminders.synchronize();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _reminders.synchronize();
+    }
+  }
+
   late final GoRouter _router = createAppRouter(context.read<AuthProvider>());
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _memberships.removeListener(_membershipChanged);
     _router.dispose();
     super.dispose();
   }
