@@ -24,6 +24,18 @@ class AuthRepository {
     await _api.patch<Object?>('/usuarios/me/password', body: {'passwordActual':current,'passwordNueva':next});
   }
 
+  Future<UserModel> uploadAvatar(List<int> bytes, String filename) async {
+    final data = await _api.putFile<Map<String, dynamic>>(
+      '/usuarios/me/avatar', field: 'avatar', bytes: bytes, filename: filename,
+    );
+    return UserModel.fromApi(data);
+  }
+
+  Future<UserModel> removeAvatar() async {
+    final data = await _api.delete<Map<String, dynamic>>('/usuarios/me/avatar');
+    return UserModel.fromApi(data);
+  }
+
   /// `POST /auth/login`. Guarda el token si el inicio de sesión es correcto.
   Future<UserModel> login({
     required String email,

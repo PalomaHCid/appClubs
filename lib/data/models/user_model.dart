@@ -25,6 +25,7 @@ class UserModel {
   final String email;
   final UserRole role;
   final String? clubId;
+  final String? avatarUrl;
   final String firstName, lastName, secondLastName, institutionalEmail;
   final DateTime? birthDate;
 
@@ -34,6 +35,7 @@ class UserModel {
     required this.email,
     required this.role,
     this.clubId,
+    this.avatarUrl,
     this.firstName = "", this.lastName = "", this.secondLastName = "", this.institutionalEmail = "", this.birthDate,
   });
 
@@ -58,6 +60,7 @@ class UserModel {
       secondLastName: json['apellidoMaterno'] as String? ?? '',
       institutionalEmail: json['correoInstitucional'] as String? ?? '',
       birthDate: DateTime.tryParse(json['fechaNacimiento']?.toString() ?? ''),
+      avatarUrl: json['avatarUrl'] as String?,
       uid: json['id'] as String? ?? '',
       fullName: fullName,
       email: json['correoPersonal'] as String? ?? '',
