@@ -107,7 +107,7 @@ class RemindersProvider extends ChangeNotifier {
           final minutes = await _prefs.getInt(_key(uid, 'minutes')) ?? 30;
           if (generation != _generation) return;
           _enabled = enabled;
-          _minutes = [15, 30, 60].contains(minutes) ? minutes : 30;
+          _minutes = [5, 15, 30, 60].contains(minutes) ? minutes : 30;
           await _refreshPending(uid);
           if (_isStudent && _enabled) await _sync(uid, generation);
         }
@@ -190,7 +190,7 @@ class RemindersProvider extends ChangeNotifier {
   });
 
   Future<bool> setMinutes(int value) => _run((uid) async {
-    if (![15, 30, 60].contains(value)) {
+    if (![5, 15, 30, 60].contains(value)) {
       throw StateError('Anticipación no válida.');
     }
     await _prefs.setInt(_key(uid, 'minutes'), value);
@@ -243,7 +243,7 @@ class RemindersProvider extends ChangeNotifier {
       body: '$title comienza pronto.',
       scheduledDate: tz.TZDateTime.from(when.toUtc(), tz.UTC),
       notificationDetails: _details,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      androidScheduleMode: await _scheduleMode(),
       payload: jsonEncode({
         'uid': uid,
         'event': eventId,
@@ -310,7 +310,7 @@ class RemindersProvider extends ChangeNotifier {
           continue;
         }
         final when = date.subtract(Duration(minutes: _minutes));
-        if (!when.isAfter(DateTime.now()) ||
+        if (!date.isAfter(DateTime.now()) ||
             (expiry != null && !expiry.isAfter(when))) {
           continue;
         }
@@ -367,7 +367,7 @@ class RemindersProvider extends ChangeNotifier {
         body: '${target.title} comienza pronto.',
         scheduledDate: tz.TZDateTime.from(target.when.toUtc(), tz.UTC),
         notificationDetails: _details,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: await _scheduleMode(),
         payload: jsonEncode({
           'uid': uid,
           'event': entry.key,
@@ -400,9 +400,76 @@ class RemindersProvider extends ChangeNotifier {
     );
   });
 
+  Future<bool> testScheduledNotification() => _run((uid) async {
+    await _permission();
+
+    final mode = await _scheduleMode();
+
+    if (mode != AndroidScheduleMode.exactAllowWhileIdle) {
+      throw StateError('Autoriza primero las alarmas exactas.');
+    }
+
+    await _plugin.cancel(id: 2);
+
+    final when = DateTime.now().add(const Duration(seconds: 10));
+
+    await _plugin.zonedSchedule(
+      id: 2,
+      title: 'ClubHub - Prueba programada',
+      body: 'Las alarmas programadas funcionan correctamente.',
+      scheduledDate: tz.TZDateTime.from(when.toUtc(), tz.UTC),
+      notificationDetails: _details,
+      androidScheduleMode: mode,
+      payload: jsonEncode({'uid': uid, 'type': 'scheduled_test'}),
+    );
+  });
+
   @override
   void dispose() {
     _disposed = true;
     super.dispose();
+  }
+
+  Future<bool> canScheduleExactReminders() async {
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+
+    return await android?.canScheduleExactNotifications() ?? false;
+  }
+
+  Future<bool> requestExactRemindersPermission() => _run((uid) async {
+    await _permission();
+
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+
+    if (android == null) {
+      throw StateError('Notificaciones no disponibles.');
+    }
+
+    if (await android.canScheduleExactNotifications() != true) {
+      await android.requestExactAlarmsPermission();
+    }
+
+    if (await android.canScheduleExactNotifications() != true) {
+      throw StateError(
+        'Permite las alarmas exactas en los ajustes de Android.',
+      );
+    }
+
+    if (_enabled && _isStudent) {
+      await _sync(uid, _generation);
+    }
+  });
+  Future<AndroidScheduleMode> _scheduleMode() async {
+    final allowed = await canScheduleExactReminders();
+
+    return allowed
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
   }
 }

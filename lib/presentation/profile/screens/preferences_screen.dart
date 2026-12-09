@@ -140,7 +140,7 @@ class PreferencesScreen extends StatelessWidget {
                         onSelected: (v) async {
                           await reminders.setMinutes(v);
                         },
-                        itemBuilder: (_) => [15, 30, 60]
+                        itemBuilder: (_) => [5, 15, 30, 60]
                             .map(
                               (v) => PopupMenuItem(
                                 value: v,
@@ -176,6 +176,57 @@ class PreferencesScreen extends StatelessWidget {
                         },
                   icon: const Icon(Icons.notifications_active_outlined),
                   label: const Text('Probar notificación'),
+                ),
+                const SizedBox(height: 8),
+
+                OutlinedButton.icon(
+                  onPressed: reminders.busy
+                      ? null
+                      : () async {
+                          final ok = await reminders
+                              .requestExactRemindersPermission();
+
+                          if (!context.mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? 'Alarmas exactas autorizadas.'
+                                    : reminders.error ??
+                                          'No se concedió el permiso.',
+                              ),
+                            ),
+                          );
+                        },
+                  icon: const Icon(Icons.alarm),
+                  label: const Text('Autorizar alarmas exactas'),
+                ),
+
+                const SizedBox(height: 8),
+
+                OutlinedButton.icon(
+                  onPressed: reminders.busy || !reminders.enabled
+                      ? null
+                      : () async {
+                          final ok = await reminders
+                              .testScheduledNotification();
+
+                          if (!context.mounted) return;
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                ok
+                                    ? 'Notificación programada en 10 segundos.'
+                                    : reminders.error ??
+                                          'No se pudo programar la prueba.',
+                              ),
+                            ),
+                          );
+                        },
+                  icon: const Icon(Icons.timer_outlined),
+                  label: const Text('Probar alarma en 10 segundos'),
                 ),
               ],
             ),
