@@ -9,8 +9,8 @@ import '../../common/theme/campus_theme.dart';
 import '../../common/widgets/api_error_view.dart';
 import '../../providers/clubs_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../widgets/club_announcements_feed.dart';
 import '../widgets/club_application_panel.dart';
-import '../../management/extras_screen.dart';
 
 import '../widgets/club_cover.dart';
 
@@ -19,7 +19,7 @@ import '../widgets/club_cover.dart';
 // Pantalla de detalles del club.
 // ============================================================
 
-class ClubDetailScreen extends StatelessWidget {
+class ClubDetailScreen extends StatefulWidget {
   const ClubDetailScreen({
     super.key,
     required this.clubId,
@@ -28,10 +28,25 @@ class ClubDetailScreen extends StatelessWidget {
   final String clubId;
 
   @override
+  State<ClubDetailScreen> createState() => _ClubDetailScreenState();
+}
+
+class _ClubDetailScreenState extends State<ClubDetailScreen> {
+  // Permite recargar el feed de anuncios con el pull-to-refresh.
+  final _feedKey = GlobalKey<ClubAnnouncementsFeedState>();
+
+  Future<void> _refresh(ClubsProvider provider) async {
+    await Future.wait([
+      provider.refresh(),
+      _feedKey.currentState?.reload() ?? Future<void>.value(),
+    ]);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final clubsProvider = context.watch<ClubsProvider>();
 
-    final club = clubsProvider.clubById(clubId);
+    final club = clubsProvider.clubById(widget.clubId);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
@@ -134,10 +149,11 @@ class ClubDetailScreen extends StatelessWidget {
 
       backgroundColor: CampusTheme.paper,
 
-      onRefresh: provider.refresh,
+      onRefresh: () => _refresh(provider),
 
       child: _ClubDetail(
         club: club,
+        feedKey: _feedKey,
       ),
     );
   }
@@ -239,9 +255,11 @@ class _DetailTopBar extends StatelessWidget {
 class _ClubDetail extends StatelessWidget {
   const _ClubDetail({
     required this.club,
+    required this.feedKey,
   });
 
   final ClubModel club;
+  final GlobalKey<ClubAnnouncementsFeedState> feedKey;
 
   String get _managerName {
     final manager = club.manager?.trim();
@@ -302,12 +320,23 @@ class _ClubDetail extends StatelessWidget {
                 _buildInformation(),
               ],
             ),
-            Padding(padding: const EdgeInsets.fromLTRB(24, 8, 24, 8), child: OutlinedButton.icon(onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExtrasScreen(clubId: club.id, clubName: club.name))), icon: const Icon(Icons.campaign_outlined), label: const Text('Anuncios y eventos'))),
             if (context.watch<AuthProvider>().profile?.isStudent == true)
               ClubApplicationPanel(
                 key: ValueKey('${context.read<AuthProvider>().uid}:${club.id}'),
                 club: club,
               ),
+
+            // Anuncios del club, estilo Instagram.
+            ClubAnnouncementsFeed(
+              key: feedKey,
+              club: club,
+            ),
+
+            // Pie editorial al final del feed.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 30),
+              child: _buildFooter(),
+            ),
           ],
         ),
       ),
@@ -466,11 +495,6 @@ class _ClubDetail extends StatelessWidget {
 
           // Responsable.
           _buildManagerSection(),
-
-          const SizedBox(height: 30),
-
-          // Pie editorial.
-          _buildFooter(),
         ],
       ),
     );
